@@ -1,10 +1,12 @@
-@import "./buttons.module.scss";
+@use "buttons.module.scss";
+@use "../mixins";
+@use "../utils/variables";
 
 .onboardingWrapper{
-    @include centerContent();
+    @include mixins.centerContent();
 
     .onboardingDiv{
-        @include fadeIn();
+        @include mixins.fadeIn();
         position: fixed;
         bottom: 32px;
         display: flex;
@@ -17,18 +19,18 @@
         margin: 48px 0 44px 0;
 
         p{
-            @include font(14px,400);
+            @include mixins.font(14px,400);
         }
     }
 
     h4{
-        @include font(24px,400);
-        color: $accent;
+        @include mixins.font(24px,400);
+        color: variables.$accent;
         margin-bottom: 12px;
 
         span{
-            @include font(24px,700);
-            color: $primaryBrands;
+            @include mixins.font(24px,700);
+            color: variables.$primaryBrands;
         }
     }
 
@@ -39,12 +41,12 @@
 
         button{
             &:first-child{
-                @include font(13px,600);
-                color: $primaryBrands;
+                @include mixins.font(13px,600);
+                color: variables.$primaryBrands;
                 cursor: pointer;
             }
             &:last-child{
-                @include button();
+                @include mixins.button();
             }
         }
     }

@@ -1,7 +1,9 @@
-@import "./buttons.module.scss";
+@use "buttons.module.scss";
+@use "../mixins";
+@use "../utils/variables";
 
 .HomePage {
-    @include centerContent();
+    @include mixins.centerContent();
     margin: 0px 0 24px 0;
 
     .booksImage {
@@ -37,17 +39,17 @@
     }
 
     p {
-        @include font();
+        @include mixins.font();
         margin-top: 5px;
     }
 
     .findButton {
-        @include button();
+        @include mixins.button();
         margin: 32px 0 52px 0;
     }
 
     .alreadyRegister {
-        color: $primaryBrands;
+        color: variables.$primaryBrands;
         cursor: pointer;
     }
 

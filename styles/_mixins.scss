@@ -1,11 +1,13 @@
-@import "./utils/variables";
+// @import "./utils/variables";
+
+@use "./utils/variables";
 
 @mixin font($fontSize:14px, $fontWeight:700) {
   font-size: $fontSize;
   font-weight: $fontWeight;
 }
 
-@mixin button($textColor:#F3F5F6, $padding:16px 40px, $backgroundColor: $gradientRed) {
+@mixin button($textColor:#F3F5F6, $padding:16px 40px, $backgroundColor: variables.$gradientRed) {
   display: flex;
   justify-content: center;
   align-items: center;

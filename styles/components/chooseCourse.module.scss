@@ -1,7 +1,7 @@
-@import "../mixins";
+@use "../mixins";
 
 .chooseCourseWrapper{
-    @include centerContent();
+    @include mixins.centerContent();
     padding: 0 16px;
 
     .chooseCourseDiv{
@@ -11,20 +11,20 @@
     }
 
     .chooseCourseTextImgDiv{
-        @include bottomToTop();
+        @include mixins.bottomToTop();
     }
 
     h3{
-        @include font(24px,500);
+        @include mixins.font(24px,500);
         margin: 16px 0;
     }
     p{
-        @include font(14px,400);
+        @include mixins.font(14px,400);
     }
     .courseSelectorDiv{
         margin-top: 16px;
         select{
-            @include font(16px,500);
+            @include mixins.font(16px,500);
             color: #B6B6B6;
             padding: 16px;
             border-radius: 8px;
