@@ -1,0 +1,69 @@
+@import "./utils/variables";
+
+@mixin font($fontSize:14px, $fontWeight:700) {
+  font-size: $fontSize;
+  font-weight: $fontWeight;
+}
+
+@mixin button($textColor:#F3F5F6, $padding:16px 40px, $backgroundColor: $gradientRed) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 8px;
+  color: $textColor;
+  padding: $padding;
+  font-size: 14px;
+  font-weight: 600;
+  background: $backgroundColor;
+  cursor: pointer;
+  width: fit-content;
+}
+
+
+@mixin centerContent() {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+// Basic flexbox mixin
+@mixin flex($direction: row, $justify: center, $align: center) {
+  display: flex;
+  flex-direction: $direction;
+  justify-content: $justify;
+  align-items: $align;
+}
+
+
+@mixin fadeIn() {
+  animation: fadeIn 1s;
+  -webkit-animation: fadeIn 1s;
+}
+
+@keyframes fadeIn {
+  0% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@mixin bottomToTop() {
+  animation: bottomToTop 1s;
+  -webkit-animation: bottomToTop 1s;
+
+  @keyframes bottomToTop {
+    0% {
+      bottom: -50px;
+      opacity:0;
+  }
+
+  100% {
+      bottom: 24px;
+      opacity:1;
+  }
+  }
+}

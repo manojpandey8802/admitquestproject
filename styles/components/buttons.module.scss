@@ -1,0 +1,10 @@
+@import "../utils/variables";
+@import "../mixins";
+
+.buttonRed{
+    @include button();
+}
+
+.buttonWhite{
+    @include button($primaryBrands,16px 40px,$accent);
+}

@@ -1,0 +1,82 @@
+@import "./buttons.module.scss";
+
+.HomePage {
+    @include centerContent();
+    margin: 0px 0 24px 0;
+
+    .booksImage {
+        width: 100%;
+        max-width: 480px;
+        height: auto;
+        margin-bottom: 32px;
+        position: fixed;
+        animation: expandTop 0.5s;
+        -webkit-animation: expandTop 0.5s;
+    }
+
+    @keyframes expandTop {
+        0% {
+            top: -50px;
+            opacity:0;
+        }
+
+        100% {
+            top: 0px;
+            opacity:1;
+        }
+    }
+
+    @-webkit-keyframes expandTop {
+        0% {
+            top: -50px
+        }
+
+        100% {
+            top: 0px
+        }
+    }
+
+    p {
+        @include font();
+        margin-top: 5px;
+    }
+
+    .findButton {
+        @include button();
+        margin: 32px 0 52px 0;
+    }
+
+    .alreadyRegister {
+        color: $primaryBrands;
+        cursor: pointer;
+    }
+
+    .BottomWrapper {
+        position: fixed;
+        bottom: 24px;
+        animation: expandBottom 0.5s;
+        -webkit-animation: expandBottom 0.5s;
+    }
+
+    @keyframes expandBottom {
+        0% {
+            bottom: -50px;
+            opacity:0;
+        }
+
+        100% {
+            bottom: 24px;
+            opacity:1;
+        }
+    }
+
+    @-webkit-keyframes expandTop {
+        0% {
+            top: -50px
+        }
+
+        100% {
+            top: 0px
+        }
+    }
+}

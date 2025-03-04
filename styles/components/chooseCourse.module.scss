@@ -1,0 +1,36 @@
+@import "../mixins";
+
+.chooseCourseWrapper{
+    @include centerContent();
+    padding: 0 16px;
+
+    .chooseCourseDiv{
+        position: fixed;
+        bottom: 150px;
+        padding: 24px;
+    }
+
+    .chooseCourseTextImgDiv{
+        @include bottomToTop();
+    }
+
+    h3{
+        @include font(24px,500);
+        margin: 16px 0;
+    }
+    p{
+        @include font(14px,400);
+    }
+    .courseSelectorDiv{
+        margin-top: 16px;
+        select{
+            @include font(16px,500);
+            color: #B6B6B6;
+            padding: 16px;
+            border-radius: 8px;
+            background: #262626;
+            width: 250px;
+            border: none;
+        }
+    }
+}

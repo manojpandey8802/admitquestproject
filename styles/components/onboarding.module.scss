@@ -1,0 +1,77 @@
+@import "./buttons.module.scss";
+
+.onboardingWrapper{
+    @include centerContent();
+
+    .onboardingDiv{
+        @include fadeIn();
+        position: fixed;
+        bottom: 32px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 0 24px;
+    }
+
+    .textDiv{
+        margin: 48px 0 44px 0;
+
+        p{
+            @include font(14px,400);
+        }
+    }
+
+    h4{
+        @include font(24px,400);
+        color: $accent;
+        margin-bottom: 12px;
+
+        span{
+            @include font(24px,700);
+            color: $primaryBrands;
+        }
+    }
+
+    .CTAWrapper{
+        display: flex;
+        justify-content: space-between;
+        align-self: stretch;
+
+        button{
+            &:first-child{
+                @include font(13px,600);
+                color: $primaryBrands;
+                cursor: pointer;
+            }
+            &:last-child{
+                @include button();
+            }
+        }
+    }
+}
+
+/***** Slide Left *****/
+.slideLeft {
+    animation: 1s slide-left;
+    -webkit-animation: 1s slide-left;
+  }
+  @keyframes slide-left {
+    0% {
+    //   left: 100%;
+      right: -175%;
+    }
+    100% {
+    //   left: 0%;
+      right: 0%;
+    }
+  }
+
+  @-webkit-keyframes slide-left {
+    0% {
+        left: 100%;
+    }
+
+    100% {
+        left: 0%;
+    }
+}
