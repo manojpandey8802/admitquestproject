@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
-import SplashScreen from "./components/SplashScreen";
-import HomePage from "./components/HomePage";
-import Onboarding from "./components/Onboarding";
-import ChooseCourse from "./components/ChooseCourse";
+import SplashScreen from "../components/splashScreen/SplashScreen";
+import HomePage from "../components/HomePage/HomePage";
+import Onboarding from "../components/onboarding/Onboarding";
+import ChooseCourse from "../components/chooseCourse/ChooseCourse";
 
 export default function Home() {
   const [showSplashScreen, setshowSplashScreen] = useState(true); // State to control visibility

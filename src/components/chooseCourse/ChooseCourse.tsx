@@ -1,6 +1,6 @@
 import Image from "next/image";
-import styles from "../../../styles/components/chooseCourse.module.scss";
-import TopHeader from "./TopHeader";
+import styles from "./chooseCourse.module.scss";
+import TopHeader from "../topHeader/TopHeader";
 
 const ChooseCourse = () => {
   return (
