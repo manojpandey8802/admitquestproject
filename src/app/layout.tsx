@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { poppins } from "@/app/ui/fonts";
-import "../../styles/base/_reset.scss";
-import "../../styles/_mixins.scss";
+import "../styles/base/_reset.scss";
+import "../styles/_mixins.scss";
 
 export const metadata: Metadata = {
   title: "Admit Quest",

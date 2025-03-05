@@ -1,6 +1,6 @@
 import Image from "next/image";
-import styles from "../../../styles/components/onboarding.module.scss";
-import TopHeader from "./TopHeader";
+import styles from "./onboarding.module.scss";
+import TopHeader from "../topHeader/TopHeader";
 
 
 

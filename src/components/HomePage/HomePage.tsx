@@ -1,6 +1,6 @@
 import Image from "next/image";
 import booksImage from "../../../public/books.png";
-import styles from "../../../styles/components/homePage.module.scss";
+import styles from "./homePage.module.scss";
 
 const HomePage = (props:any) => {
   return (
