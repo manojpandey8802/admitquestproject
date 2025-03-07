@@ -13,9 +13,9 @@ const TopHeader = (props: any) => {
             priority
           />
         </button>
-
+        <h3>{props.text}</h3>
         <Image
-          className={props.hideElement}
+          className={props.hideLogo}
           src="./horizontalLogo.svg"
           alt="Admit Quest"
           width={118}
