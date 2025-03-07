@@ -2,51 +2,82 @@
 @use "../../styles/mixins";
 @use "../../styles/utils/variables";
 
-.onboardingWrapper{
+.onboardingWrapper {
     @include mixins.centerContent();
 
-    .onboardingDiv{
-        @include mixins.fadeIn();
+    .onboardingDiv {
         position: fixed;
         bottom: 32px;
         display: flex;
         flex-direction: column;
         align-items: center;
         padding: 0 24px;
+        width: -webkit-fill-available;
     }
 
-    .textDiv{
+    .textDiv {
         margin: 48px 0 44px 0;
 
-        p{
-            @include mixins.font(14px,400);
+        p {
+            @include mixins.font(14px, 400);
+            width: 350px;
         }
     }
 
-    h4{
-        @include mixins.font(24px,400);
+    h4 {
+        @include mixins.font(24px, 400);
         color: variables.$accent;
         margin-bottom: 12px;
 
-        span{
-            @include mixins.font(24px,700);
+        span {
+            @include mixins.font(24px, 700);
             color: variables.$primaryBrands;
         }
     }
 
-    .CTAWrapper{
+    .CTAWrapper {
         display: flex;
         justify-content: space-between;
         align-self: stretch;
+        margin-top: 32px;
 
-        button{
-            &:first-child{
-                @include mixins.font(13px,600);
+        button {
+            &:first-child {
+                @include mixins.font(13px, 600);
                 color: variables.$primaryBrands;
                 cursor: pointer;
             }
-            &:last-child{
-                @include mixins.button();
+
+            &:last-child {
+                @include mixins.button(variables.$accent, 8px 16px, );
+                width: 140px;
+            }
+        }
+
+        &.hideSkipButton {
+            justify-content: center;
+
+            button {
+                &:first-child {
+                    display: none;
+                }
+            }
+        }
+    }
+
+    .slideIndicator {
+        display: flex;
+        gap: 6px;
+
+        span {
+            background-color: rgba(217, 217, 217, 0.5);
+            opacity: 0.5;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+
+            &.active {
+                background-color: #D9D9D9;
             }
         }
     }
@@ -54,21 +85,23 @@
 
 /***** Slide Left *****/
 .slideLeft {
-    animation: 1s slide-left;
-    -webkit-animation: 1s slide-left;
-  }
-  @keyframes slide-left {
-    0% {
-    //   left: 100%;
-      right: -175%;
-    }
-    100% {
-    //   left: 0%;
-      right: 0%;
-    }
-  }
+    position: fixed;
+    bottom: 120px;
+    animation: 0.5s slide-left;
+    -webkit-animation: 0.5s slide-left;
+}
 
-  @-webkit-keyframes slide-left {
+@keyframes slide-left {
+    0% {
+        right: -175%;
+    }
+
+    100% {
+        right: 0%;
+    }
+}
+
+@-webkit-keyframes slide-left {
     0% {
         left: 100%;
     }

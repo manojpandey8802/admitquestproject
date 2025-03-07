@@ -21,15 +21,18 @@ const ChooseCourse = () => {
           </div>
 
           <div className={styles.courseSelectorDiv}>
-            <select name="" id="" defaultValue="">
-              <option value="" disabled>
-                Select your course
-              </option>
-              <option value="">MBA</option>
-              <option value="">Bsc</option>
-              <option value="">BCA</option>
-              <option value="">CAS</option>
-            </select>
+
+            <div className={styles.defaultCourse}>
+            <span>MBA/PGDM</span>
+            <span>BTech</span>
+            <span>BSc</span>
+            <span>MSc</span>
+            <span>BCom</span>
+            <span>Any Other</span>
+            </div>
+
+            <button>Start</button>
+            
           </div>
         </div>
       </div>

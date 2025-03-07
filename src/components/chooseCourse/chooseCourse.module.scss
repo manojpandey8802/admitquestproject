@@ -1,37 +1,56 @@
 @use "../../styles/mixins";
 
 
-.chooseCourseWrapper{
+.chooseCourseWrapper {
     @include mixins.centerContent();
     padding: 0 16px;
 
-    .chooseCourseDiv{
+    .chooseCourseDiv {
         position: fixed;
-        bottom: 150px;
+        bottom: 50px;
         padding: 24px;
     }
 
-    .chooseCourseTextImgDiv{
+    .chooseCourseTextImgDiv {
         @include mixins.bottomToTop();
     }
 
-    h3{
-        @include mixins.font(24px,500);
+    h3 {
+        @include mixins.font(24px, 500);
         margin: 16px 0;
     }
-    p{
-        @include mixins.font(14px,400);
+
+    p {
+        @include mixins.font(14px, 400);
     }
-    .courseSelectorDiv{
+
+    .courseSelectorDiv {
         margin-top: 16px;
-        select{
-            @include mixins.font(16px,500);
-            color: #B6B6B6;
-            padding: 16px;
-            border-radius: 8px;
-            background: #262626;
-            width: 250px;
-            border: none;
+        display: flex;
+        flex-direction: column;
+        align-items: anchor-center;
+
+        .defaultCourse {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 16px;
+
+            span {
+                @include mixins.font(16px, 500);
+                color: #B6B6B6;
+                padding: 8px 16px;
+                border-radius: 8px;
+                border: 1px solid #3B3B3B;
+                background: #2A2A2A;
+                cursor: pointer;
+            }
+        }
+
+        button{
+            @include mixins.button();
+            margin-top: 24px;
+            width: 143px;
         }
     }
 }

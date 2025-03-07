@@ -28,10 +28,10 @@ export default function Home() {
   };
 
   const handleNextClick = () => {
-    if (currentOnboardingStep === 2) {
+    if (currentOnboardingStep === 3) {
       setShowChooseCourse(true); // Show ChooseCourse if on the last step
     } else {
-      setCurrentOnboardingStep(2); // Move to the next onboarding step
+      setCurrentOnboardingStep(currentOnboardingStep + 1); // Move to the next onboarding step
     }
   };
 
@@ -53,18 +53,33 @@ export default function Home() {
                   buttonText="Next"
                   onNext={handleNextClick} // Pass the onNext handler
                   onSkip={handleSkipClick} // Pass the onSkip handler
+                  currentStep={currentOnboardingStep} // Pass the current step
                 />
               )}
               {currentOnboardingStep === 2 && (
                 <Onboarding
                   imageSrc="./onboarding2.svg"
+                  normalText="Apply & "
+                  highlightText="Earn Rewards"
+                  paraContent="Get exciting vouchers, gift cards and rewards when you apply to colleges through AdmitQuest."
+                  slideClass="slide-left"
+                  buttonText="Next"
+                  onNext={handleNextClick} // Pass the onNext handler
+                  onSkip={handleSkipClick} // Pass the onSkip handler
+                  currentStep={currentOnboardingStep} // Pass the current step
+                />
+              )}
+              {currentOnboardingStep === 3 && (
+                <Onboarding
+                  imageSrc="./onboarding3.svg"
                   normalText="Find your "
                   highlightText="Perfect College"
                   paraContent="Get personalized recommendations to discover the best college that matches your goals."
                   slideClass="slide-left"
                   buttonText="Start"
                   onNext={handleNextClick} // Pass the onNext handler
-                  onSkip={handleSkipClick} // Pass the onSkip handler
+                  currentStep={currentOnboardingStep} // Pass the current step
+                  hideSkipButton="hideSkipButton"
                 />
               )}
             </>
