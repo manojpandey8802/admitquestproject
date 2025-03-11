@@ -1,6 +1,7 @@
 import Image from "next/image";
 import styles from "./onboarding.module.scss";
 import TopHeader from "../TopHeader/TopHeader";
+import BackButton from "../BackButton/BackButton";
 
 const Onboarding = (props: any) => {
   const handleNextClick = () => {
@@ -15,10 +16,16 @@ const Onboarding = (props: any) => {
     }
   };
 
+  const handleBackClick = () => {
+    if (props.onBack) {
+      props.onBack();
+    }
+  };
+
   return (
     <>
       <div className={styles.onboardingWrapper}>
-        <TopHeader hideButton="hideButton" />
+        <BackButton onClick={handleBackClick} />
         <div className={styles.onboardingDiv}>
           <div className={styles.slideLeft}>
             <Image

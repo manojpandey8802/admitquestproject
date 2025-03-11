@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Onboarding from "../Onboarding/Onboarding";
+import HomePage from "../HomePage/HomePage";
 
 interface OnboardingStepsProps {
   onSkip: () => void;
@@ -12,6 +13,7 @@ export default function OnboardingSteps({
   setShowChooseCourse,
 }: OnboardingStepsProps) {
   const [currentOnboardingStep, setCurrentOnboardingStep] = useState(1);
+  const [showHomePage, setShowHomePage] = useState(false);
 
   const handleNextClick = () => {
     if (currentOnboardingStep === 3) {
@@ -20,6 +22,22 @@ export default function OnboardingSteps({
       setCurrentOnboardingStep(currentOnboardingStep + 1);
     }
   };
+
+  const handleBackClick = () => {
+    if (currentOnboardingStep === 1) {
+      setShowHomePage(true); // Show HomePage component
+    } else {
+      setCurrentOnboardingStep(currentOnboardingStep - 1);
+    }
+  };
+
+  const handleFindCollegesClick = () => {
+    setShowHomePage(false); // Hide HomePage and show onboarding
+  };
+
+  if (showHomePage) {
+    return <HomePage onFindCollegesClick={handleFindCollegesClick} />;
+  }
 
   return (
     <>
@@ -32,6 +50,7 @@ export default function OnboardingSteps({
           buttonText="Next"
           onNext={handleNextClick}
           onSkip={onSkip}
+          onBack={handleBackClick}
           currentStep={currentOnboardingStep}
         />
       )}
@@ -43,9 +62,10 @@ export default function OnboardingSteps({
           paraContent="Get exciting vouchers, gift cards and rewards when you apply to colleges through AdmitQuest."
           slideClass="slide-left"
           buttonText="Next"
-          onNext={handleNextClick} // Pass the onNext handler
-          onSkip={onSkip} // Pass the onSkip handler
-          currentStep={currentOnboardingStep} // Pass the current step
+          onNext={handleNextClick}
+          onSkip={onSkip}
+          onBack={handleBackClick}
+          currentStep={currentOnboardingStep}
         />
       )}
       {currentOnboardingStep === 3 && (
@@ -56,8 +76,10 @@ export default function OnboardingSteps({
           paraContent="Get personalized recommendations to discover the best college that matches your goals."
           slideClass="slide-left"
           buttonText="Start"
-          onNext={handleNextClick} // Pass the onNext handler
-          currentStep={currentOnboardingStep} // Pass the current step
+          onNext={handleNextClick}
+          onSkip={onSkip}
+          onBack={handleBackClick}
+          currentStep={currentOnboardingStep}
           hideSkipButton="hideSkipButton"
         />
       )}

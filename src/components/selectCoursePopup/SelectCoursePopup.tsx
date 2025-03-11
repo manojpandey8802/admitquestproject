@@ -2,6 +2,7 @@ import TopHeader from "../TopHeader/TopHeader";
 import React, { useState, useEffect } from "react";
 import { Course } from "./selectCourse";
 import styles from "./selectCoursePopup.module.scss";
+import BackButton from "../BackButton/BackButton";
 
 interface CourseSelectorProps {
   courses: Course[];
@@ -66,9 +67,7 @@ export default function SelectCoursePopup({
               </li>
             ))}
           </ul>
-          <button onClick={onClose} className={styles.closeButton}>
-            Close
-          </button>
+          <BackButton onClick={onClose}/>
         </div>
       </div>
     </>
