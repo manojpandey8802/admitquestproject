@@ -2,8 +2,33 @@ import Image from "next/image";
 import styles from "./chooseCourse.module.scss";
 import TopHeader from "../TopHeader/TopHeader";
 import SelectCoursePopup from "../SelectCoursePopup/SelectCoursePopup";
+import { Course } from "../SelectCoursePopup/selectCourse";
+import { useState } from "react";
+
+const courses: Course[] = [
+  { id: 1, name: "BTech/BE" },
+  { id: 2, name: "BPharma" },
+  { id: 3, name: "BSc" },
+  { id: 4, name: "BA" },
+  { id: 5, name: "Mcom" },
+];
 
 const ChooseCourse = () => {
+  const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const handleCourseSelect = (course: Course) => {
+    setSelectedCourse(course);
+  };
+
+  const handleOpenModal = () => {
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+  };
+
   return (
     <>
       <div className={styles.chooseCourseWrapper}>
@@ -28,13 +53,20 @@ const ChooseCourse = () => {
               <span>BSc</span>
               <span>MSc</span>
               <span>BCom</span>
-              <span>
-                <Image
-                  src="./moreCourse.svg"
-                  alt="More Course"
-                  width={100}
-                  height={21}
-                />
+              <span
+                onClick={handleOpenModal}
+                className={selectedCourse ? styles.choosen : ""}
+              >
+                {selectedCourse ? (
+                  selectedCourse.name
+                ) : (
+                  <Image
+                    src="./moreCourse.svg"
+                    alt="More Courses"
+                    width={100}
+                    height={21}
+                  />
+                )}
               </span>
             </div>
 
@@ -42,7 +74,15 @@ const ChooseCourse = () => {
           </div>
         </div>
       </div>
-      <SelectCoursePopup/>
+
+      <SelectCoursePopup
+        courses={courses}
+        onCourseSelect={handleCourseSelect}
+        triggerElement={<p></p>}
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        selectedCourse={selectedCourse}
+      />
     </>
   );
 };
