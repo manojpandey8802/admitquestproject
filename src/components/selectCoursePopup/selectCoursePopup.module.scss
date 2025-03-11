@@ -51,7 +51,15 @@
 
         span {
             @include mixins.font(14px, 500);
+            padding: 8px 10px;
             color: #B0B0B0;
+            border-radius: 8px;
+            width: 100%;
+
+            &.selected{
+                background-color: #000;
+                color: #fff;
+            }
         }
 
     }

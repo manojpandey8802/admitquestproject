@@ -23,7 +23,7 @@ const ChooseCourse = () => {
 
           <div className={styles.courseSelectorDiv}>
             <div className={styles.defaultCourse}>
-              <span>MBA/PGDM</span>
+              <span className={styles.choosen}>MBA/PGDM</span>
               <span>BTech</span>
               <span>BSc</span>
               <span>MSc</span>

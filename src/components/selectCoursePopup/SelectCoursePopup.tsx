@@ -1,6 +1,7 @@
 import TopHeader from "../topHeader/TopHeader";
 import styles from "./selectCoursePopup.module.scss";
 const SelectCoursePopup = () => {
+    
   return (
     <>
       <div className={styles.selectCourseWrapper}>
@@ -8,12 +9,12 @@ const SelectCoursePopup = () => {
 
         <div className={styles.selectCourseDiv}>
           <div className={styles.SearchBoxDiv}>
-            <input type="text" placeholder="Search" />
+            <input type="text"  placeholder="Search" />
           </div>
 
           <div className={styles.courseSearchDiv}>
             <span>BTech/BE</span>
-            <span>MBA</span>
+            <span className={styles.selected}>MBA</span>
           </div>
         </div>
       </div>
