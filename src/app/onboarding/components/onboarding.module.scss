@@ -1,6 +1,6 @@
-@use "../../styles/components/buttons.module.scss";
-@use "../../styles/mixins";
-@use "../../styles/utils/variables";
+@use "../../../styles/components/buttons.module.scss";
+@use "../../../styles/mixins";
+@use "../../../styles/utils/variables";
 
 .onboardingWrapper {
     @include mixins.centerContent();
@@ -42,16 +42,14 @@
         margin-top: 32px;
 
         button {
-            &:first-child {
-                @include mixins.font(13px, 600);
-                color: variables.$primaryBrands;
-                cursor: pointer;
-            }
-
-            &:last-child {
                 @include mixins.button(variables.$accent, 8px 16px, );
                 width: 140px;
-            }
+        }
+
+        a{
+            @include mixins.font(13px, 600);
+            color: variables.$primaryBrands;
+            cursor: pointer;
         }
 
         &.hideSkipButton {

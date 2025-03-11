@@ -1,8 +1,9 @@
 import Image from "next/image";
 import booksImage from "../../../public/books.png";
 import styles from "./homePage.module.scss";
+import Link from "next/link";
 
-const HomePage = (props:any) => {
+const HomePage = () => {
   return (
     <>
       <div className={styles.HomePage}>
@@ -22,8 +23,7 @@ const HomePage = (props:any) => {
             priority
           />
           <p>Apply. Earn. Get Admitted.</p>
-          <button className={styles.findButton} onClick={props.onFindCollegesClick}>Find Colleges</button>
-
+          <Link href='/onboarding' className={styles.findButton}>Find Colleges</Link>
           <button className={styles.alreadyRegister}>
             Already Registered?
           </button>
