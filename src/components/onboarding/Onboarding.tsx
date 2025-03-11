@@ -1,6 +1,6 @@
 import Image from "next/image";
 import styles from "./onboarding.module.scss";
-import TopHeader from "../topHeader/TopHeader";
+import TopHeader from "../TopHeader/TopHeader";
 
 const Onboarding = (props: any) => {
   const handleNextClick = () => {

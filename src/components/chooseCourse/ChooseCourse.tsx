@@ -1,6 +1,7 @@
 import Image from "next/image";
 import styles from "./chooseCourse.module.scss";
-import TopHeader from "../topHeader/TopHeader";
+import TopHeader from "../TopHeader/TopHeader";
+import SelectCoursePopup from "../SelectCoursePopup/SelectCoursePopup";
 
 const ChooseCourse = () => {
   return (
@@ -21,21 +22,27 @@ const ChooseCourse = () => {
           </div>
 
           <div className={styles.courseSelectorDiv}>
-
             <div className={styles.defaultCourse}>
-            <span>MBA/PGDM</span>
-            <span>BTech</span>
-            <span>BSc</span>
-            <span>MSc</span>
-            <span>BCom</span>
-            <span>Any Other</span>
+              <span className={styles.choosen}>MBA/PGDM</span>
+              <span>BTech</span>
+              <span>BSc</span>
+              <span>MSc</span>
+              <span>BCom</span>
+              <span>
+                <Image
+                  src="./moreCourse.svg"
+                  alt="More Course"
+                  width={100}
+                  height={21}
+                />
+              </span>
             </div>
 
             <button>Start</button>
-            
           </div>
         </div>
       </div>
+      <SelectCoursePopup/>
     </>
   );
 };
