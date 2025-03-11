@@ -1,7 +1,7 @@
 import Image from "next/image";
 import styles from "./chooseCourse.module.scss";
-import TopHeader from "../topHeader/TopHeader";
-import SelectCoursePopup from "../selectCoursePopup/SelectCoursePopup";
+import TopHeader from "../TopHeader/TopHeader";
+import SelectCoursePopup from "../SelectCoursePopup/SelectCoursePopup";
 
 const ChooseCourse = () => {
   return (

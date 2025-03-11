@@ -1,4 +1,4 @@
-import TopHeader from "../topHeader/TopHeader";
+import TopHeader from "../TopHeader/TopHeader";
 import styles from "./selectCoursePopup.module.scss";
 const SelectCoursePopup = () => {
     
