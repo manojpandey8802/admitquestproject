@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import SplashScreen from "../components/SplashScreen/SplashScreen";
-import MainContent from "../components/MainContent/MainContent"; // Created Component
+import HomePage from "@/components/HomePage/HomePage";
 
 export default function Home() {
   const [showSplashScreen, setshowSplashScreen] = useState(true);
@@ -19,7 +19,7 @@ export default function Home() {
       {showSplashScreen ? (
         <SplashScreen />
       ) : (
-        <MainContent />
+        <HomePage />
       )}
     </>
   );

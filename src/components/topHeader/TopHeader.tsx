@@ -1,10 +1,11 @@
 import Image from "next/image";
+import BackButton from "../BackButton/BackButton";
 
 const TopHeader = (props: any) => {
   return (
     <>
       <div className="backButtonAndLogoWrap">
-        <button className={`backButton ${props.hideButton}`}>
+        {/* <button className={`backButton ${props.hideButton}`}>
           <Image
             src="./backButton.svg"
             alt="back button"
@@ -12,7 +13,8 @@ const TopHeader = (props: any) => {
             height={24}
             priority
           />
-        </button>
+        </button> */}
+        <BackButton/>
         <h3>{props.text}</h3>
         <Image
           className={props.hideLogo}
