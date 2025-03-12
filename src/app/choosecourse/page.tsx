@@ -1,10 +1,10 @@
 "use client"
 import Image from "next/image";
 import styles from "./chooseCourse.module.scss";
-// import TopHeader from "../TopHeader/TopHeader";
 import SelectCoursePopup from "@/components/SelectCoursePopup/SelectCoursePopup";
 import { Course } from "@/components/SelectCoursePopup/selectCourse";
 import { useState } from "react";
+import BackButton from "@/components/BackButton/BackButton";
 
 const courses: Course[] = [
     { id: 1, name: "BTech/BE" },
@@ -32,8 +32,18 @@ const ChooseCourse = () => {
   
     return (
       <>
+      <div className={styles.topHeader}>
+          <BackButton />
+          <Image
+            src="./horizontalLogo.svg"
+            alt="Admit Quest"
+            width={118}
+            height={21}
+            priority
+          />
+        </div>
+
         <div className={styles.chooseCourseWrapper}>
-          {/* <TopHeader hideButton={"no"} /> */}
           <div className={styles.chooseCourseDiv}>
             <div className={styles.chooseCourseTextImgDiv}>
               <Image
