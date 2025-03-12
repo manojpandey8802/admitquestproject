@@ -25,7 +25,10 @@ const OnboardingComponent = ({imageSrc,
   hideSkipButton}:OnboardingProps) => {
   
   const handleNextClick = () => {
-    if (onNext) {
+    if (currentStep === 3) {
+      // For step 3, navigate to choosecourse instead of calling onNext
+      window.location.href = '/choosecourse';
+    } else if (onNext) {
       onNext(); // Call the onNext function passed as a prop
     }
   };
@@ -65,9 +68,8 @@ const OnboardingComponent = ({imageSrc,
               </div>
     
               <div
-                className={`${styles.CTAWrapper} ${hideSkipButton}`}
+                className={`${styles.CTAWrapper} ${hideSkipButton ? styles.hideSkipButton : ''}`}
               >
-                
                 <Link href="/choosecourse">Skip</Link>
                 <button onClick={handleNextClick}>{buttonText}</button>
               </div>
