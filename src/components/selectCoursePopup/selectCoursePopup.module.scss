@@ -56,18 +56,20 @@
     list-style: none;
     border-radius: 8px;
     background-color: #262626;
-    padding: 6px;
+    padding: 0 6px;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
-    gap: 8px;
     width: 100%;
+    overflow: scroll;
+    max-height: 80vh;
 }
 
 .courseItem {
     @include mixins.font(14px, 500);
-    padding: 10px;
+    padding: 8px 10px;
+    margin: 6px 0;
     cursor: pointer;
     color: #B0B0B0;
 
