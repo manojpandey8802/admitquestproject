@@ -1,4 +1,3 @@
-// import TopHeader from "../TopHeader/TopHeader";
 import React, { useState, useEffect } from "react";
 import { Course } from "./selectCourse";
 import styles from "./selectCoursePopup.module.scss";
