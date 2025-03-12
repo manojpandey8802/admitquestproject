@@ -80,6 +80,10 @@
     }
 }
 
+.topHeader{
+    @include mixins.topHeader();
+}
+
 /***** Slide Left *****/
 .slideLeft {
     position: fixed;

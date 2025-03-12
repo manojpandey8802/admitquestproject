@@ -1,9 +1,9 @@
-// src/components/BackButton/BackButton.tsx
 'use client';
 
 import { useRouter } from 'next/navigation';
 import React from 'react';
 import styles from './BackButton.module.scss';
+import Image from 'next/image';
 
 interface BackButtonProps {
     onClick?: () => void; // Optional: Custom click handler
@@ -25,17 +25,14 @@ export default function BackButton({ onClick, isModal, onCloseModal }: BackButto
     };
 
     return (
-        <button className={styles.backButton} onClick={handleClick}>
-            <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={1.5}
-                stroke="currentColor"
-                className={styles.backIcon}
-            >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-            </svg>
+        <button  className={styles.backButton} onClick={handleClick}>
+          <Image
+            src="./backButton.svg"
+            alt="back button"
+            width={24}
+            height={24}
+            priority
+          />
         </button>
     );
 }
