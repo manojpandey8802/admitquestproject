@@ -3,17 +3,7 @@ import styles from "./onboarding.module.scss";
 import Link from "next/link";
 import BackButton from "@/components/BackButton/BackButton";
 import Image from "next/image";
-
-interface OnboardingProps {
-  imageSrc: string;
-  normalText: string;
-  highlightText: string;
-  paraContent: string;
-  buttonText: string;
-  currentStep: number;
-  onNext: () => void;
-  hideSkipButton?: string;
-}
+import {OnboardingProps} from "./onboarding";
 
 const OnboardingComponent = ({
   imageSrc,
@@ -37,7 +27,6 @@ const OnboardingComponent = ({
   return (
     <>
       <div className={styles.onboardingWrapper}>
-
         <div className={styles.topHeader}>
           <BackButton />
           <Image
