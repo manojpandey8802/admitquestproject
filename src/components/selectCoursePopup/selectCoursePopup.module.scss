@@ -24,12 +24,13 @@
 .SearchBoxDiv {
 
     width: -webkit-fill-available;
+    position: relative;
 
     &::after {
         content: "";
         position: absolute;
-        right: 32px;
-        top: 92px;
+        right: 14px;
+        top: 14px;
         background-image: url("../../../public/searchIcon.svg");
         background-repeat: no-repeat;
         display: inline-block;
@@ -59,7 +60,6 @@
     padding: 0 6px;
     display: flex;
     flex-direction: column;
-    justify-content: center;
     align-items: flex-start;
     width: 100%;
     overflow: scroll;
