@@ -1,0 +1,33 @@
+@use "../../../../styles/utils/variables";
+@use "../../../../styles/mixins";
+
+.stateSelector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    color: white;
+    padding: 10px;
+    border-radius: 5px;
+    margin: 10px auto;
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  
+  .arrowButton {
+    cursor: pointer;
+  }
+  
+  .selectedState {
+    font-size: 1.2rem;
+    margin: 0 15px;
+    text-align: center;
+    min-width: 100px;
+  }
+
+  .stateNextButton{
+    @include mixins.button(variables.$accent,8px 16px,#292929);
+    width: 140px;
+  }
