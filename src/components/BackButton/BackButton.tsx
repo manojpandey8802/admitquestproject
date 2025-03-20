@@ -27,7 +27,7 @@ export default function BackButton({ onClick, isModal, onCloseModal }: BackButto
     return (
         <button  className={styles.backButton} onClick={handleClick}>
           <Image
-            src="./backButton.svg"
+            src="./icons/backButton.svg"
             alt="back button"
             width={24}
             height={24}

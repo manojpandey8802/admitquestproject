@@ -1,6 +1,4 @@
-// @import "./utils/variables";
-
-@use "./utils/variables";
+@use "./variables.scss" as variables;
 
 @mixin font($fontSize:14px, $fontWeight:700) {
   font-size: $fontSize;

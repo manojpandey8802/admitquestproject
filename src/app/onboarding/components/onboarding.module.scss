@@ -1,5 +1,4 @@
-@use "../../../styles/components/buttons.module.scss";
-@use "../../../styles/mixins";
+@use "../../../styles/utils/mixins";
 @use "../../../styles/utils/variables";
 
 .onboardingWrapper {
@@ -42,9 +41,15 @@
         margin-top: 32px;
         align-items: center;
 
-        button {
+        button{
                 @include mixins.button(variables.$accent, 8px 16px, );
                 width: 140px;
+        }
+
+        .nextPage{
+            @include mixins.button(variables.$accent, 8px 16px, );
+            width: 140px;
+            display: none;
         }
 
         a{
@@ -58,6 +63,14 @@
 
             a{
                 display: none;
+            }
+
+            button{
+                display: none;
+            }
+
+            .nextPage{
+                display: flex;
             }
         }
     }

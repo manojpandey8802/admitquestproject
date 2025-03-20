@@ -6,22 +6,16 @@ import Image from "next/image";
 import {OnboardingProps} from "./onboarding";
 
 const OnboardingComponent = ({
-  imageSrc,
   normalText,
   highlightText,
   paraContent,
-  buttonText,
   currentStep,
   onNext,
   hideSkipButton,
 }: OnboardingProps) => {
+
   const handleNextClick = () => {
-    if (currentStep === 3) {
-      // For step 3, navigate to choosecourse instead of calling onNext
-      window.location.href = "/choosecourse";
-    } else if (onNext) {
       onNext(); // Call the onNext function passed as a prop
-    }
   };
 
   return (
@@ -30,7 +24,7 @@ const OnboardingComponent = ({
         <div className={styles.topHeader}>
           <BackButton />
           <Image
-            src="./horizontalLogo.svg"
+            src="./icons/horizontalLogo.svg"
             alt="Admit Quest"
             width={118}
             height={21}
@@ -42,7 +36,7 @@ const OnboardingComponent = ({
           <div className={styles.slideLeft}>
             <Image
               className=""
-              src={imageSrc}
+              src={`./images/onboarding${currentStep}.svg`}
               alt="onboarding"
               width={200}
               height={200}
@@ -68,7 +62,8 @@ const OnboardingComponent = ({
             }`}
           >
             <Link href="/choosecourse">Skip</Link>
-            <button onClick={handleNextClick}>{buttonText}</button>
+            <button onClick={handleNextClick}>Next</button>
+            <Link href="/choosecourse" className={styles.nextPage}>Start</Link>
           </div>
         </div>
       </div>
