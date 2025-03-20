@@ -45,7 +45,7 @@ const ChooseCourse = () => {
       <div className={styles.topHeader}>
           <BackButton />
           <Image
-            src="./horizontalLogo.svg"
+            src="./icons/horizontalLogo.svg"
             alt="Admit Quest"
             width={118}
             height={21}
@@ -57,7 +57,7 @@ const ChooseCourse = () => {
           <div className={styles.chooseCourseDiv}>
             <div className={styles.chooseCourseTextImgDiv}>
               <Image
-                src="./chooseCourse.svg"
+                src="./icons/chooseCourse.svg"
                 alt="Choose Course"
                 width={78}
                 height={64}
@@ -82,7 +82,7 @@ const ChooseCourse = () => {
                     selectedCourse.name
                   ) : (
                     <Image
-                      src="./moreCourse.svg"
+                      src="./images/moreCourse.svg"
                       alt="More Courses"
                       width={100}
                       height={21}
