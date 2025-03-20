@@ -6,7 +6,6 @@ import Image from "next/image";
 import {OnboardingProps} from "./onboarding";
 
 const OnboardingComponent = ({
-  imageSrc,
   normalText,
   highlightText,
   paraContent,
@@ -14,7 +13,7 @@ const OnboardingComponent = ({
   onNext,
   hideSkipButton,
 }: OnboardingProps) => {
-  
+
   const handleNextClick = () => {
       onNext(); // Call the onNext function passed as a prop
   };
@@ -25,7 +24,7 @@ const OnboardingComponent = ({
         <div className={styles.topHeader}>
           <BackButton />
           <Image
-            src="./horizontalLogo.svg"
+            src="./icons/horizontalLogo.svg"
             alt="Admit Quest"
             width={118}
             height={21}
@@ -37,7 +36,7 @@ const OnboardingComponent = ({
           <div className={styles.slideLeft}>
             <Image
               className=""
-              src={imageSrc}
+              src={`./images/onboarding${currentStep}.svg`}
               alt="onboarding"
               width={200}
               height={200}

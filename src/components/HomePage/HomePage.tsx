@@ -1,5 +1,5 @@
 import Image from "next/image";
-import booksImage from "../../../public/books.png";
+import booksImage from "../../../public/images/books.png";
 import styles from "./homePage.module.scss";
 import Link from "next/link";
 
@@ -16,7 +16,7 @@ const HomePage = () => {
         />
         <div className={styles.BottomWrapper}>
           <Image
-            src="./admitQuestLogoWithText.svg"
+            src="./icons/admitQuestLogoWithText.svg"
             alt="Admit Quest Logo"
             width={108}
             height={80}
