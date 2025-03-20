@@ -19,7 +19,6 @@ const Onboarding = () => {
           normalText="Say Goodbye to "
           highlightText="Spam Calls"
           paraContent="Receive updates only from trusted colleges without unnecessary interruptions or spam."
-          buttonText="Next"
           currentStep={currentStep}
           onNext={handleNext}
         />
@@ -30,7 +29,6 @@ const Onboarding = () => {
           normalText="Apply & "
           highlightText="Earn Rewards"
           paraContent="Get exciting vouchers, gift cards and rewards when you apply to colleges through AdmitQuest."
-          buttonText="Next"
           currentStep={currentStep}
           onNext={handleNext}
         />
@@ -41,7 +39,6 @@ const Onboarding = () => {
           normalText="Find your "
           highlightText="Perfect College"
           paraContent="Get personalized recommendations to discover the best college that matches your goals."
-          buttonText="Start"
           hideSkipButton="hideSkipButton"
           currentStep={currentStep}
           onNext={handleNext}
