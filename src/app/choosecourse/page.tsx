@@ -12,6 +12,16 @@ const courses: Course[] = [
     { id: 3, name: "BSc" },
     { id: 4, name: "BA" },
     { id: 5, name: "Mcom" },
+    { id: 6, name: "Mcom" },
+    { id: 7, name: "Mcom" },
+    { id: 8, name: "Mcom" },
+    { id: 9, name: "Mcom" },
+    { id: 10, name: "Mcom" },
+    { id: 11, name: "BPharma" },
+    { id: 12, name: "BPharma" },
+    { id: 13, name: "BPharma" },
+    { id: 14, name: "BPharma" },
+    { id: 15, name: "Nayan" },
   ];
 
 const ChooseCourse = () => {

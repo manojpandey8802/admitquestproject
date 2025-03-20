@@ -1,4 +1,3 @@
-// import TopHeader from "../TopHeader/TopHeader";
 import React, { useState, useEffect } from "react";
 import { Course } from "./selectCourse";
 import styles from "./selectCoursePopup.module.scss";
@@ -37,11 +36,12 @@ export default function SelectCoursePopup({
 
   return (
     <>
-
       <div className={styles.modalOverlay}>
-      {/* <TopHeader hideLogo="hideLogo" text={["Select Course"]} /> */}
-
         <div className={styles.modalContent}>
+          <div className={styles.topHeader}>
+            <BackButton onClick={onClose} />
+            <p>Select Course</p>
+          </div>
           <div className={styles.SearchBoxDiv}>
             <input
               type="text"
@@ -60,14 +60,13 @@ export default function SelectCoursePopup({
                   onClose();
                 }}
                 className={`${styles.courseItem} ${
-                  selectedCourse?.id === course.id ? styles.selected : ''
+                  selectedCourse?.id === course.id ? styles.selected : ""
                 }`}
               >
                 {course.name}
               </li>
             ))}
           </ul>
-          <BackButton onClick={onClose}/>
         </div>
       </div>
     </>

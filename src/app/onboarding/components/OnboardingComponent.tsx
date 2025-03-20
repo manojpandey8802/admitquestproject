@@ -3,41 +3,25 @@ import styles from "./onboarding.module.scss";
 import Link from "next/link";
 import BackButton from "@/components/BackButton/BackButton";
 import Image from "next/image";
-
-interface OnboardingProps {
-  imageSrc: string;
-  normalText: string;
-  highlightText: string;
-  paraContent: string;
-  buttonText: string;
-  currentStep: number;
-  onNext: () => void;
-  hideSkipButton?: string;
-}
+import {OnboardingProps} from "./onboarding";
 
 const OnboardingComponent = ({
   imageSrc,
   normalText,
   highlightText,
   paraContent,
-  buttonText,
   currentStep,
   onNext,
   hideSkipButton,
 }: OnboardingProps) => {
+  
   const handleNextClick = () => {
-    if (currentStep === 3) {
-      // For step 3, navigate to choosecourse instead of calling onNext
-      window.location.href = "/choosecourse";
-    } else if (onNext) {
       onNext(); // Call the onNext function passed as a prop
-    }
   };
 
   return (
     <>
       <div className={styles.onboardingWrapper}>
-
         <div className={styles.topHeader}>
           <BackButton />
           <Image
@@ -79,7 +63,8 @@ const OnboardingComponent = ({
             }`}
           >
             <Link href="/choosecourse">Skip</Link>
-            <button onClick={handleNextClick}>{buttonText}</button>
+            <button onClick={handleNextClick}>Next</button>
+            <Link href="/choosecourse" className={styles.nextPage}>Start</Link>
           </div>
         </div>
       </div>
