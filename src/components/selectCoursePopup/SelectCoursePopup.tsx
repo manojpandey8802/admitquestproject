@@ -6,7 +6,6 @@ import BackButton from "../BackButton/BackButton";
 interface CourseSelectorProps {
   courses: Course[];
   onCourseSelect: (course: Course) => void;
-  triggerElement: React.ReactNode;
   isOpen: boolean;
   onClose: () => void;
   selectedCourse: Course | null;
@@ -15,7 +14,6 @@ interface CourseSelectorProps {
 export default function SelectCoursePopup({
   courses,
   onCourseSelect,
-  triggerElement,
   isOpen,
   onClose,
   selectedCourse,
@@ -30,45 +28,43 @@ export default function SelectCoursePopup({
     setFilteredCourses(filtered);
   }, [searchTerm, courses]);
 
-  if (!isOpen) {
-    return <div onClick={onClose}>{triggerElement}</div>;
-  }
-
-  return (
-    <>
-      <div className={styles.modalOverlay}>
-        <div className={styles.modalContent}>
-          <div className={styles.topHeader}>
-            <BackButton onClick={onClose} />
-            <p>Select Course</p>
+  if (isOpen) {
+    return (
+      <>
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalContent}>
+            <div className={styles.topHeader}>
+              <BackButton onClick={onClose} />
+              <p>Select Course</p>
+            </div>
+            <div className={styles.SearchBoxDiv}>
+              <input
+                type="text"
+                placeholder="Search"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className={styles.searchInput}
+              />
+            </div>
+            <ul className={styles.courseList}>
+              {filteredCourses.map((course) => (
+                <li
+                  key={course.id}
+                  onClick={() => {
+                    onCourseSelect(course);
+                    onClose();
+                  }}
+                  className={`${styles.courseItem} ${
+                    selectedCourse?.id === course.id ? styles.selected : ""
+                  }`}
+                >
+                  {course.name}
+                </li>
+              ))}
+            </ul>
           </div>
-          <div className={styles.SearchBoxDiv}>
-            <input
-              type="text"
-              placeholder="Search"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className={styles.searchInput}
-            />
-          </div>
-          <ul className={styles.courseList}>
-            {filteredCourses.map((course) => (
-              <li
-                key={course.id}
-                onClick={() => {
-                  onCourseSelect(course);
-                  onClose();
-                }}
-                className={`${styles.courseItem} ${
-                  selectedCourse?.id === course.id ? styles.selected : ""
-                }`}
-              >
-                {course.name}
-              </li>
-            ))}
-          </ul>
         </div>
-      </div>
-    </>
-  );
+      </>
+    );
+  }
 }
