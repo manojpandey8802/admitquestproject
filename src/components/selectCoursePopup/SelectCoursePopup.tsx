@@ -2,14 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Course } from "./selectCourse";
 import styles from "./selectCoursePopup.module.scss";
 import BackButton from "../BackButton/BackButton";
-
-interface CourseSelectorProps {
-  courses: Course[];
-  onCourseSelect: (course: Course) => void;
-  isOpen: boolean;
-  onClose: () => void;
-  selectedCourse: Course | null;
-}
+import { CourseSelectorProps } from "./selectCourse";
 
 export default function SelectCoursePopup({
   courses,
