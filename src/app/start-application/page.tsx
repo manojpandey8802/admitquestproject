@@ -1,12 +1,12 @@
 "use client";
 import Image from "next/image";
-import styles from "./chooseCourse.module.scss";
+import styles from "./startApplication.module.scss";
 import SelectCoursePopup from "@/components/SelectCoursePopup/SelectCoursePopup";
 import { Course } from "@/components/SelectCoursePopup/selectCourse";
 import { useState } from "react";
 import BackButton from "@/components/BackButton/BackButton";
 
-const ChooseCourse = () => {
+const StartApplication = () => {
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -88,4 +88,4 @@ const ChooseCourse = () => {
   );
 };
 
-export default ChooseCourse;
+export default StartApplication;

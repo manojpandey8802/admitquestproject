@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Course } from "./selectCourse";
 import styles from "./selectCoursePopup.module.scss";
 import BackButton from "../BackButton/BackButton";
+import { getCourses } from "@/api/services/courses";
 
 interface SelectCoursePopupProps {
   isOpen: boolean;
@@ -21,26 +22,22 @@ const SelectCoursePopup: React.FC<SelectCoursePopupProps> = ({
   const [courses, setCourses] = useState<Course[]>([]);
 
   useEffect(() => {
-    // Fetch or define the courses data here
-    const fetchedCourses: Course[] = [
-      { id: 1, name: "BTech/BE" },
-      { id: 2, name: "BPharma" },
-      { id: 3, name: "BSc" },
-      { id: 4, name: "BA" },
-      { id: 5, name: "Mcom" },
-      { id: 6, name: "Mcom" },
-      { id: 7, name: "Mcom" },
-      { id: 8, name: "Mcom" },
-      { id: 9, name: "Mcom" },
-      { id: 10, name: "Mcom" },
-      { id: 11, name: "BPharma" },
-      { id: 12, name: "BPharma" },
-      { id: 13, name: "BPharma" },
-      { id: 14, name: "BPharma" },
-      { id: 15, name: "Nayan" },
-    ];
-    setCourses(fetchedCourses);
-    setFilteredCourses(fetchedCourses);
+    const fetchCourses = async () => {
+      try {
+        const response = await getCourses();
+        console.log("Fetched courses:", response.data); // Log the response
+        if (Array.isArray(response.data)) {
+          setCourses(response.data);
+          setFilteredCourses(response.data);
+        } else {
+          console.error("Error: Response is not an array");
+        }
+      } catch (error) {
+        console.error("Error fetching courses:", error);
+      }
+    };
+
+    fetchCourses();
   }, []);
 
   useEffect(() => {
