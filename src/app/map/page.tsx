@@ -5,13 +5,26 @@ import styles from "./components/mapDetails/MapChart.module.scss";
 import BackButton from "@/components/BackButton/BackButton";
 import Image from "next/image";
 import StateSelector from "./components/stateSelector/StateSelector";
+import SelectCoursePopup from "@/components/SelectCoursePopup/SelectCoursePopup";
 
+interface MapPageProps {
+  selectedCourse?: string;
+}
 
-const MapPage = () => {
+const MapPage = ({ selectedCourse }: MapPageProps) => {
   const [selectedState, setSelectedState] = useState("");
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleStateSelect = (state: string) => {
     setSelectedState(state);
+  };
+
+  const handleOpenModal = () => {
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
   };
 
   return (
@@ -19,8 +32,7 @@ const MapPage = () => {
       <div className={styles.topHeader}>
         <BackButton />
         <div className={styles.courseAndUser}>
-          <span className={styles.choosedCourse}>MBA/PGDM</span>
-
+          <span className={styles.choosedCourse} onClick={handleOpenModal}>{selectedCourse || 'MBA/PGDM'}</span>
           <div className={styles.userLogin}>
             <Image
               src="./userIcon.svg"
@@ -41,8 +53,14 @@ const MapPage = () => {
           selectedState={selectedState}
           onStateSelect={handleStateSelect}
         />
-        {/* <h2>Selected State: {selectedState}</h2> */}
       </div>
+
+      <SelectCoursePopup
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        onCourseSelect={() => {}}
+        selectedCourse={null}
+      />
     </>
   );
 };
