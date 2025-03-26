@@ -61,9 +61,9 @@ const OnboardingComponent = ({
               hideSkipButton ? styles.hideSkipButton : ""
             }`}
           >
-            <Link href="/choosecourse">Skip</Link>
+            <Link href="/start-application">Skip</Link>
             <button onClick={handleNextClick}>Next</button>
-            <Link href="/choosecourse" className={styles.nextPage}>Start</Link>
+            <Link href="/start-application" className={styles.nextPage}>Start</Link>
           </div>
         </div>
       </div>

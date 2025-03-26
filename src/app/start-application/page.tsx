@@ -1,35 +1,19 @@
 "use client";
 import Image from "next/image";
-import styles from "./chooseCourse.module.scss";
+import styles from "./startApplication.module.scss";
 import SelectCoursePopup from "@/components/SelectCoursePopup/SelectCoursePopup";
 import { Course } from "@/components/SelectCoursePopup/selectCourse";
 import { useState } from "react";
 import BackButton from "@/components/BackButton/BackButton";
 
-const courses: Course[] = [
-  { id: 1, name: "BTech/BE" },
-  { id: 2, name: "BPharma" },
-  { id: 3, name: "BSc" },
-  { id: 4, name: "BA" },
-  { id: 5, name: "Mcom" },
-  { id: 6, name: "Mcom" },
-  { id: 7, name: "Mcom" },
-  { id: 8, name: "Mcom" },
-  { id: 9, name: "Mcom" },
-  { id: 10, name: "Mcom" },
-  { id: 11, name: "BPharma" },
-  { id: 12, name: "BPharma" },
-  { id: 13, name: "BPharma" },
-  { id: 14, name: "BPharma" },
-  { id: 15, name: "Nayan" },
-];
-
-const ChooseCourse = () => {
+const StartApplication = () => {
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [showWarning, setShowWarning] = useState(false);
 
   const handleCourseSelect = (course: Course) => {
     setSelectedCourse(course);
+    setShowWarning(false); // Hide warning when a course is selected
   };
 
   const handleOpenModal = () => {
@@ -38,6 +22,15 @@ const ChooseCourse = () => {
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
+  };
+
+  const handleStartClick = () => {
+    if (!selectedCourse) {
+      setShowWarning(true);
+      return;
+    }
+    // Add your start application logic here
+    console.log("Starting application with course:", selectedCourse);
   };
 
   return (
@@ -91,20 +84,31 @@ const ChooseCourse = () => {
               </span>
             </div>
 
-            <button>Start</button>
+            <button onClick={handleStartClick}>Start</button>
+            <div className={`${styles.courseWarning} ${showWarning ? styles.show : ""}`}>
+              <Image
+              src="./icons/warningIcon.svg"
+              alt="warning course"
+              width={24}
+              height={24}
+              />
+              <div className={styles.warningText}>
+                <p>Select a Course</p>
+                <span>You need to select a course to continue.</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
       <SelectCoursePopup
-        courses={courses}
-        onCourseSelect={handleCourseSelect}
         isOpen={isModalOpen}
         onClose={handleCloseModal}
+        onCourseSelect={handleCourseSelect}
         selectedCourse={selectedCourse}
       />
     </>
   );
 };
 
-export default ChooseCourse;
+export default StartApplication;
