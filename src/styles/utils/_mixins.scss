@@ -76,3 +76,22 @@
   align-items: center;
   justify-content: space-between;
 }
+
+
+@mixin input(
+  $padding: 16px 40px 16px 16px,
+  $bg-color: #262626,
+  $text-color: #B6B6B6,
+  $border-radius: 8px,
+  $font-size: 16px,
+  $border-color: #262626 
+) {
+  border-radius: $border-radius;
+  background: $bg-color;
+  border: 1px solid $border-color; // Corrected this line
+  color: $text-color;
+  padding: $padding;
+  font-size: $font-size;
+  font-weight: 500;
+}
+
