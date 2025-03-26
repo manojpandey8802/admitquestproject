@@ -24,7 +24,7 @@ export default function NotFoundDefault() {
           />
           <p>Page not found</p>
           <span>
-            Oops! This page isn't on the syllabus.
+            Oops! This page isn&apos;t on the syllabus.
             <br />
             Head back to homepage.
           </span>
