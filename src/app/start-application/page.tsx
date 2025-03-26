@@ -9,9 +9,11 @@ import BackButton from "@/components/BackButton/BackButton";
 const StartApplication = () => {
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [showWarning, setShowWarning] = useState(false);
 
   const handleCourseSelect = (course: Course) => {
     setSelectedCourse(course);
+    setShowWarning(false); // Hide warning when a course is selected
   };
 
   const handleOpenModal = () => {
@@ -20,6 +22,15 @@ const StartApplication = () => {
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
+  };
+
+  const handleStartClick = () => {
+    if (!selectedCourse) {
+      setShowWarning(true);
+      return;
+    }
+    // Add your start application logic here
+    console.log("Starting application with course:", selectedCourse);
   };
 
   return (
@@ -73,7 +84,19 @@ const StartApplication = () => {
               </span>
             </div>
 
-            <button>Start</button>
+            <button onClick={handleStartClick}>Start</button>
+            <div className={`${styles.courseWarning} ${showWarning ? styles.show : ""}`}>
+              <Image
+              src="./icons/warningIcon.svg"
+              alt="warning course"
+              width={24}
+              height={24}
+              />
+              <div className={styles.warningText}>
+                <p>Select a Course</p>
+                <span>You need to select a course to continue.</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -82,7 +105,7 @@ const StartApplication = () => {
         isOpen={isModalOpen}
         onClose={handleCloseModal}
         onCourseSelect={handleCourseSelect}
-        selectedCourse={selectedCourse} // Pass selectedCourse prop
+        selectedCourse={selectedCourse}
       />
     </>
   );
