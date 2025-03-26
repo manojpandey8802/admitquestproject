@@ -94,3 +94,42 @@ a {
     cursor: pointer;
   }
 }
+
+#notFoundPage{
+  .topLogo{
+    padding: 16px;
+    text-align: center;
+  }
+
+  .notFoundWrapper{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 16px;
+    text-align: center;
+    margin-top: 40%;
+  }
+
+  p{
+    font-size: 24px;
+    font-weight: 500;
+  }
+  span{
+    font-size: 14px;
+    font-weight: 400;
+  }
+
+  a{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 243px;
+    height: 52px;
+    border-radius: 8px;
+    background: linear-gradient(91deg, #FE2A3F 1.09%, #DD1529 99.77%);
+    font-size: 14px;
+    font-weight: 600;
+  }
+}
