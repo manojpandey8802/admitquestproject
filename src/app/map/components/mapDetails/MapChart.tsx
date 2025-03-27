@@ -5,16 +5,17 @@ import styles from './MapChart.module.scss';
 
 interface IndiaMapProps {
   selectedState: string;
+  onStateClick: (state: string) => void; // Callback for state click
 }
 
-const MapChart = ({ selectedState }: IndiaMapProps) => {
+const MapChart = ({ selectedState, onStateClick }: IndiaMapProps) => {
   const svgRef = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
     if (!svgRef.current) return;
 
     const svg = d3.select(svgRef.current);
-    
+
     // Set up projection with dynamic scaling
     const projection = d3.geoMercator()
       .center([78.9629, 22.5937]) // Coordinates for India
@@ -36,7 +37,10 @@ const MapChart = ({ selectedState }: IndiaMapProps) => {
           d.properties.name === selectedState ? 'rgba(47, 47, 47, 0.90);' : 'rgba(47, 47, 47, 0.30);'
         )
         .attr('stroke', '#fff')
-        .attr('stroke-width', 1);
+        .attr('stroke-width', 1)
+        .on('click', (event: any, d: any) => {
+          onStateClick(d.properties.name); // Notify parent about the clicked state
+        });
 
       // Zoom to selected state
       if (selectedState) {
@@ -54,7 +58,7 @@ const MapChart = ({ selectedState }: IndiaMapProps) => {
 
           svg.transition()
             .duration(750)
-            // .attr('transform', `translate(${translate}) scale(${scale})`);
+            .attr('transform', `translate(${translate}) scale(${scale})`);
         }
       } else {
         // Reset zoom
