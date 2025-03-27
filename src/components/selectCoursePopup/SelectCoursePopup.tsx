@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Course } from "./selectCourse";
 import styles from "./selectCoursePopup.module.scss";
 import BackButton from "../BackButton/BackButton";
-import { getCourses } from "@/api/services/courses";
+import { getAllCourses } from "@/api/services/courses";
 
 interface SelectCoursePopupProps {
   isOpen: boolean;
@@ -24,7 +24,7 @@ const SelectCoursePopup: React.FC<SelectCoursePopupProps> = ({
   useEffect(() => {
     const fetchCourses = async () => {
       try {
-        const response = await getCourses();
+        const response = await getAllCourses();
         console.log("Fetched courses:", response.data); // Log the response
         if (Array.isArray(response.data)) {
           setCourses(response.data);

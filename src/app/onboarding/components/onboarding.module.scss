@@ -16,6 +16,7 @@
 
     .textDiv {
         margin: 48px 0 44px 0;
+        text-align: left;
 
         p {
             @include mixins.font(14px, 400);

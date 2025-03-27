@@ -11,13 +11,18 @@ import MapPage from "../map/page"; // Import the MapPage component
 const StartApplication = () => {
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+
   const router = useRouter(); // Initialize router
   const searchParams = useSearchParams(); // Get query parameters
 
   const courseParam = searchParams.get("course"); // Get the 'course' query parameter
 
+  const [showWarning, setShowWarning] = useState(false);
+
+
   const handleCourseSelect = (course: Course) => {
     setSelectedCourse(course);
+    setShowWarning(false); // Hide warning when a course is selected
   };
 
   const handleOpenModal = () => {
@@ -28,18 +33,20 @@ const StartApplication = () => {
     setIsModalOpen(false);
   };
 
-  const handleStart = () => {
-    if (selectedCourse) {
-      router.push(`/start-application?course=${encodeURIComponent(selectedCourse.name)}`);
-    } else {
-      alert("Please select a course before proceeding.");
-    }
-  };
-
   // If the course query parameter exists, render the MapPage
   if (courseParam) {
     return <MapPage selectedCourse={courseParam} />;
   }
+
+
+  const handleStartClick = () => {
+    if (!selectedCourse) {
+      setShowWarning(true);
+      return;
+    }else{
+    router.push(`/start-application?course=${encodeURIComponent(selectedCourse.name)}`);
+    }
+  };
 
   return (
     <>
@@ -91,7 +98,21 @@ const StartApplication = () => {
                 )}
               </span>
             </div>
-            <button onClick={handleStart}>Start</button> {/* Add onClick handler */}
+
+            <button onClick={handleStartClick}>Start</button>
+            <div className={`${styles.courseWarning} ${showWarning ? styles.show : ""}`}>
+              <Image
+              src="./icons/warningIcon.svg"
+              alt="warning course"
+              width={24}
+              height={24}
+              />
+              <div className={styles.warningText}>
+                <p>Select a Course</p>
+                <span>You need to select a course to continue.</span>
+              </div>
+            </div>
+
           </div>
         </div>
       </div>
@@ -100,7 +121,7 @@ const StartApplication = () => {
         isOpen={isModalOpen}
         onClose={handleCloseModal}
         onCourseSelect={handleCourseSelect}
-        selectedCourse={selectedCourse} // Pass selectedCourse prop
+        selectedCourse={selectedCourse}
       />
     </>
   );

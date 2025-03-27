@@ -67,3 +67,7 @@
 .topHeader{
     @include mixins.topHeader();
 }
+
+.courseWarning{
+    @include mixins.warningMessage();
+}
