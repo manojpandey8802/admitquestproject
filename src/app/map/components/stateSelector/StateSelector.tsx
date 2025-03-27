@@ -3,6 +3,12 @@
 import React, { useState, useEffect } from "react";
 import styles from "./StateSelector.module.scss";
 import Image from "next/image";
+import { getAllStates } from "@/api/services/states";
+
+interface State {
+  id: number;
+  name: string;
+}
 
 interface StateSelectorProps {
   selectedState: string;
@@ -13,58 +19,41 @@ const StateSelector: React.FC<StateSelectorProps> = ({
   selectedState,
   onStateSelect,
 }) => {
-  const indianStates = [
-    "Andaman and Nicobar Islands",
-    "Andhra Pradesh",
-    "Arunachal Pradesh",
-    "Assam",
-    "Bihar",
-    "Chandigarh",
-    "Chhattisgarh",
-    "Delhi",
-    "Goa",
-    "Gujarat",
-    "Haryana",
-    "Himachal Pradesh",
-    "Jammu and Kashmir",
-    "Jharkhand",
-    "Karnataka",
-    "Kerala",
-    "Ladakh",
-    "Lakshadweep",
-    "Madhya Pradesh",
-    "Maharashtra",
-    "Manipur",
-    "Meghalaya",
-    "Mizoram",
-    "Nagaland",
-    "Odisha",
-    "Puducherry",
-    "Punjab",
-    "Rajasthan",
-    "Sikkim",
-    "Tamil Nadu",
-    "Telangana",
-    "Tripura",
-    "Uttar Pradesh",
-    "Uttarakhand",
-    "West Bengal"
-  ];
-
+  const [indianStates, setIndianStates] = useState<State[]>([]);
   const [currentIndex, setCurrentIndex] = useState<number>(-1);
   const [hasUserInteracted, setHasUserInteracted] = useState<boolean>(false);
 
   useEffect(() => {
+    const fetchStates = async () => {
+      try {
+        const response = await getAllStates();
+        console.log("Fetched states:", response.data); // Log the response
+        if (Array.isArray(response.data)) {
+          setIndianStates(response.data);
+        } else {
+          console.error("Error: Response is not an array");
+        }
+      } catch (error) {
+        console.error("Error fetching states:", error);
+      }
+    };
+    fetchStates();
+  }, []);
+
+  useEffect(() => {
     if (selectedState) {
-      setCurrentIndex(indianStates.indexOf(selectedState));
+      const index = indianStates.findIndex(
+        (state) => state.name === selectedState
+      );
+      setCurrentIndex(index);
     }
-  }, [selectedState]);
+  }, [selectedState, indianStates]);
 
   const handleNext = () => {
     setHasUserInteracted(true);
     const nextIndex = (currentIndex + 1) % indianStates.length;
     setCurrentIndex(nextIndex);
-    onStateSelect(indianStates[nextIndex]);
+    onStateSelect(indianStates[nextIndex].name);
   };
 
   const handlePrevious = () => {
@@ -72,7 +61,7 @@ const StateSelector: React.FC<StateSelectorProps> = ({
     const prevIndex =
       (currentIndex - 1 + indianStates.length) % indianStates.length;
     setCurrentIndex(prevIndex);
-    onStateSelect(indianStates[prevIndex]);
+    onStateSelect(indianStates[prevIndex].name);
   };
 
   return (
@@ -87,12 +76,14 @@ const StateSelector: React.FC<StateSelectorProps> = ({
         />
       </button>
       <div className={styles.selectedState}>
-        {!hasUserInteracted ? "Select State/UT" : indianStates[currentIndex]}
+        {!hasUserInteracted
+          ? "Select State/UT"
+          : indianStates[currentIndex]?.name || "Select State/UT"}
       </div>
       <button onClick={handleNext} className={styles.arrowButton}>
         <Image
           src="./arrowDown.svg"
-          alt="arrow up"
+          alt="arrow down"
           width={32}
           height={32}
           priority
