@@ -68,7 +68,7 @@ const StateSelector: React.FC<StateSelectorProps> = ({
     <div className={styles.stateSelector}>
       <button onClick={handlePrevious} className={styles.arrowButton}>
         <Image
-          src="./arrowUp.svg"
+          src="./icons/arrowUp.svg"
           alt="arrow up"
           width={32}
           height={32}
@@ -82,7 +82,7 @@ const StateSelector: React.FC<StateSelectorProps> = ({
       </div>
       <button onClick={handleNext} className={styles.arrowButton}>
         <Image
-          src="./arrowDown.svg"
+          src="./icons/arrowDown.svg"
           alt="arrow down"
           width={32}
           height={32}

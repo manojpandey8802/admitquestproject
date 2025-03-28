@@ -35,7 +35,7 @@ const MapPage = ({ selectedCourse }: MapPageProps) => {
           <span className={styles.choosedCourse} onClick={handleOpenModal}>{selectedCourse || 'MBA/PGDM'}</span>
           <div className={styles.userLogin}>
             <Image
-              src="./userIcon.svg"
+              src="./icons/userIcon.svg"
               alt="user Icon"
               width={32}
               height={32}

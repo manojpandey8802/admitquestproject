@@ -5,7 +5,7 @@ import styles from './MapChart.module.scss';
 
 interface IndiaMapProps {
   selectedState: string;
-  onStateClick: (state: string) => void; // Callback for state click
+  onStateClick: (state: string) => void;
 }
 
 const MapChart = ({ selectedState, onStateClick }: IndiaMapProps) => {
@@ -15,21 +15,27 @@ const MapChart = ({ selectedState, onStateClick }: IndiaMapProps) => {
     if (!svgRef.current) return;
 
     const svg = d3.select(svgRef.current);
+    // Clear existing content
+    svg.selectAll('*').remove();
+    
+    // Add a container group for transformations
+    const container = svg.append('g');
 
-    // Set up projection with dynamic scaling
+    // Set up projection
     const projection = d3.geoMercator()
-      .center([78.9629, 24.5937]) // Coordinates for India
-      .scale(1000)
+      .center([78.9629, 22.5937]) // Adjusted center point
+      .scale(1000) // Increased base scale
       .translate([400, 300]);
 
     const path = d3.geoPath().projection(projection);
 
     // Load India GeoJSON data
     d3.json('/india-states.json').then((data: any) => {
-      svg.selectAll('path')
+      // Draw the map
+      container.selectAll('path')
         .data(data.features)
         .join('path')
-        .attr('d', path as any) // Type assertion to fix the TypeScript error
+        .attr('d', path as any)
         .attr('class', (d: any) => 
           `${styles.mapPath} ${d.properties.name === selectedState ? styles.selectedPath : ''}`
         )
@@ -39,34 +45,51 @@ const MapChart = ({ selectedState, onStateClick }: IndiaMapProps) => {
         .attr('stroke', '#fff')
         .attr('stroke-width', 1)
         .on('click', (event: any, d: any) => {
-          onStateClick(d.properties.name); // Notify parent about the clicked state
+          onStateClick(d.properties.name);
         });
 
-      // Zoom to selected state
+      // Handle zoom behavior for selected state
       if (selectedState) {
         const selected = data.features.find(
           (d: any) => d.properties.name === selectedState
         );
-        if (selected) {
-          const bounds = path.bounds(selected);
-          const dx = bounds[1][0] - bounds[0][0];
-          const dy = bounds[1][1] - bounds[0][1];
-          const x = (bounds[0][0] + bounds[1][0]) / 2;
-          const y = (bounds[0][1] + bounds[1][1]) / 2;
-          const scale = 0.9 / Math.max(dx / 100, dy / 100);
-          const translate = [400 - scale * x, 300 - scale * y];
 
-          svg.transition()
+        if (selected) {
+          // Calculate bounds of the selected state
+          const bounds = path.bounds(selected);
+          const [[x0, y0], [x1, y1]] = bounds;
+          
+          // Calculate the center point of the selected state
+          const centerX = (x0 + x1) / 2;
+          const centerY = (y0 + y1) / 2;
+          
+          // Calculate the scale factor
+          const dx = x1 - x0;
+          const dy = y1 - y0;
+          const scale = Math.min(9, 0.9 / Math.max(dx / 300, dy / 600));
+          
+          // Calculate the translation to center the state
+          const translate = [
+            300 - (centerX * scale),
+            200 - (centerY * scale)
+          ];
+
+          // Apply the transformation with transition
+          container.transition()
             .duration(750)
             .attr('transform', `translate(${translate}) scale(${scale})`);
         }
       } else {
-        // Reset zoom
-        svg.transition()
+        // Reset to default view with transition
+        container.transition()
           .duration(750)
-          .attr('transform', '');
+          .attr('transform', 'translate(0,0) scale(1)');
       }
     });
+
+    return () => {
+      svg.selectAll('*').remove();
+    };
   }, [selectedState]);
 
   return (
