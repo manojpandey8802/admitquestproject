@@ -5,11 +5,20 @@ import SelectCoursePopup from "@/components/SelectCoursePopup/SelectCoursePopup"
 import { Course } from "@/components/SelectCoursePopup/selectCourse";
 import { useState } from "react";
 import BackButton from "@/components/BackButton/BackButton";
+import { useRouter, useSearchParams } from "next/navigation"; // Import useRouter and useSearchParams
+import MapPage from "../map/page"; // Import the MapPage component
 
 const StartApplication = () => {
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const router = useRouter(); // Initialize router
+  const searchParams = useSearchParams(); // Get query parameters
+
+  const courseParam = searchParams.get("course"); // Get the 'course' query parameter
+
   const [showWarning, setShowWarning] = useState(false);
+
 
   const handleCourseSelect = (course: Course) => {
     setSelectedCourse(course);
@@ -24,13 +33,19 @@ const StartApplication = () => {
     setIsModalOpen(false);
   };
 
+  // If the course query parameter exists, render the MapPage
+  if (courseParam) {
+    return <MapPage selectedCourse={courseParam} />;
+  }
+
+
   const handleStartClick = () => {
     if (!selectedCourse) {
       setShowWarning(true);
       return;
+    }else{
+    router.push(`/start-application?course=${encodeURIComponent(selectedCourse.name)}`);
     }
-    // Add your start application logic here
-    console.log("Starting application with course:", selectedCourse);
   };
 
   return (
@@ -97,6 +112,7 @@ const StartApplication = () => {
                 <span>You need to select a course to continue.</span>
               </div>
             </div>
+
           </div>
         </div>
       </div>

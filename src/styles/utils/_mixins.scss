@@ -1,5 +1,17 @@
 @use "./variables.scss" as variables;
 
+@mixin desktop() {
+  @media (min-width: 767px) {
+      @content;
+  }
+}
+
+@include desktop(){
+  body{
+    margin: 0 40%;
+  }
+}
+
 @mixin font($fontSize:14px, $fontWeight:700) {
   font-size: $fontSize;
   font-weight: $fontWeight;
