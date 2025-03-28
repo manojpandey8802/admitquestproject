@@ -6,12 +6,14 @@ import BackButton from "@/components/BackButton/BackButton";
 import Image from "next/image";
 import StateSelector from "./components/stateSelector/StateSelector";
 import SelectCoursePopup from "@/components/SelectCoursePopup/SelectCoursePopup";
+import { useCourse } from "@/context/CourseContext";
 
 interface MapPageProps {
-  selectedCourse?: string;
+  selectedCourseProp: string;
 }
 
-const MapPage = ({ selectedCourse }: MapPageProps) => {
+const MapPage: React.FC<MapPageProps> = ({ selectedCourseProp }) => {
+  const { selectedCourse } = useCourse(); // Use context
   const [selectedState, setSelectedState] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -32,7 +34,9 @@ const MapPage = ({ selectedCourse }: MapPageProps) => {
       <div className={styles.topHeader}>
         <BackButton />
         <div className={styles.courseAndUser}>
-          <span className={styles.choosedCourse} onClick={handleOpenModal}>{selectedCourse || 'MBA/PGDM'}</span>
+          <span className={styles.choosedCourse} onClick={handleOpenModal}>
+            {selectedCourse?.name}
+          </span>
           <div className={styles.userLogin}>
             <Image
               src="./icons/userIcon.svg"

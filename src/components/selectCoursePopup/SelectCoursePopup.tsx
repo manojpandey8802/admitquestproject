@@ -3,20 +3,21 @@ import { Course } from "./selectCourse";
 import styles from "./selectCoursePopup.module.scss";
 import BackButton from "../BackButton/BackButton";
 import { getAllCourses } from "@/api/services/courses";
+import { useCourse } from "@/context/CourseContext";
 
 interface SelectCoursePopupProps {
   isOpen: boolean;
   onClose: () => void;
   onCourseSelect: (course: Course) => void;
-  selectedCourse: Course | null; // Add selectedCourse prop
+  selectedCourse: Course | null;
 }
 
 const SelectCoursePopup: React.FC<SelectCoursePopupProps> = ({
   isOpen,
   onClose,
   onCourseSelect,
-  selectedCourse, // Destructure selectedCourse prop
 }) => {
+  const { selectedCourse, setSelectedCourse } = useCourse(); // No changes needed
   const [searchTerm, setSearchTerm] = useState("");
   const [filteredCourses, setFilteredCourses] = useState<Course[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -47,6 +48,12 @@ const SelectCoursePopup: React.FC<SelectCoursePopupProps> = ({
     setFilteredCourses(filtered);
   }, [searchTerm, courses]);
 
+  const handleCourseClick = (course: Course) => {
+    setSelectedCourse(course); // Update context
+    onCourseSelect(course);
+    onClose();
+  };
+
   if (!isOpen) return null;
 
   return (
@@ -69,10 +76,7 @@ const SelectCoursePopup: React.FC<SelectCoursePopupProps> = ({
           {filteredCourses.map((course) => (
             <li
               key={course.id}
-              onClick={() => {
-                onCourseSelect(course);
-                onClose();
-              }}
+              onClick={() => handleCourseClick(course)}
               className={`${styles.courseItem} ${
                 selectedCourse?.id === course.id ? styles.selected : ""
               }`}

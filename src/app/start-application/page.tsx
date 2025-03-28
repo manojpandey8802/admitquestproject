@@ -5,24 +5,22 @@ import SelectCoursePopup from "@/components/SelectCoursePopup/SelectCoursePopup"
 import { Course } from "@/components/SelectCoursePopup/selectCourse";
 import { useState } from "react";
 import BackButton from "@/components/BackButton/BackButton";
-import { useRouter, useSearchParams } from "next/navigation"; // Import useRouter and useSearchParams
-import MapPage from "../map/page"; // Import the MapPage component
+import { useRouter, useSearchParams } from "next/navigation";
+import MapPage from "../map/page";
+import { useCourse } from "@/context/CourseContext";
 
 const StartApplication = () => {
-  const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
+  const { selectedCourse, setSelectedCourse } = useCourse();
   const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const router = useRouter(); // Initialize router
-  const searchParams = useSearchParams(); // Get query parameters
-
-  const courseParam = searchParams.get("course"); // Get the 'course' query parameter
-
   const [showWarning, setShowWarning] = useState(false);
 
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const courseParam = searchParams.get("course");
 
   const handleCourseSelect = (course: Course) => {
     setSelectedCourse(course);
-    setShowWarning(false); // Hide warning when a course is selected
+    setShowWarning(false);
   };
 
   const handleOpenModal = () => {
@@ -33,18 +31,16 @@ const StartApplication = () => {
     setIsModalOpen(false);
   };
 
-  // If the course query parameter exists, render the MapPage
   if (courseParam) {
-    return <MapPage selectedCourse={courseParam} />;
+    return <MapPage selectedCourseProp={courseParam} />;
   }
-
 
   const handleStartClick = () => {
     if (!selectedCourse) {
       setShowWarning(true);
       return;
-    }else{
-    router.push(`/start-application?course=${encodeURIComponent(selectedCourse.name)}`);
+    } else {
+      router.push(`/start-application?course=${encodeURIComponent(selectedCourse.name)}`);
     }
   };
 
@@ -102,17 +98,16 @@ const StartApplication = () => {
             <button onClick={handleStartClick}>Start</button>
             <div className={`${styles.courseWarning} ${showWarning ? styles.show : ""}`}>
               <Image
-              src="./icons/warningIcon.svg"
-              alt="warning course"
-              width={24}
-              height={24}
+                src="./icons/warningIcon.svg"
+                alt="warning course"
+                width={24}
+                height={24}
               />
               <div className={styles.warningText}>
                 <p>Select a Course</p>
                 <span>You need to select a course to continue.</span>
               </div>
             </div>
-
           </div>
         </div>
       </div>
