@@ -46,9 +46,11 @@ const MapPage = ({ selectedCourse }: MapPageProps) => {
       </div>
       <p className={styles.choosedState}>Select preferred State/UT</p>
       <div className={styles.mapContainer}>
+        <div className={styles.topFade}></div>
         <MapChart 
         selectedState={selectedState}
         onStateClick={handleStateSelect} />
+        <div className={styles.bottomFade}></div>
       </div>
       <div>
         <StateSelector

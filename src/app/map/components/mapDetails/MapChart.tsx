@@ -18,7 +18,7 @@ const MapChart = ({ selectedState, onStateClick }: IndiaMapProps) => {
 
     // Set up projection with dynamic scaling
     const projection = d3.geoMercator()
-      .center([78.9629, 22.5937]) // Coordinates for India
+      .center([78.9629, 24.5937]) // Coordinates for India
       .scale(1000)
       .translate([400, 300]);
 
@@ -53,7 +53,7 @@ const MapChart = ({ selectedState, onStateClick }: IndiaMapProps) => {
           const dy = bounds[1][1] - bounds[0][1];
           const x = (bounds[0][0] + bounds[1][0]) / 2;
           const y = (bounds[0][1] + bounds[1][1]) / 2;
-          const scale = 0.9 / Math.max(dx / 800, dy / 600);
+          const scale = 0.9 / Math.max(dx / 100, dy / 100);
           const translate = [400 - scale * x, 300 - scale * y];
 
           svg.transition()
