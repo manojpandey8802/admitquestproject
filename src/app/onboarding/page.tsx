@@ -24,9 +24,9 @@ const Onboarding = () => {
       )}
       {currentStep === 2 && (
         <OnboardingComponent
-          normalText="Apply & "
-          highlightText="Earn Rewards"
-          paraContent="Get exciting vouchers, gift cards and rewards when you apply to colleges through AdmitQuest."
+          normalText="Stress-Free "
+          highlightText="College Search!"
+          paraContent="Browse top colleges, get expert-curated recommendations, and secure your admission with ease."
           currentStep={currentStep}
           onNext={handleNext}
         />
