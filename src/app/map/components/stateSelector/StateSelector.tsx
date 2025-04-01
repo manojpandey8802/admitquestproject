@@ -3,46 +3,41 @@
 import React, { useState, useEffect } from "react";
 import styles from "./StateSelector.module.scss";
 import Image from "next/image";
-import { getAllStates } from "@/api/services/states";
 
 interface State {
-  id: number;
-  name: string;
+  state_id: number;
+  state_name: string;
+  instittute_count: number;
 }
 
 interface StateSelectorProps {
   selectedState: string;
   onStateSelect: (state: string) => void;
+  totalCourseWiseStates: State[]; // Array of states
 }
 
 const StateSelector: React.FC<StateSelectorProps> = ({
   selectedState,
   onStateSelect,
+  totalCourseWiseStates
 }) => {
   const [indianStates, setIndianStates] = useState<State[]>([]);
   const [currentIndex, setCurrentIndex] = useState<number>(-1);
 
+  // Update indianStates whenever totalCourseWiseStates changes
   useEffect(() => {
-    const fetchStates = async () => {
-      try {
-        const response = await getAllStates();
-        console.log("Fetched states:", response.data); // Log the response
-        if (Array.isArray(response.data)) {
-          setIndianStates(response.data);
-        } else {
-          console.error("Error: Response is not an array");
-        }
-      } catch (error) {
-        console.error("Error fetching states:", error);
-      }
-    };
-    fetchStates();
-  }, []);
+    setIndianStates(totalCourseWiseStates || []);
 
+    console.log("Indian States:", totalCourseWiseStates);
+  }, [totalCourseWiseStates]);
+
+
+
+  // Update the current index whenever selectedState changes
   useEffect(() => {
     if (selectedState) {
       const index = indianStates.findIndex(
-        (state) => state.name === selectedState
+        (state) => state.state_name === selectedState
       );
       setCurrentIndex(index);
     }
@@ -51,14 +46,14 @@ const StateSelector: React.FC<StateSelectorProps> = ({
   const handleNext = () => {
     const nextIndex = (currentIndex + 1) % indianStates.length;
     setCurrentIndex(nextIndex);
-    onStateSelect(indianStates[nextIndex].name);
+    onStateSelect(indianStates[nextIndex].state_name);
   };
 
   const handlePrevious = () => {
     const prevIndex =
       (currentIndex - 1 + indianStates.length) % indianStates.length;
     setCurrentIndex(prevIndex);
-    onStateSelect(indianStates[prevIndex].name);
+    onStateSelect(indianStates[prevIndex].state_name);
   };
 
   return (
@@ -73,7 +68,7 @@ const StateSelector: React.FC<StateSelectorProps> = ({
         />
       </button>
       <div className={styles.selectedState}>
-        {indianStates[currentIndex]?.name || "Select State/UT"}
+        {indianStates[currentIndex]?.state_name || "Select State/UT"}
       </div>
       <button onClick={handleNext} className={styles.arrowButton}>
         <Image
@@ -87,9 +82,9 @@ const StateSelector: React.FC<StateSelectorProps> = ({
 
       <button
         className={`${styles.stateNextButton} ${
-          indianStates[currentIndex]?.name ? styles.nextStep : ""
+          indianStates[currentIndex]?.state_name ? styles.nextStep : ""
         }`}
-        disabled={!indianStates[currentIndex]?.name} // Disable the button if no state is selected
+        disabled={!indianStates[currentIndex]?.state_name} // Disable the button if no state is selected
       >
         Next
       </button>
