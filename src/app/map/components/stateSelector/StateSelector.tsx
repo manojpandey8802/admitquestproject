@@ -21,7 +21,6 @@ const StateSelector: React.FC<StateSelectorProps> = ({
 }) => {
   const [indianStates, setIndianStates] = useState<State[]>([]);
   const [currentIndex, setCurrentIndex] = useState<number>(-1);
-  const [hasUserInteracted, setHasUserInteracted] = useState<boolean>(false);
 
   useEffect(() => {
     const fetchStates = async () => {
@@ -50,14 +49,12 @@ const StateSelector: React.FC<StateSelectorProps> = ({
   }, [selectedState, indianStates]);
 
   const handleNext = () => {
-    setHasUserInteracted(true);
     const nextIndex = (currentIndex + 1) % indianStates.length;
     setCurrentIndex(nextIndex);
     onStateSelect(indianStates[nextIndex].name);
   };
 
   const handlePrevious = () => {
-    setHasUserInteracted(true);
     const prevIndex =
       (currentIndex - 1 + indianStates.length) % indianStates.length;
     setCurrentIndex(prevIndex);
@@ -76,9 +73,7 @@ const StateSelector: React.FC<StateSelectorProps> = ({
         />
       </button>
       <div className={styles.selectedState}>
-        {!hasUserInteracted
-          ? "Select State/UT"
-          : indianStates[currentIndex]?.name || "Select State/UT"}
+        {indianStates[currentIndex]?.name || "Select State/UT"}
       </div>
       <button onClick={handleNext} className={styles.arrowButton}>
         <Image
@@ -90,7 +85,14 @@ const StateSelector: React.FC<StateSelectorProps> = ({
         />
       </button>
 
-      <button className={styles.stateNextButton}>Next</button>
+      <button
+        className={`${styles.stateNextButton} ${
+          indianStates[currentIndex]?.name ? styles.nextStep : ""
+        }`}
+        disabled={!indianStates[currentIndex]?.name} // Disable the button if no state is selected
+      >
+        Next
+      </button>
     </div>
   );
 };

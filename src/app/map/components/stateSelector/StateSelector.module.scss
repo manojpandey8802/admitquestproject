@@ -32,3 +32,8 @@
     @include mixins.button(variables.$accent,8px 16px,#292929);
     width: 140px;
   }
+
+  .nextStep{
+    @include mixins.button(variables.$accent,8px 16px,variables.$gradientRed);
+    width: 140px;
+  }

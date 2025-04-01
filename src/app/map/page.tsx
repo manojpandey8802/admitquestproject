@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import MapChart from "./components/mapDetails/MapChart";
 import styles from "./components/mapDetails/MapChart.module.scss";
 import BackButton from "@/components/BackButton/BackButton";
@@ -7,15 +7,36 @@ import Image from "next/image";
 import StateSelector from "./components/stateSelector/StateSelector";
 import SelectCoursePopup from "@/components/SelectCoursePopup/SelectCoursePopup";
 import { useCourse } from "@/context/CourseContext";
+import { getAllCourses } from "@/api/services/courses"; // Import the API function
+import { Course } from "@/components/SelectCoursePopup/selectCourse"; // Import the Course type
 
 interface MapPageProps {
   selectedCourseProp: string;
 }
 
 const MapPage: React.FC<MapPageProps> = ({ selectedCourseProp }) => {
-  const { selectedCourse } = useCourse(); // Use context
+  const { selectedCourse, setSelectedCourse } = useCourse(); // Use context
   const [selectedState, setSelectedState] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [allCourses, setAllCourses] = useState<Course[]>([]); // State to store all courses
+
+  // Fetch all courses on component mount
+  useEffect(() => {
+    const fetchCourses = async () => {
+      try {
+        const response = await getAllCourses();
+        if (Array.isArray(response.data)) {
+          setAllCourses(response.data); // Store the full list of courses
+        } else {
+          console.error("Error: Response is not an array");
+        }
+      } catch (error) {
+        console.error("Error fetching courses:", error);
+      }
+    };
+
+    fetchCourses();
+  }, []);
 
   const handleStateSelect = (state: string) => {
     setSelectedState(state);
@@ -29,13 +50,18 @@ const MapPage: React.FC<MapPageProps> = ({ selectedCourseProp }) => {
     setIsModalOpen(false);
   };
 
+  const handleCourseSelect = (course: Course) => {
+    setSelectedCourse(course); // Update the global selected course
+    setIsModalOpen(false); // Close the modal after selection
+  };
+
   return (
     <>
       <div className={styles.topHeader}>
         <BackButton />
         <div className={styles.courseAndUser}>
           <span className={styles.choosedCourse} onClick={handleOpenModal}>
-            {selectedCourse?.name}
+            {selectedCourse?.name || "Select a Course"}
           </span>
           <div className={styles.userLogin}>
             <Image
@@ -52,8 +78,9 @@ const MapPage: React.FC<MapPageProps> = ({ selectedCourseProp }) => {
       <div className={styles.mapContainer}>
         <div className={styles.topFade}></div>
         <MapChart 
-        selectedState={selectedState}
-        onStateClick={handleStateSelect} />
+          selectedState={selectedState}
+          onStateClick={handleStateSelect} 
+        />
         <div className={styles.bottomFade}></div>
       </div>
       <div>
@@ -66,8 +93,9 @@ const MapPage: React.FC<MapPageProps> = ({ selectedCourseProp }) => {
       <SelectCoursePopup
         isOpen={isModalOpen}
         onClose={handleCloseModal}
-        onCourseSelect={() => {}}
-        selectedCourse={null}
+        onCourseSelect={handleCourseSelect} // Update global selected course
+        selectedCourse={selectedCourse} // Pass the global selected course
+        courses={allCourses} // Pass the full list of courses to the modal
       />
     </>
   );
