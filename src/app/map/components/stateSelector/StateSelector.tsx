@@ -7,7 +7,7 @@ import Image from "next/image";
 interface State {
   state_id: number;
   state_name: string;
-  instittute_count: number;
+  institute_count: number;
 }
 
 interface StateSelectorProps {
@@ -27,8 +27,6 @@ const StateSelector: React.FC<StateSelectorProps> = ({
   // Update indianStates whenever totalCourseWiseStates changes
   useEffect(() => {
     setIndianStates(totalCourseWiseStates || []);
-
-    console.log("Indian States:", totalCourseWiseStates);
   }, [totalCourseWiseStates]);
 
 

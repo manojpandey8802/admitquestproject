@@ -59,6 +59,18 @@
   stroke-width: 0.5px;
 }
 
+.stateCount {
+  @include mixins.font(10px,400);
+  z-index: 9999;
+  display: flex;
+width: 20px;
+height: 20px;
+justify-content: center;
+align-items: center;
+border-radius: 16px 16px 16px 0px;
+background: #3B3B3B;
+}
+
 .mapPath:hover {
   fill: #6665;
   cursor: pointer;

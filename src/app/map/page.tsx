@@ -18,7 +18,7 @@ interface MapPageProps {
 interface State {
   state_id: number;
   state_name: string;
-  instittute_count: number;
+  institute_count: number;
 }
 
 interface localStorageCourse {
@@ -118,6 +118,7 @@ const MapPage: React.FC<MapPageProps> = () => {
         <MapChart 
           selectedState={selectedState}
           onStateClick={handleStateSelect} 
+          stateData={totalCourseWiseStates}
         />
         <div className={styles.bottomFade}></div>
       </div>

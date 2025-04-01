@@ -6,9 +6,13 @@ import styles from './MapChart.module.scss';
 interface IndiaMapProps {
   selectedState: string;
   onStateClick: (state: string) => void;
+  stateData: Array<{
+    state_name: string;
+    institute_count: number;
+  }>;
 }
 
-const MapChart = ({ selectedState, onStateClick }: IndiaMapProps) => {
+const MapChart = ({ selectedState, onStateClick, stateData }: IndiaMapProps) => {
   const svgRef = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
@@ -31,10 +35,13 @@ const MapChart = ({ selectedState, onStateClick }: IndiaMapProps) => {
 
     // Load India GeoJSON data
     d3.json('/india-states.json').then((data: any) => {
-      // Draw the map
-      container.selectAll('path')
+      // Create state groups that will contain both path and text
+      const stateGroups = container.selectAll('g')
         .data(data.features)
-        .join('path')
+        .join('g');
+
+      // Draw the paths within each group
+      stateGroups.append('path')
         .attr('d', path as any)
         .attr('class', (d: any) => 
           `${styles.mapPath} ${d.properties.name === selectedState ? styles.selectedPath : ''}`
@@ -46,6 +53,19 @@ const MapChart = ({ selectedState, onStateClick }: IndiaMapProps) => {
         .attr('stroke-width', 1)
         .on('click', (event: any, d: any) => {
           onStateClick(d.properties.name);
+        });
+        
+      stateGroups.append('foreignObject')
+        .attr('x', (d: any) => path.centroid(d)[0] - 10) // adjust x position
+        .attr('y', (d: any) => path.centroid(d)[1] - 10) // adjust y position
+        .attr('width', 20)  // set width for the container
+        .attr('height', 20) // set height for the container
+        .append('xhtml:div')
+        .attr('class', styles.stateCount)
+        .style('text-align', 'center')
+        .html((d: any) => {
+          const stateInfo = stateData.find(s => s.state_name === d.properties.name);
+          return `<span>${stateInfo ? stateInfo.institute_count : '0'}</span>`;
         });
 
       // Handle zoom behavior for selected state
@@ -90,7 +110,7 @@ const MapChart = ({ selectedState, onStateClick }: IndiaMapProps) => {
     return () => {
       svg.selectAll('*').remove();
     };
-  }, [selectedState]);
+  }, [selectedState, stateData]);
 
   return (
     <svg 
