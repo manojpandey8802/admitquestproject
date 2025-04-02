@@ -9,6 +9,9 @@
         position: fixed;
         bottom: 50px;
         padding: 24px;
+        @include mixins.desktop{
+            position: absolute;
+        }
     }
 
     .chooseCourseTextImgDiv {
