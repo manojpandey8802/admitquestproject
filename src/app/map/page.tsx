@@ -10,6 +10,7 @@ import { useCourse } from "@/context/CourseContext";
 import { getAllCourses } from "@/api/services/courses"; // Import the API function
 import { Course } from "@/components/SelectCoursePopup/selectCourse"; // Import the Course type
 import {getCourseWiseInstituteCount} from "@/api/services/coursewiseinstitutes"; // Import the API function
+import { useRouter } from 'next/navigation';
 
 interface MapPageProps {
   selectedCourseProp: string;
@@ -29,6 +30,7 @@ interface localStorageCourse {
 }
 
 const MapPage: React.FC<MapPageProps> = () => {
+  const router = useRouter();
   const { selectedCourse, setSelectedCourse } = useCourse(); // Use context
   const [selectedState, setSelectedState] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -88,9 +90,24 @@ const MapPage: React.FC<MapPageProps> = () => {
     setIsModalOpen(false);
   };
 
-  const handleCourseSelect = (course: Course) => {
+  const handleCourseSelect = async (course: Course) => {
     setSelectedCourse(course); // Update the global selected course
     setIsModalOpen(false); // Close the modal after selection
+    
+    // Update URL with selected course
+    router.push(`/start-application?course=${encodeURIComponent(course.name)}`);
+    
+    // Fetch new state data for selected course
+    try {
+      const response = await getCourseWiseInstituteCount(course.id);
+      if (Array.isArray(response.data)) {
+        setTotalCourseWiseStates(response.data);
+      } else {
+        console.error("Error: Response is not an array");
+      }
+    } catch (error) {
+      console.error("Error fetching course-wise states:", error);
+    }
   };
 
   return (
