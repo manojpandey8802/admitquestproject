@@ -3,6 +3,11 @@ import { poppins } from "@/ui/fonts";
 import "../styles/base/_reset.scss";
 import "../styles/utils/_mixins.scss";
 import { CourseProvider } from "@/context/CourseContext";
+import Image from "next/image";
+import  horizontalLogo  from "../../public/icons/horizontalLogo.svg"
+import styles from "../styles/base/desktopMode.module.scss";
+import { QRCodeSVG } from "qrcode.react";
+
 
 export const metadata: Metadata = {
   title: "Admit Quest",
@@ -17,9 +22,37 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${poppins.className}`}>
-        <CourseProvider>
-          {children}
-        </CourseProvider>
+        <div className={styles.desktopMode}>
+          <div className={styles.desktopLeftView}>
+            <div className="topImageText">
+              <Image
+                src={horizontalLogo}
+                alt="Admit Quest"
+                width={200}
+                height={50}
+                priority
+              />
+              <p className={styles.homePara}>Navigate your college <br /> application journey with ease</p>
+            </div>
+
+            <div className="bottomScanner">
+              <QRCodeSVG
+                value="http://dev.admitquest.ai"
+                size={80}
+                level="H"
+                includeMargin={true}
+              />
+              <span className={styles.homeSpan}>Scan this QR with your mobile device
+                for better experience</span>
+            </div>
+          </div>
+
+          <div className={styles.desktopModeBorder}>
+            <CourseProvider>
+              {children}
+            </CourseProvider>
+          </div>
+        </div>
       </body>
     </html>
   );
