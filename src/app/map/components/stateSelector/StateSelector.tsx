@@ -14,12 +14,14 @@ interface StateSelectorProps {
   selectedState: string;
   onStateSelect: (state: string) => void;
   totalCourseWiseStates: State[]; // Array of states
+  onNextClick: () => void; // Add this prop
 }
 
 const StateSelector: React.FC<StateSelectorProps> = ({
   selectedState,
   onStateSelect,
-  totalCourseWiseStates
+  totalCourseWiseStates,
+  onNextClick
 }) => {
   const [indianStates, setIndianStates] = useState<State[]>([]);
   const [currentIndex, setCurrentIndex] = useState<number>(-1);
@@ -83,6 +85,7 @@ const StateSelector: React.FC<StateSelectorProps> = ({
           indianStates[currentIndex]?.state_name ? styles.nextStep : ""
         }`}
         disabled={!indianStates[currentIndex]?.state_name} // Disable the button if no state is selected
+        onClick={onNextClick} // Add onClick handler here
       >
         Next
       </button>

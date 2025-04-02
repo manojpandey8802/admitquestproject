@@ -82,6 +82,15 @@ const MapPage: React.FC<MapPageProps> = () => {
     setSelectedState(state);
   };
 
+  // Add new handler for next button click
+  const handleNextClick = () => {
+    if (selectedCourse && selectedState) {
+      const courseSlug = selectedCourse.name.toLowerCase().replace(/\s+/g, '-');
+      const stateSlug = selectedState.toLowerCase().replace(/\s+/g, '-');
+      router.push(`/colleges/${courseSlug}-${stateSlug}`);
+    }
+  };
+
   const handleOpenModal = () => {
     setIsModalOpen(true);
   };
@@ -143,7 +152,8 @@ const MapPage: React.FC<MapPageProps> = () => {
         <StateSelector
           selectedState={selectedState}
           onStateSelect={handleStateSelect}
-          totalCourseWiseStates={totalCourseWiseStates} // Pass the full list of courses to the state selector
+          totalCourseWiseStates={totalCourseWiseStates}
+          onNextClick={handleNextClick}
         />
       </div>
 
