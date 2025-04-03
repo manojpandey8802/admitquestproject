@@ -80,35 +80,73 @@ export const signup = async ({ mobile }: SignupPayload): Promise<AuthResponse> =
   try {
     const response = await fetchClient("/auth/signup", {
       method: "POST",
-      headers: { "Content-Type": "application/json" }, // ✅ Add headers
-      body: JSON.stringify({ mobile }), // ✅ Send only mobile
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mobile }),
     });
 
-    if (response.token && response.refreshToken) {
-      saveTokens(response.token, response.refreshToken); // ✅ Save only if tokens exist
-    }
-
-    return response;
-  } catch (error) {
+    return response; // Return response if signup is successful
+  } catch (error: any) {
     console.error("Signup failed:", error);
-    throw error;
+    const errorMessage = error?.message || "";
+    if (errorMessage.includes("Mobile number") && errorMessage.includes("already exists")) {
+      throw new Error("Mobile number already exists");
+    }
+    throw new Error(errorMessage || "Signup failed. Please try again.");
   }
 };
+
+
+
 
 // Signin Function
 export const signin = async ({ mobile }: SigninPayload): Promise<AuthResponse> => {
   try {
     const response = await fetchClient('/auth/signin', {
       method: 'POST',
-      body: JSON.stringify({ mobile }),
+      headers: { "Content-Type": "application/json" }, // Ensure headers are included
+      body: JSON.stringify({ mobile }), // Send mobile for sign-in
     });
-    saveTokens(response.token, response.refreshToken);
+
+    // Return the response without handling tokens
     return response;
   } catch (error) {
     console.error('Signin failed:', error);
     throw error;
   }
 };
+
+export const verifyOtp = async ({ otp, mobile }: { otp: string; mobile: string }): Promise<AuthResponse> => {
+  try {
+    const response = await fetchClient("/auth/verify-otp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ otp, mobile }),
+    });
+
+    if (!response) {
+      throw new Error("No response received from the server.");
+    }
+
+    const { message, data } = response;
+
+    console.log("OTP Verification Successful:", message);
+    console.log("Student Info:", data.student);
+    console.log("Access Token:", data.accessToken);
+
+    return {
+    
+      student: data.student,
+      accessToken: data.accessToken,
+    };
+  } catch (error) {
+    console.error("OTP verification failed:");
+    throw new Error("OTP verification failed. Please try again.");
+  }
+};
+
+
+
+
 
 // Logout Function
 export const logout = (): void => {

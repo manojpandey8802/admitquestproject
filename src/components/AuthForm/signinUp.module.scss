@@ -44,6 +44,10 @@
   height: 100%;
 }
 
+.verificationmodal{
+  height: 100%;
+}
+
 // Slide up animation (open)
 @keyframes slideUp {
   from {
@@ -75,6 +79,7 @@
   
   .topHeader {
     text-align: left;
+
 
     h3{
         color: #fff;
@@ -147,6 +152,7 @@
       .otpinputwrap{
         display: flex;
         gap: 20px; /* Adjust gap size */
+        padding-top:32px;
         .otpInput{
             display: inline-block;
             @include mixins.input($padding: 16px 10px, $bg-color: #F7F8F9, $text-color : #000, $font-size: 22px);

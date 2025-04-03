@@ -7,11 +7,12 @@ const countryCodes = [{ code: "+91" }, { code: "+1" }, { code: "+44" }, { code: 
 
 interface LoginFormProps {
   mobile: string;
-  setMobile: React.Dispatch<React.SetStateAction<string>>;
+  setMobile: (value: string) => void;
   error: string;
   setError: React.Dispatch<React.SetStateAction<string>>;
   handleSubmit: (e: React.FormEvent) => void; // ✅ Function type added
 }
+
 
 export default function LoginForm({ mobile, setMobile, error, setError, handleSubmit }: LoginFormProps) {
   const [countryCode, setCountryCode] = React.useState(countryCodes[0].code);
@@ -19,13 +20,7 @@ export default function LoginForm({ mobile, setMobile, error, setError, handleSu
   const handleMobileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { value } = e.target;
     if (/^\d{0,10}$/.test(value)) {
-      setMobile(value);
-    }
-    if (value.length > 0 && value.length < 10) {
-      setError("Please enter a valid 10-digit mobile number.");
-    } else {
-      setError(""); 
-     
+      setMobile(value); // Updates parent state
     }
   };
 
@@ -54,6 +49,7 @@ export default function LoginForm({ mobile, setMobile, error, setError, handleSu
               placeholder="Enter Mobile Number"
               value={mobile}
               onChange={handleMobileChange}
+             
               className={`${style.inputField} ${error ? style.errorBorder : ""}`}
               maxLength={10}
             />
@@ -68,9 +64,17 @@ export default function LoginForm({ mobile, setMobile, error, setError, handleSu
               {error}
             </p>}
 
+
           </div>
+  
     
         </div>
+        <button
+              type="submit"
+              className={style.submitButton}
+              onClick={handleSubmit}>
+               Continue
+          </button>
        
     </>
   );

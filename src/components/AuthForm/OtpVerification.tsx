@@ -1,16 +1,20 @@
 
 'use client';
-import React from "react";
+import React, {useEffect } from "react";
 import style from "../AuthForm/signinUp.module.scss";
 
 interface OtpFormProps {
   otp: string[];
   setOtp: React.Dispatch<React.SetStateAction<string[]>>;
+  mobile: string; 
 
 
 }
 
-export default function OtpForm({ otp, setOtp }: OtpFormProps) {
+export default function OtpForm({ mobile, otp, setOtp }: OtpFormProps) {
+  useEffect(() => {
+    console.log("Mobile in OTP Form:", mobile); // Debugging
+  }, [mobile]);
   const handleOtpChange = (e: React.ChangeEvent<HTMLInputElement>, i: number) => {
     const { value } = e.target;
   
@@ -87,7 +91,7 @@ export default function OtpForm({ otp, setOtp }: OtpFormProps) {
         ))}
       </div>
 
-      <button type="submit" className={style.verifyButton} disabled={otp.includes("")}>
+      <button type="submit"  className={style.verifyButton} disabled={otp.includes("")}>
         Verify OTP
       </button>
 
