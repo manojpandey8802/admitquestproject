@@ -1,6 +1,6 @@
 "use client";
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
-import { Course } from "@/components/SelectCoursePopup/selectCourse";
+import { Course } from "../components/selectCoursePopup/selectCourse";
 
 interface CourseContextProps {
   selectedCourse: Course | null;

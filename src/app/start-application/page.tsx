@@ -1,8 +1,8 @@
 "use client";
 import Image from "next/image";
 import styles from "./startApplication.module.scss";
-import SelectCoursePopup from "@/components/SelectCoursePopup/SelectCoursePopup";
-import { Course } from "@/components/SelectCoursePopup/selectCourse";
+import SelectCoursePopup from "../../components/selectCoursePopup/SelectCoursePopup";
+import { Course } from "../../components/selectCoursePopup/selectCourse";
 import { useState, useEffect, Suspense } from "react";
 import BackButton from "@/components/BackButton/BackButton";
 import { useRouter, useSearchParams } from "next/navigation";
