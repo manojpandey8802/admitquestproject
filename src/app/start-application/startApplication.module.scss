@@ -9,6 +9,9 @@
         position: fixed;
         bottom: 50px;
         padding: 24px;
+        @include mixins.desktop{
+            position: absolute;
+        }
     }
 
     .chooseCourseTextImgDiv {
@@ -28,7 +31,7 @@
         margin-top: 16px;
         display: flex;
         flex-direction: column;
-        align-items: anchor-center;
+        align-items: center;
 
         .defaultCourse {
             display: flex;

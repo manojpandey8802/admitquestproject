@@ -10,15 +10,21 @@
     display: flex;
     justify-content: center;
     align-items: center;
+    @include mixins.desktop{
+        position: absolute;
+        border-radius: 16px;
+    }
 }
 
 .modalContent {
     background: #131313;
     padding: 20px;
-    border-radius: 8px;
     width: 100%;
     height: 100%;
     overflow-y: auto;
+    @include mixins.desktop{
+        border-radius: 16px;
+    }
 }
 
 .SearchBoxDiv {

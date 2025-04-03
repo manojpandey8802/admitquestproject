@@ -1,0 +1,51 @@
+@use "../utils/mixins";
+
+.desktopMode{
+
+    @include mixins.desktop{
+        display: flex;
+        padding: 20px 180px;
+        justify-content: space-between;
+        align-items: center;
+
+        .desktopLeftView{
+            display: flex !important;
+            gap: 180px;
+            flex-direction: column;
+        }
+    }
+    
+
+    .desktopLeftView{
+        display: none;
+    }
+  
+    .booksImage{
+      position: relative;
+    }
+
+    .homePara{
+        font-size: 28px;
+        font-weight: 500; 
+    }
+
+    .homeSpan{
+        font-size: 14px;
+        font-weight: 400;
+        color: #EBEBEB;
+        display: block;
+        margin-top: 16px;
+    }
+
+    .desktopModeBorder{
+        @include mixins.desktop{
+        position: relative;
+
+        width: 400px;
+        border-radius: 16px;
+        border: 4px solid #353535;
+        background: #131313;
+        height: 750px;
+        }
+    }
+  }

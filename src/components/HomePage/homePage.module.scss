@@ -2,6 +2,7 @@
 @use "../../styles/utils/variables";
 
 .HomePage {
+    // @include mixins.desktopBorder();
     @include mixins.centerContent();
     margin: 0px 0 24px 0;
 
@@ -13,6 +14,11 @@
         position: fixed;
         animation: expandTop 0.5s;
         -webkit-animation: expandTop 0.5s;
+
+        @include mixins.desktop(){
+            position: relative;
+            border-radius: 16px 16px 0 0;
+          }
     }
 
     @keyframes expandTop {
@@ -53,10 +59,13 @@
     }
 
     .BottomWrapper {
-        position: fixed;
-        bottom: 24px;
         animation: expandBottom 0.5s;
         -webkit-animation: expandBottom 0.5s;
+
+        @include mixins.mobile{
+        position: fixed;
+        bottom: 24px;
+        }
     }
 
     @keyframes expandBottom {

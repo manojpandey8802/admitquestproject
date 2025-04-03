@@ -3,17 +3,52 @@ import Image from "next/image";
 import styles from "./startApplication.module.scss";
 import SelectCoursePopup from "@/components/SelectCoursePopup/SelectCoursePopup";
 import { Course } from "@/components/SelectCoursePopup/selectCourse";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import BackButton from "@/components/BackButton/BackButton";
+import { useRouter, useSearchParams } from "next/navigation";
+import MapPage from "../map/page";
+import { useCourse } from "@/context/CourseContext";
+import { getAllCourses } from "@/api/services/courses";
 
 const StartApplication = () => {
-  const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
+  const { selectedCourse, setSelectedCourse } = useCourse(); // Global course state
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showWarning, setShowWarning] = useState(false);
+  const [firstFiveCourses, setFirstFiveCourses] = useState<Course[]>([]); // First 5 courses
+  const [remainingCourses, setRemainingCourses] = useState<Course[]>([]); // Remaining courses
+  const [modalSelectedCourse, setModalSelectedCourse] = useState<Course | null>(null); // Course selected from modal
+
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const courseParam = searchParams.get("course");
+
+  useEffect(() => {
+    const fetchCourses = async () => {
+      try {
+        const response = await getAllCourses();
+        if (Array.isArray(response.data)) {
+          setFirstFiveCourses(response.data.slice(0, 5)); // First 5 courses
+          setRemainingCourses(response.data.slice(5)); // Remaining courses for modal
+        } else {
+          console.error("Error: Response is not an array");
+        }
+      } catch (error) {
+        console.error("Error fetching courses:", error);
+      }
+    };
+
+    fetchCourses();
+  }, []);
 
   const handleCourseSelect = (course: Course) => {
-    setSelectedCourse(course);
-    setShowWarning(false); // Hide warning when a course is selected
+    setSelectedCourse(course); // Update global selected course
+    setShowWarning(false); // Hide warning
+  };
+
+  const handleModalCourseSelect = (course: Course) => {
+    setModalSelectedCourse(course); // Update modal-selected course
+    setSelectedCourse(course); // Update global selected course
+    setIsModalOpen(false); // Close modal
   };
 
   const handleOpenModal = () => {
@@ -24,13 +59,17 @@ const StartApplication = () => {
     setIsModalOpen(false);
   };
 
+  if (courseParam) {
+    return <MapPage selectedCourseProp={courseParam} />;
+  }
+
   const handleStartClick = () => {
     if (!selectedCourse) {
       setShowWarning(true);
       return;
+    } else {
+      router.push(`/start-application?course=${encodeURIComponent(selectedCourse.name)}`);
     }
-    // Add your start application logic here
-    console.log("Starting application with course:", selectedCourse);
   };
 
   return (
@@ -62,17 +101,25 @@ const StartApplication = () => {
 
           <div className={styles.courseSelectorDiv}>
             <div className={styles.defaultCourse}>
-              <span className={styles.choosen}>MBA/PGDM</span>
-              <span>BTech</span>
-              <span>BSc</span>
-              <span>MSc</span>
-              <span>BCom</span>
+              {firstFiveCourses.map((course) => (
+                <span
+                  key={course.id}
+                  onClick={() => handleCourseSelect(course)}
+                  className={
+                    selectedCourse?.id === course.id && !modalSelectedCourse
+                      ? styles.choosen
+                      : ""
+                  }
+                >
+                  {course.name}
+                </span>
+              ))}
               <span
                 onClick={handleOpenModal}
-                className={selectedCourse ? styles.choosen : ""}
+                className={modalSelectedCourse ? styles.choosen : ""}
               >
-                {selectedCourse ? (
-                  selectedCourse.name
+                {modalSelectedCourse ? (
+                  modalSelectedCourse.name
                 ) : (
                   <Image
                     src="./images/moreCourse.svg"
@@ -87,10 +134,10 @@ const StartApplication = () => {
             <button onClick={handleStartClick}>Start</button>
             <div className={`${styles.courseWarning} ${showWarning ? styles.show : ""}`}>
               <Image
-              src="./icons/warningIcon.svg"
-              alt="warning course"
-              width={24}
-              height={24}
+                src="./icons/warningIcon.svg"
+                alt="warning course"
+                width={24}
+                height={24}
               />
               <div className={styles.warningText}>
                 <p>Select a Course</p>
@@ -104,8 +151,9 @@ const StartApplication = () => {
       <SelectCoursePopup
         isOpen={isModalOpen}
         onClose={handleCloseModal}
-        onCourseSelect={handleCourseSelect}
-        selectedCourse={selectedCourse}
+        onCourseSelect={handleModalCourseSelect} // Update modal-selected course
+        selectedCourse={modalSelectedCourse} // Pass modal-selected course
+        courses={remainingCourses} // Pass only remaining courses to modal
       />
     </>
   );

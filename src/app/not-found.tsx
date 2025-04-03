@@ -1,5 +1,10 @@
+"use client";
 import Link from "next/link";
 import Image from "next/image";
+import dynamic from "next/dynamic";
+const DynamicLottie = dynamic(() => import("lottie-react"), { ssr: false });
+import animation404 from "../../public/images/404Lottie.json";
+import horizontalLogo from "../../public/icons/horizontalLogo.svg"
 
 export default function NotFoundDefault() {
   return (
@@ -7,7 +12,7 @@ export default function NotFoundDefault() {
       <div id="notFoundPage">
         <div className="topLogo">
           <Image
-            src="./icons/horizontalLogo.svg"
+            src={horizontalLogo}
             alt="Admit Quest"
             width={118}
             height={21}
@@ -15,13 +20,7 @@ export default function NotFoundDefault() {
           />
         </div>
         <div className="notFoundWrapper">
-          <Image
-            src="./images/404.svg"
-            alt="404"
-            width={224}
-            height={140}
-            priority
-          />
+        <DynamicLottie animationData={animation404} loop={false} />
           <p>Page not found</p>
           <span>
             Oops! This page isn&apos;t on the syllabus.
@@ -34,3 +33,18 @@ export default function NotFoundDefault() {
     </>
   );
 }
+
+
+
+
+// const SplashScreen = () => {
+//   return (
+//     <>
+//     <div className="AnimateWrapper">
+//       <DynamicLottie animationData={animationData} loop={false} />
+//     </div>
+//     </>
+//   );
+// };
+
+// export default SplashScreen;
