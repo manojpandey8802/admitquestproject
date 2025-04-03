@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Course } from "./selectCourse";
+import { Course } from "../selectCoursePopup/selectCourse";
 import styles from "./selectCoursePopup.module.scss";
 import BackButton from "../BackButton/BackButton";
 
