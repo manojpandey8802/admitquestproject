@@ -3,6 +3,8 @@
 import React, {useEffect } from "react";
 import style from "../AuthForm/signinUp.module.scss";
 
+
+
 interface OtpFormProps {
   otp: string[];
   setOtp: React.Dispatch<React.SetStateAction<string[]>>;
@@ -10,6 +12,8 @@ interface OtpFormProps {
 
 
 }
+
+
 
 export default function OtpForm({ mobile, otp, setOtp }: OtpFormProps) {
   useEffect(() => {
@@ -27,7 +31,9 @@ export default function OtpForm({ mobile, otp, setOtp }: OtpFormProps) {
   
       // Move to the next input if it exists
       if (i < otp.length - 1) {
-        e.target.nextElementSibling?.focus();
+        const nextInput = e.target.nextElementSibling as HTMLInputElement | null;
+        nextInput?.focus();
+    
       }
     }
   };
@@ -38,7 +44,7 @@ export default function OtpForm({ mobile, otp, setOtp }: OtpFormProps) {
     if (e.key === "Backspace") {
       const newOtp = [...otp];
   
-      // ✅ Clear current input value
+      //  Clear current input value
       newOtp[i] = "";
       setOtp(newOtp);
   
@@ -57,7 +63,8 @@ export default function OtpForm({ mobile, otp, setOtp }: OtpFormProps) {
   
       //  Move focus to next input after replacing value
       if (i < otp.length - 1) {
-        target.nextElementSibling?.focus();
+        const nextInput = target.nextElementSibling as HTMLInputElement | null;
+        nextInput?.focus();
       }
       e.preventDefault(); // Prevent extra input event from firing
     }
@@ -94,6 +101,8 @@ export default function OtpForm({ mobile, otp, setOtp }: OtpFormProps) {
       <button type="submit"  className={style.verifyButton} disabled={otp.includes("")}>
         Verify OTP
       </button>
+
+
 
       <p className={style.resendOtp}>
         Didn’t receive code? <span>Resend</span>

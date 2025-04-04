@@ -10,70 +10,84 @@ interface SigninPayload {
 }
 
 interface AuthResponse {
-  token: string;
-  refreshToken?: string;
-  user?: { id: string; name: string; mobile: string };
+  data: {
+    accessToken: string;
+    refreshToken?: string;
+    student?: {
+      id: string;
+      name: string | null;
+      mobile: string;
+      email?: string;
+      is_email_verified?: boolean; 
+    };
+  };
+  message?: string;
+  error?: string | undefined;
 }
 
-// Helper function to save tokens
-const saveTokens = (token: string, refreshToken?: string) => {
-  localStorage.setItem('authToken', token);
-  if (refreshToken) localStorage.setItem('refreshToken', refreshToken);
+
+
+let accessToken: string | null = null;
+
+export const setAccessToken = (token: string | null) => {
+  accessToken = token;
 };
 
-// Decode JWT Token
-const decodeToken = (token: string) => {
+export const getAccessToken = () => accessToken;
+
+export const decodeToken = (token: string) => {
   try {
-    return JSON.parse(atob(token.split('.')[1]));
+    return JSON.parse(atob(token.split(".")[1]));
   } catch (e) {
-    console.error('Invalid token:', e);
+    console.error("Invalid token:", e);
     return null;
   }
 };
 
-// Check if token is expiring soon (2 mins buffer)
-const isTokenExpiringSoon = (token: string) => {
+export const isTokenExpiringSoon = () => {
+  const token = getAccessToken();
+  if (!token) return true;
+
   const decoded = decodeToken(token);
   if (!decoded || !decoded.exp) return true;
 
   const currentTime = Math.floor(Date.now() / 1000);
-  return decoded.exp - currentTime < 120;
+  return decoded.exp - currentTime < 120; // 🔄 Less than 2 minutes remaining
 };
 
-// Refresh Token Function
-export const refreshAccessToken = async (): Promise<string> => {
-  const refreshToken = localStorage.getItem('refreshToken');
-
-  if (!refreshToken) throw new Error('No refresh token available');
-
+export const refreshAccessToken = async () => {
   try {
-    const response = await fetchClient('/auth/refresh-token', {
-      method: 'POST',
-      body: JSON.stringify({ refreshToken }),
+    console.log(" Refreshing token...");
+    const response = await fetchClient("/api/auth/refresh-token", {
+      method: "POST",
+      credentials: "include", // ✅ Sends HttpOnly Cookie automatically
     });
 
-    if (response.token) {
-      saveTokens(response.token, response.refreshToken);
-      console.log(' Token refreshed successfully');
-      return response.token;
+    if (!response.ok) {
+      console.error("Refresh token failed");
+      setAccessToken(null);
+      return null;
     }
-    throw new Error('Failed to refresh token');
+
+    const data = await response.json();
+    setAccessToken(data.accessToken); // Store new access token in memory
+    console.log("Token refreshed successfully!");
+    return data.accessToken;
   } catch (error) {
-    console.error(' Refresh token failed:', error);
-    logout();
-    throw error;
+    console.error(" Refresh token error:", error);
+    return null;
   }
 };
 
-// Ensure token is fresh before making requests
-export const ensureFreshToken = async (): Promise<string> => {
-  const token = localStorage.getItem('authToken');
-  if (token && isTokenExpiringSoon(token)) {
-    console.warn('🔄 Token expiring soon, refreshing...');
-    return await refreshAccessToken();
-  }
-  return token || '';
+export const startTokenRefreshLoop = () => {
+  setInterval(async () => {
+    if (isTokenExpiringSoon()) {
+      console.log("⏳ Token expiring soon... Refreshing...");
+      await refreshAccessToken();
+    }
+  }, 120000); // 🔄 Refresh every 2 minutes
 };
+
 
 // Signup Function
 export const signup = async ({ mobile }: SignupPayload): Promise<AuthResponse> => {
@@ -123,34 +137,19 @@ export const verifyOtp = async ({ otp, mobile }: { otp: string; mobile: string }
       body: JSON.stringify({ otp, mobile }),
     });
 
-    if (!response) {
-      throw new Error("No response received from the server.");
-    }
-
-    const { message, data } = response;
-
-    console.log("OTP Verification Successful:", message);
-    console.log("Student Info:", data.student);
-    console.log("Access Token:", data.accessToken);
-
-    return {
-    
-      student: data.student,
-      accessToken: data.accessToken,
-    };
+    return response;
   } catch (error) {
-    console.error("OTP verification failed:");
-    throw new Error("OTP verification failed. Please try again.");
+    throw error
   }
 };
 
 
 
-
-
 // Logout Function
 export const logout = (): void => {
-  localStorage.removeItem('authToken');
-  localStorage.removeItem('refreshToken');
+  // Clear token from cookies
+  document.cookie = "authToken=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+  document.cookie = "refreshToken=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+  
   console.log('🚪 Logged out');
 };

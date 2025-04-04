@@ -1,7 +1,7 @@
 import React from "react";
 import style from "../AuthForm/signinUp.module.scss";
+import { Errorcross } from "@/constants/images";
 import Image from "next/image";
-import ErrorImage from "../../../public/images/x-circle.svg";
 
 const countryCodes = [{ code: "+91" }, { code: "+1" }, { code: "+44" }, { code: "+61" }];
 
@@ -55,7 +55,7 @@ export default function LoginForm({ mobile, setMobile, error, setError, handleSu
             />
             {error && (
               <span className={style.errorIcon}  onClick={handleResetError} ><Image
-              src={ErrorImage}
+              src={Errorcross}
               alt="ErrorImage"
               priority
             /></span>
