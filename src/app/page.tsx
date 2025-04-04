@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import SplashScreen from "../components/SplashScreen/SplashScreen";
+import SplashScreen from "../components/splashScreen/SplashScreen";
 import HomePage from "@/components/HomePage/HomePage";
 
 export default function Home() {

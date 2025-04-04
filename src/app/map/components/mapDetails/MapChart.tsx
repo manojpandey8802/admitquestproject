@@ -12,6 +12,18 @@ interface IndiaMapProps {
   }>;
 }
 
+// Simplified GeoFeature interface
+interface GeoFeature {
+  type: string;
+  properties: {
+    name: string;
+  };
+  geometry: {
+    type: string;
+    coordinates: unknown[];
+  };
+}
+
 const MapChart = ({ selectedState, onStateClick, stateData }: IndiaMapProps) => {
   const svgRef = useRef<SVGSVGElement>(null);
 
@@ -34,49 +46,57 @@ const MapChart = ({ selectedState, onStateClick, stateData }: IndiaMapProps) => 
     const path = d3.geoPath().projection(projection);
 
     // Load India GeoJSON data
-    d3.json('/india-states.json').then((data: any) => {
+    d3.json('/india-states.json').then((data: unknown) => {
+      const geoData = data as { features: GeoFeature[] };
       // Create state groups that will contain both path and text
       const stateGroups = container.selectAll('g')
-        .data(data.features)
+        .data(geoData.features)
         .join('g');
 
       // Draw the paths within each group
       stateGroups.append('path')
-        .attr('d', path as any)
-        .attr('class', (d: any) => 
+        .attr('d', (d: GeoFeature) => {
+          // Use a more targeted type assertion
+          return (path as unknown as (d: GeoFeature) => string)(d);
+        })
+        .attr('class', (d: GeoFeature) => 
           `${styles.mapPath} ${d.properties.name === selectedState ? styles.selectedPath : ''}`
         )
-        .attr('fill', (d: any) => 
+        .attr('fill', (d: GeoFeature) => 
           d.properties.name === selectedState ? 'rgba(47, 47, 47, 0.90);' : 'rgba(47, 47, 47, 0.30);'
         )
         .attr('stroke', '#fff')
         .attr('stroke-width', 1)
-        .on('click', (event: any, d: any) => {
+        .on('click', (event: MouseEvent, d: GeoFeature) => {
           onStateClick(d.properties.name);
         });
         
       stateGroups.append('foreignObject')
-        .attr('x', (d: any) => path.centroid(d)[0] - 10) // adjust x position
-        .attr('y', (d: any) => path.centroid(d)[1] - 10) // adjust y position
+        .attr('x', (d: GeoFeature) => {
+          return ((path.centroid as unknown as (d: GeoFeature) => [number, number])(d))[0] - 10;
+        })
+        .attr('y', (d: GeoFeature) => {
+          return ((path.centroid as unknown as (d: GeoFeature) => [number, number])(d))[1] - 10;
+        })
         .attr('width', 20)  // set width for the container
         .attr('height', 20) // set height for the container
         .append('xhtml:div')
         .attr('class', styles.stateCount)
         .style('text-align', 'center')
-        .html((d: any) => {
+        .html((d: GeoFeature) => {
           const stateInfo = stateData.find(s => s.state_name === d.properties.name);
           return `<span>${stateInfo ? stateInfo.institute_count : '0'}</span>`;
         });
 
       // Handle zoom behavior for selected state
       if (selectedState) {
-        const selected = data.features.find(
-          (d: any) => d.properties.name === selectedState
+        const selected = geoData.features.find(
+          (d: GeoFeature) => d.properties.name === selectedState
         );
 
         if (selected) {
           // Calculate bounds of the selected state
-          const bounds = path.bounds(selected);
+          const bounds = (path.bounds as unknown as (d: GeoFeature) => [[number, number], [number, number]])(selected);
           const [[x0, y0], [x1, y1]] = bounds;
           
           // Calculate the center point of the selected state
@@ -110,9 +130,10 @@ const MapChart = ({ selectedState, onStateClick, stateData }: IndiaMapProps) => 
     return () => {
       svg.selectAll('*').remove();
     };
-  }, [selectedState, stateData]);
+  }, [selectedState, stateData, onStateClick]);
 
   return (
+    
     <svg 
       ref={svgRef} 
       viewBox="200 0 550 600" 

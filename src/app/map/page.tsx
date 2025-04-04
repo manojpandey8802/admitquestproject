@@ -5,16 +5,12 @@ import styles from "./components/mapDetails/MapChart.module.scss";
 import BackButton from "@/components/BackButton/BackButton";
 import Image from "next/image";
 import StateSelector from "./components/stateSelector/StateSelector";
-import SelectCoursePopup from "@/components/SelectCoursePopup/SelectCoursePopup";
+import SelectCoursePopup from "../../components/selectCoursePopup/SelectCoursePopup";
 import { useCourse } from "@/context/CourseContext";
 import { getAllCourses } from "@/api/services/courses"; // Import the API function
-import { Course } from "@/components/SelectCoursePopup/selectCourse"; // Import the Course type
+import { Course } from "../../components/selectCoursePopup/selectCourse"; // Import the Course type
 import {getCourseWiseInstituteCount} from "@/api/services/coursewiseinstitutes"; // Import the API function
 import { useRouter } from 'next/navigation';
-
-interface MapPageProps {
-  selectedCourseProp: string;
-}
 
 interface State {
   state_id: number;
@@ -29,7 +25,7 @@ interface localStorageCourse {
   short_name: string;
 }
 
-const MapPage: React.FC<MapPageProps> = () => {
+const MapPage: React.FC = () => {
   const router = useRouter();
   const { selectedCourse, setSelectedCourse } = useCourse(); // Use context
   const [selectedState, setSelectedState] = useState("");
