@@ -1,5 +1,6 @@
 "use client";
 import { useParams } from 'next/navigation';
+import CollegeListing from '../components/collegeListing/CollegeListing';
 
 const CollegesPage = () => {
   const { slug } = useParams();
@@ -14,6 +15,7 @@ const CollegesPage = () => {
       <h1>Colleges</h1>
       <p>Course: {courseName}</p>
       <p>State: {stateName}</p>
+      <CollegeListing/>
       {/* Add your colleges list component here */}
     </div>
   );

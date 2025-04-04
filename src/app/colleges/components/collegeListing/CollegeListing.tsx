@@ -1,10 +1,11 @@
-import styles from "";
-const CollegeLisitng = () => {
-    return <>
-        <div id={styles.collegeListingWrapper}>
+import styles from "./CollegeListing.module.scss";
 
+const CollegeListing = () => {
+    return (<>
+        <div id={styles.collegeListingWrapper}>
+            
         </div>
-    </>
+    </>)
 }
 
-export default CollegeLisitng();
+export default CollegeListing;

@@ -12,10 +12,6 @@ import { Course } from "../../components/selectCoursePopup/selectCourse"; // Imp
 import {getCourseWiseInstituteCount} from "@/api/services/coursewiseinstitutes"; // Import the API function
 import { useRouter } from 'next/navigation';
 
-interface MapPageProps {
-  selectedCourseProp: string;
-}
-
 interface State {
   state_id: number;
   state_name: string;
@@ -29,7 +25,7 @@ interface localStorageCourse {
   short_name: string;
 }
 
-const MapPage: React.FC<MapPageProps> = () => {
+const MapPage: React.FC = () => {
   const router = useRouter();
   const { selectedCourse, setSelectedCourse } = useCourse(); // Use context
   const [selectedState, setSelectedState] = useState("");

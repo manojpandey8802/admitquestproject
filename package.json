@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack",
-    "build": "next build",
-    "start": "next start",
+    "dev": "next dev --port 4000 --turbopack",
+	  "build": "next build",
+	  "start": "next start -p 4000",
     "lint": "next lint"
   },
   "dependencies": {
@@ -13,6 +13,7 @@
     "d3": "^7.9.0",
     "lottie-react": "^2.4.1",
     "next": "15.2.0",
+    "qrcode.react": "^4.2.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "sass-migrator": "^2.3.1"

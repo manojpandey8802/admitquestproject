@@ -1,14 +1,24 @@
 "use client";
 import Image from "next/image";
 import styles from "./startApplication.module.scss";
-import { useState, useEffect } from "react";
 import SelectCoursePopup from "../../components/selectCoursePopup/SelectCoursePopup";
 import { Course } from "../../components/selectCoursePopup/selectCourse";
+import { useState, useEffect, Suspense } from "react";
 import BackButton from "@/components/BackButton/BackButton";
 import { useRouter, useSearchParams } from "next/navigation";
 import MapPage from "../map/page";
 import { useCourse } from "@/context/CourseContext";
 import { getAllCourses } from "@/api/services/courses";
+
+// Client component to handle search params
+const SearchParamsHandler = ({ onCourseParam }: { onCourseParam: (course: string | null) => void }) => {
+  const searchParams = useSearchParams();
+  const courseParam = searchParams.get("course");
+  useEffect(() => {
+    onCourseParam(courseParam);
+  }, [courseParam, onCourseParam]);
+  return null;
+};
 
 const StartApplication = () => {
   const { selectedCourse, setSelectedCourse } = useCourse(); // Global course state
@@ -17,10 +27,9 @@ const StartApplication = () => {
   const [firstFiveCourses, setFirstFiveCourses] = useState<Course[]>([]); // First 5 courses
   const [remainingCourses, setRemainingCourses] = useState<Course[]>([]); // Remaining courses
   const [modalSelectedCourse, setModalSelectedCourse] = useState<Course | null>(null); // Course selected from modal
+  const [courseParam, setCourseParam] = useState<string | null>(null); // State for course param
 
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const courseParam = searchParams.get("course");
 
   useEffect(() => {
     const fetchCourses = async () => {
@@ -59,10 +68,6 @@ const StartApplication = () => {
     setIsModalOpen(false);
   };
 
-  if (courseParam) {
-    return <MapPage selectedCourseProp={courseParam} />;
-  }
-
   const handleStartClick = () => {
     if (!selectedCourse) {
       setShowWarning(true);
@@ -72,8 +77,17 @@ const StartApplication = () => {
     }
   };
 
+  // Redirect to MapPage if courseParam exists
+  if (courseParam) {
+    return <MapPage />;
+  }
+
   return (
     <>
+      <Suspense fallback={<div>Loading...</div>}>
+        <SearchParamsHandler onCourseParam={setCourseParam} />
+      </Suspense>
+
       <div className={styles.topHeader}>
         <BackButton />
         <Image

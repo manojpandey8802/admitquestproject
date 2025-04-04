@@ -5,13 +5,21 @@
     @include mixins.centerContent();
 
     .onboardingDiv {
-        position: fixed;
-        bottom: 32px;
         display: flex;
         flex-direction: column;
         align-items: center;
         padding: 0 24px;
         width: -webkit-fill-available;
+
+        @include mixins.mobile{
+        position: fixed;
+        bottom: 32px;
+    }
+
+    @include mixins.desktop{
+        position: absolute;
+        bottom: 32px;
+    }
     }
 
     .textDiv {
@@ -100,10 +108,12 @@
 
 /***** Slide Left *****/
 .slideLeft {
-    position: fixed;
-    bottom: 120px;
     animation: 0.5s slide-left;
     -webkit-animation: 0.5s slide-left;
+    @include mixins.mobile{
+    position: fixed;
+    bottom: 120px;
+}
 }
 
 @keyframes slide-left {
