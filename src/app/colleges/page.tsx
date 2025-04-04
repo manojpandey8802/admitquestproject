@@ -2,7 +2,6 @@
 import { useState, useEffect } from "react";
 import MapChart from "./components/mapDetails/MapChart";
 import styles from "./components/mapDetails/MapChart.module.scss";
-import BackButton from "@/components/BackButton/BackButton";
 import Image from "next/image";
 import StateSelector from "./components/stateSelector/StateSelector";
 import SelectCoursePopup from "../../components/selectCoursePopup/SelectCoursePopup";
@@ -11,6 +10,7 @@ import { getAllCourses } from "@/api/services/courses"; // Import the API functi
 import { Course } from "../../components/selectCoursePopup/selectCourse"; // Import the Course type
 import {getCourseWiseInstituteCount} from "@/api/services/coursewiseinstitutes"; // Import the API function
 import { useRouter } from 'next/navigation';
+import Link from "next/link";
 
 interface State {
   state_id: number;
@@ -100,7 +100,7 @@ const MapPage: React.FC = () => {
     setIsModalOpen(false); // Close the modal after selection
     
     // Update URL with selected course
-    router.push(`/start-application?course=${encodeURIComponent(course.name)}`);
+    router.push(`/colleges?course=${encodeURIComponent(course.slug)}`);
     
     // Fetch new state data for selected course
     try {
@@ -118,7 +118,14 @@ const MapPage: React.FC = () => {
   return (
     <>
       <div className={styles.topHeader}>
-        <BackButton />
+        <Link href="/start-application" className="backButton">
+          <Image
+            src="./icons/backButton.svg"
+            alt="Back to Course page"
+            width={24}
+            height={24}
+            />
+          </Link>
         <div className={styles.courseAndUser}>
           <span className={styles.choosedCourse} onClick={handleOpenModal}>
             {selectedCourse?.name || "Select a Course"}

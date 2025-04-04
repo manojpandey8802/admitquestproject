@@ -3,22 +3,12 @@ import Image from "next/image";
 import styles from "./startApplication.module.scss";
 import SelectCoursePopup from "../../components/selectCoursePopup/SelectCoursePopup";
 import { Course } from "../../components/selectCoursePopup/selectCourse";
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect } from "react";
 import BackButton from "@/components/BackButton/BackButton";
-import { useRouter, useSearchParams } from "next/navigation";
-import MapPage from "../map/page";
+import { useRouter } from "next/navigation";
 import { useCourse } from "@/context/CourseContext";
 import { getAllCourses } from "@/api/services/courses";
-
-// Client component to handle search params
-const SearchParamsHandler = ({ onCourseParam }: { onCourseParam: (course: string | null) => void }) => {
-  const searchParams = useSearchParams();
-  const courseParam = searchParams.get("course");
-  useEffect(() => {
-    onCourseParam(courseParam);
-  }, [courseParam, onCourseParam]);
-  return null;
-};
+import Link from "next/link";
 
 const StartApplication = () => {
   const { selectedCourse, setSelectedCourse } = useCourse(); // Global course state
@@ -27,7 +17,6 @@ const StartApplication = () => {
   const [firstFiveCourses, setFirstFiveCourses] = useState<Course[]>([]); // First 5 courses
   const [remainingCourses, setRemainingCourses] = useState<Course[]>([]); // Remaining courses
   const [modalSelectedCourse, setModalSelectedCourse] = useState<Course | null>(null); // Course selected from modal
-  const [courseParam, setCourseParam] = useState<string | null>(null); // State for course param
 
   const router = useRouter();
 
@@ -36,6 +25,7 @@ const StartApplication = () => {
       try {
         const response = await getAllCourses();
         if (Array.isArray(response.data)) {
+          console.log(response.data)
           setFirstFiveCourses(response.data.slice(0, 5)); // First 5 courses
           setRemainingCourses(response.data.slice(5)); // Remaining courses for modal
         } else {
@@ -73,21 +63,14 @@ const StartApplication = () => {
       setShowWarning(true);
       return;
     } else {
-      router.push(`/start-application?course=${encodeURIComponent(selectedCourse.name)}`);
+      router.push(
+        `/colleges?course=${encodeURIComponent(selectedCourse.slug)}`
+      );
     }
   };
 
-  // Redirect to MapPage if courseParam exists
-  if (courseParam) {
-    return <MapPage />;
-  }
-
   return (
     <>
-      <Suspense fallback={<div>Loading...</div>}>
-        <SearchParamsHandler onCourseParam={setCourseParam} />
-      </Suspense>
-
       <div className={styles.topHeader}>
         <BackButton />
         <Image
@@ -145,8 +128,24 @@ const StartApplication = () => {
               </span>
             </div>
 
-            <button onClick={handleStartClick}>Start</button>
-            <div className={`${styles.courseWarning} ${showWarning ? styles.show : ""}`}>
+            <Link
+              onClick={(e) => {
+                e.preventDefault();
+                handleStartClick();
+              }}
+              href={{
+                pathname: "/colleges",
+                query: { course: selectedCourse?.name },
+              }}
+            >
+              Start
+            </Link>
+
+            <div
+              className={`${styles.courseWarning} ${
+                showWarning ? styles.show : ""
+              }`}
+            >
               <Image
                 src="./icons/warningIcon.svg"
                 alt="warning course"
