@@ -19,14 +19,15 @@
 .mapContainer {
   position: relative;
   width: 100%;
-  height: 60vh;
   height: 100%;
   overflow: hidden;
   max-width: 800px;
-
-  // min-height: 453px;
   margin: 0 auto;
   padding: 0 16px;
+
+  @include mixins.desktop {
+    height: auto;
+  }
 
   .topFade{
     position: absolute;
