@@ -1,6 +1,6 @@
 "use client";
 import { useParams } from 'next/navigation';
-import CollegeListing from '../components/collegeListing/collegeListing/CollegeListing';
+import CollegeListing from '../components/collegeListing/CollegeListing';
 
 const CollegesPage = () => {
   const { slug } = useParams();

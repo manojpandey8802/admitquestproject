@@ -45,6 +45,15 @@ const MapChart = ({ selectedState, onStateClick, stateData }: IndiaMapProps) => 
 
     const path = d3.geoPath().projection(projection);
 
+    // Add zoom behavior
+    const zoom = d3.zoom<SVGSVGElement, unknown>()
+      .scaleExtent([1, 10]) // Set zoom scale limits
+      .on('zoom', (event) => {
+        container.attr('transform', event.transform.toString());
+      });
+
+    svg.call(zoom);
+
     // Load India GeoJSON data
     d3.json('/india-states.json').then((data: unknown) => {
       const geoData = data as { features: GeoFeature[] };
@@ -115,15 +124,18 @@ const MapChart = ({ selectedState, onStateClick, stateData }: IndiaMapProps) => 
           ];
 
           // Apply the transformation with transition
-          container.transition()
+          svg.transition()
             .duration(750)
-            .attr('transform', `translate(${translate}) scale(${scale})`);
+            .call(
+              zoom.transform,
+              d3.zoomIdentity.translate(translate[0], translate[1]).scale(scale)
+            );
         }
       } else {
         // Reset to default view with transition
-        container.transition()
+        svg.transition()
           .duration(750)
-          .attr('transform', 'translate(0,0) scale(1)');
+          .call(zoom.transform, d3.zoomIdentity);
       }
     });
 
