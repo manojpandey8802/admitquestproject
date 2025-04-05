@@ -81,7 +81,7 @@ const MapPage: React.FC = () => {
   // Add new handler for next button click
   const handleNextClick = () => {
     if (selectedCourse && selectedState) {
-      const courseSlug = selectedCourse.name.toLowerCase().replace(/\s+/g, '-');
+      const courseSlug = selectedCourse.slug.toLowerCase().replace(/\s+/g, '-');
       const stateSlug = selectedState.toLowerCase().replace(/\s+/g, '-');
       router.push(`/colleges/${courseSlug}-${stateSlug}`);
     }
