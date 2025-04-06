@@ -1,24 +1,48 @@
 @use "../../../../styles/utils/mixins";
 
+#collegesPageWrapper{
+    padding: 16px
+}
+
+.selectedStateName {
+    @include mixins.font(22px, 500);
+    color: #C7C7C7;
+    margin-bottom: 5px;
+
+    span {
+        color: #FB283D;
+    }
+}
+
+.addStateButton {
+    @include mixins.font(13px, 600);
+    color: #FB283D;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #2A2A2A;
+    cursor: pointer;
+}
+
 #collegeListingWrapper {
     .totalCollegeCount {
         display: flex;
         align-items: center;
         justify-content: space-between;
 
-        span{
+        span {
             @include mixins.font(12px, 400);
         }
     }
 
     .collegeListingParent {
         display: flex;
-        // align-items: end;
+        align-items:flex-end;
         flex-direction: column;
         gap: 8px;
         margin-top: 20px;
 
         .collegeListingDiv {
+            position: relative;
             width: 284px;
             display: flex;
             align-items: center;
@@ -60,6 +84,24 @@
                     background: #F7FEF7;
                     color: #161616;
                 }
+            }
+
+            &.lastDateHighlight {
+                border-radius: 16px;
+                border: 2px solid #7D1D38;
+                background: linear-gradient(0deg, rgba(125, 29, 56, 0.14) 0%, rgba(125, 29, 56, 0.14) 100%), #2A2A2A;
+                margin-bottom: 18px
+            }
+
+            .lastDate {
+                @include mixins.font(10px, 400);
+                position: absolute;
+                bottom: -21px;
+                right: 15px;
+                color: #fff;
+                border-radius: 0px 0px 4px 4px;
+                background: #7D1D38;
+                padding: 2px 4px 4px 4px;
             }
 
         }
