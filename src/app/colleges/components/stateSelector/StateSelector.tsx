@@ -31,6 +31,7 @@ const StateSelector: React.FC<StateSelectorProps> = ({
     setIndianStates(totalCourseWiseStates || []);
   }, [totalCourseWiseStates]);
 
+  localStorage.setItem("selectedState", JSON.stringify(indianStates[currentIndex]));
 
 
   // Update the current index whenever selectedState changes

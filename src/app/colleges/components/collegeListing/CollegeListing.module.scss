@@ -1,2 +1,67 @@
 @use "../../../../styles/utils/mixins";
 
+#collegeListingWrapper {
+    .totalCollegeCount {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        span{
+            @include mixins.font(12px, 400);
+        }
+    }
+
+    .collegeListingParent {
+        display: flex;
+        align-items: end;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 20px;
+
+        .collegeListingDiv {
+            width: 284px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: space-between;
+            padding: 8px;
+            border-radius: 16px;
+            border: 2px solid #3B3B3B;
+            background: #2A2A2A;
+            box-shadow: 0px 4px 16px 0px rgba(17, 17, 17, 0.04);
+            cursor: pointer;
+
+
+            .collegeLogo {
+                border-radius: 50%;
+            }
+
+            .collegeName {
+                @include mixins.font(12px, 600);
+            }
+
+            .collegeLocation {
+                @include mixins.font(11px, 400);
+                color: #C7C7C7;
+                line-height: 19.5px;
+            }
+
+            .collegeRatingandNirf {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+
+                span {
+                    @include mixins.font(10px, 400);
+                    padding: 0px 4px;
+                    display: flex;
+                    align-items: center;
+                    border-radius: 12px;
+                    background: #F7FEF7;
+                    color: #161616;
+                }
+            }
+
+        }
+    }
+}
