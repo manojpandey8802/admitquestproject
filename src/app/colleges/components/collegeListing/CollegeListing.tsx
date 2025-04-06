@@ -47,7 +47,7 @@ const CollegeListing = () => {
         </div>
 
         <div className={styles.collegeListingParent}>
-          <div className={styles.collegeListingDiv}>
+          <div className={styles.collegeListingDiv + " " + styles.lastDateHighlight}>
             <Image
               className={styles.collegeLogo}
               src="/images/collegeListing.png"
@@ -81,6 +81,7 @@ const CollegeListing = () => {
               width={16}
               height={24}
             />
+            <p className={styles.lastDate}>Last date to apply 23rd Feb</p>
           </div>
           <div className={styles.collegeListingDiv}>
             <Image

@@ -1,22 +1,21 @@
 "use client";
 import { useParams } from 'next/navigation';
 import CollegeListing from '../components/collegeListing/CollegeListing';
+import styles from '../components/collegeListing/CollegeListing.module.scss';
 
 const CollegesPage = () => {
   const { slug } = useParams();
   
   // Parse the slug to get course and state
-  const [courseName, stateName] = (slug as string).split('-').map(part => 
+  const stateName = (slug as string).split('-').map(part => 
     part.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
   );
 
   return (
-    <div>
-      <h1>Colleges</h1>
-      <p>Course: {courseName}</p>
-      <p>State: {stateName}</p>
+    <div id={styles.collegesPageWrapper}>
+      <h1 className={styles.selectedStateName}>{stateName}&apos;s <span>Best Colleges</span> for you</h1>
+      <button className={styles.addStateButton}>+ Another State/UT</button>
       <CollegeListing/>
-      {/* Add your colleges list component here */}
     </div>
   );
 };
