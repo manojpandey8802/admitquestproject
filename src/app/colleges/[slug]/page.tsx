@@ -13,7 +13,7 @@ const CollegesPage = () => {
 
   return (
     <div id={styles.collegesPageWrapper}>
-      <h1 className={styles.selectedStateName}>{stateName}'s <span>Best Colleges</span> for you</h1>
+      <h1 className={styles.selectedStateName}>{stateName}&apos;s <span>Best Colleges</span> for you</h1>
       <button className={styles.addStateButton}>+ Another State/UT</button>
       <CollegeListing/>
     </div>

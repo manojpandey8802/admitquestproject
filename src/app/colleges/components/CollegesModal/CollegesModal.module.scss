@@ -1,0 +1,54 @@
+@use "../../../../styles/utils/mixins";
+
+
+.modalOverlay {
+  position: absolute;
+  top: 60px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: transparent;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.selectedStateName {
+    @include mixins.font(22px, 500);
+    color: #C7C7C7;
+    margin-bottom: 5px;
+
+    span {
+        color: #FB283D;
+    }
+}
+
+.addStateButton {
+    @include mixins.font(13px, 600);
+    color: #FB283D;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #2A2A2A;
+    cursor: pointer;
+}
+
+.modalContent {
+//   background: rgba(255, 255, 255, 0.9);
+  background-color: #141414e6;
+  max-width: 800px;
+  overflow-y: auto;
+  position: relative;
+  height: -webkit-fill-available;
+  padding: 16px;
+}
+
+.closeButton {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+} 
