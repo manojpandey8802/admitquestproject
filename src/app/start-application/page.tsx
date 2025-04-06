@@ -3,41 +3,19 @@ import Image from "next/image";
 import styles from "./startApplication.module.scss";
 import SelectCoursePopup from "../../components/selectCoursePopup/SelectCoursePopup";
 import { Course } from "../../components/selectCoursePopup/selectCourse";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import BackButton from "@/components/BackButton/BackButton";
 import { useRouter } from "next/navigation";
 import { useCourse } from "@/context/CourseContext";
-import { getAllCourses } from "@/api/services/courses";
 import Link from "next/link";
 
 const StartApplication = () => {
-  const { selectedCourse, setSelectedCourse } = useCourse(); // Global course state
+  const { selectedCourse, setSelectedCourse, courses } = useCourse(); // Use courses from context
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showWarning, setShowWarning] = useState(false);
-  const [firstFiveCourses, setFirstFiveCourses] = useState<Course[]>([]); // First 5 courses
-  const [remainingCourses, setRemainingCourses] = useState<Course[]>([]); // Remaining courses
   const [modalSelectedCourse, setModalSelectedCourse] = useState<Course | null>(null); // Course selected from modal
 
   const router = useRouter();
-
-  useEffect(() => {
-    const fetchCourses = async () => {
-      try {
-        const response = await getAllCourses();
-        if (Array.isArray(response.data)) {
-          console.log(response.data)
-          setFirstFiveCourses(response.data.slice(0, 5)); // First 5 courses
-          setRemainingCourses(response.data.slice(5)); // Remaining courses for modal
-        } else {
-          console.error("Error: Response is not an array");
-        }
-      } catch (error) {
-        console.error("Error fetching courses:", error);
-      }
-    };
-
-    fetchCourses();
-  }, []);
 
   const handleCourseSelect = (course: Course) => {
     setSelectedCourse(course); // Update global selected course
@@ -98,7 +76,7 @@ const StartApplication = () => {
 
           <div className={styles.courseSelectorDiv}>
             <div className={styles.defaultCourse}>
-              {firstFiveCourses.map((course) => (
+              {courses.slice(0, 5).map((course) => (
                 <span
                   key={course.id}
                   onClick={() => handleCourseSelect(course)}
@@ -166,7 +144,7 @@ const StartApplication = () => {
         onClose={handleCloseModal}
         onCourseSelect={handleModalCourseSelect} // Update modal-selected course
         selectedCourse={modalSelectedCourse} // Pass modal-selected course
-        courses={remainingCourses} // Pass only remaining courses to modal
+        courses={courses.slice(5)} // Pass only remaining courses to modal
       />
     </>
   );
