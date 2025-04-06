@@ -55,29 +55,7 @@ export const isTokenExpiringSoon = () => {
   return decoded.exp - currentTime < 120; // 🔄 Less than 2 minutes remaining
 };
 
-export const refreshAccessToken = async () => {
-  try {
-    console.log(" Refreshing token...");
-    const response = await fetchClient("/api/auth/refresh-token", {
-      method: "POST",
-      credentials: "include", // ✅ Sends HttpOnly Cookie automatically
-    });
 
-    if (!response.ok) {
-      console.error("Refresh token failed");
-      setAccessToken(null);
-      return null;
-    }
-
-    const data = await response.json();
-    setAccessToken(data.accessToken); // Store new access token in memory
-    console.log("Token refreshed successfully!");
-    return data.accessToken;
-  } catch (error) {
-    console.error(" Refresh token error:", error);
-    return null;
-  }
-};
 
 export const startTokenRefreshLoop = () => {
   setInterval(async () => {
@@ -129,6 +107,8 @@ export const signin = async ({ mobile }: SigninPayload): Promise<AuthResponse> =
   }
 };
 
+
+
 export const verifyOtp = async ({ otp, mobile }: { otp: string; mobile: string }): Promise<AuthResponse> => {
   try {
     const response = await fetchClient("/auth/verify-otp", {
@@ -142,6 +122,26 @@ export const verifyOtp = async ({ otp, mobile }: { otp: string; mobile: string }
     throw error
   }
 };
+
+export const refreshAccessToken = async (): Promise<AuthResponse | null> => {
+  try {
+    const response = await fetchClient("/auth/refresh-token", {
+      method: "POST",
+      credentials: "include", // if refresh token is in HttpOnly cookie
+    });
+
+    if (!response.ok) {
+      throw new Error("Refresh token failed");
+    }
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error("Refresh token error:", error);
+    return null;
+  }
+};
+
 
 
 

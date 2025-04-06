@@ -6,11 +6,14 @@ import SignupOtpModal from "../AuthForm/SignupOtpModal"
 import styles from "./homePage.module.scss";
 import style from "../AuthForm/signinUp.module.scss"
 import Link from "next/link";
+import SessionWrapper from "../AuthForm/sessionwrapper";
+
 
 const HomePage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
+  const [mobile, setMobile] = useState(""); // Ensure mobile state exists
   return (
     <>
       <div className={styles.HomePage}>
@@ -35,7 +38,14 @@ const HomePage = () => {
         Already Registered?
       </button>
 
-      {isModalOpen && <SignupOtpModal isOpen={isModalOpen}  onClose={handleCloseModal} />}
+    
+
+      {isModalOpen && (
+          <SessionWrapper>
+            <SignupOtpModal  mobile={mobile}  isOpen={isModalOpen} onClose={handleCloseModal} />
+          </SessionWrapper>
+        )}
+   
 
         </div>
       </div>

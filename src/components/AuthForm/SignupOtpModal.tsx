@@ -4,8 +4,9 @@ import { useRouter, usePathname } from "next/navigation";
 import style from "../AuthForm/signinUp.module.scss";
 import LoginForm from "../AuthForm/LoginForm";
 import OtpForm from "../AuthForm/OtpVerification";
+import CompleteProfileModal from "../AuthForm/completeprofile";
 import BackButton from "../BackButton/BackButton";
-import { signup, verifyOtp, signin } from "@/api/services/auth";
+import { signup, verifyOtp, signin, refreshAccessToken } from "@/api/services/auth";
 import dynamic from "next/dynamic";
 const DynamicLottie = dynamic(() => import("lottie-react"), { ssr: false });
 import animationSuccess from "../../../public/images/Success.json"
@@ -13,6 +14,13 @@ import horizontalLogo from "../../public/icons/horizontalLogo.svg"
 import { Errorcross } from "@/constants/images";
 import Image from "next/image";
 import Cookies from "js-cookie";
+import { signIn } from "next-auth/react";
+
+
+
+
+
+
 
 
 
@@ -24,6 +32,7 @@ interface SignupOtpProps {
 }
 
 export default function SignupOtpModal({ isOpen, onClose,   }: SignupOtpProps) {
+
   if (!isOpen) return null;
 
   const router = useRouter();
@@ -35,22 +44,31 @@ export default function SignupOtpModal({ isOpen, onClose,   }: SignupOtpProps) {
   const [loading, setLoading] = useState(false);
   const [verified, setVerified] = useState(false); // Track success
   const [showWarning, setShowWarning] = useState(false);
-
-
-
-
+  
 
   useEffect(() => {
     const storedMobile = localStorage.getItem("user_mobile");
+  
+    // 1. Handle URL -> Step mapping
     if (pathname === "/verification") {
       if (!storedMobile) {
-        router.push("/login"); // Redirect if no mobile is found
+        router.push("/login");
       } else {
         setMobile(storedMobile);
         setStep(2);
       }
+    } else if (pathname === "/completeprofile") {
+      setStep(3);
     }
-  }, [pathname, router]);
+  
+    // 2. Handle Step -> URL mapping
+    if (step === 2 && pathname !== "/verification") {
+      router.push("/verification");
+    } else if (step === 3 && pathname !== "/completeprofile") {
+      router.push("/completeprofile");
+    }
+  }, [step, pathname, router]);
+  
   
   
 
@@ -98,8 +116,8 @@ export default function SignupOtpModal({ isOpen, onClose,   }: SignupOtpProps) {
   
   const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
-    const storedMobile = localStorage.getItem("user_mobile") || mobile;
   
+    const storedMobile = localStorage.getItem("user_mobile") || mobile;
     if (!storedMobile) return setError("Mobile number is required.");
     if (otp.some((digit) => digit === "")) return setError("Enter the complete OTP.");
   
@@ -108,25 +126,40 @@ export default function SignupOtpModal({ isOpen, onClose,   }: SignupOtpProps) {
   
     try {
       const response = await verifyOtp({ otp: otp.join(""), mobile: storedMobile });
-      console.log("responseData", response);
-    
-      if (response?.data?.accessToken) {
-        setVerified(true);
-        Cookies.set("accessToken", response.data.accessToken, {
-          secure: true,
-          sameSite: "strict",
-        });
-    
-        if (response?.data?.student?.is_email_verified === false) {
-          setStep(3); 
+      const token = response?.data?.accessToken;
+  
+      if (!token) throw new Error("Token not found");
+  
+      //  This signs user into NextAuth session
+      const result = await signIn("credentials", {
+        redirect: false,
+        token,
+      });
+
+
+      console.log("resultksjdk", token);
+  
+      if (result?.ok) {
+        const isEmailVerified = response?.data?.student?.is_email_verified;
+  
+        if (isEmailVerified === false) {
+          router.push("/completeprofile");
+          setStep(3);
+        } else {
+          setVerified(true);
         }
+      } else {
+        throw new Error("SignIn failed");
       }
-    } catch (error: any) {
+  
+    } catch (err) {
+      console.error("OTP Verification failed", err);
       setError("Invalid OTP");
+    } finally {
+      setLoading(false);
     }
   };
-
-
+  
 
 return (
   <div className={style.modalOverlay} onClick={() => { onClose(); }}>
@@ -212,10 +245,9 @@ return (
                 )}
 
                 {step === 3 && (
-                  <div className="result">
-                    <h3>Complete Your Profile</h3>
-                    {/* your complete profile component or form here */}
-                  </div>
+                
+                   <CompleteProfileModal></CompleteProfileModal>
+                 
                 )}
               </div>
 
