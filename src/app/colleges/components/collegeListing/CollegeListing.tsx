@@ -1,42 +1,42 @@
 import styles from "./CollegeListing.module.scss";
 import Image from "next/image";
-import {getInstituteList} from "@/api/services/instituteList";
-import { useEffect, useState } from "react";
-import { useCourse } from "@/context/CourseContext";
+// import {getInstituteList} from "@/api/services/instituteList";
+// import { useEffect, useState } from "react";
+// import { useCourse } from "@/context/CourseContext";
 
 
 const CollegeListing = () => {
-    const [instituteList, setInstituteList] = useState([]); // State to store remaining courses for modal
-    const course = useCourse(); // Use the custom hook
-    const courseID = course.selectedCourse?.id; // Get the selected course ID from context
+//     const [instituteList, setInstituteList] = useState([]); // State to store remaining courses for modal
+//     const course = useCourse(); // Use the custom hook
+//     const courseID = course.selectedCourse?.id; // Get the selected course ID from context
 
-console.log(course.selectedCourse?.id); // Log the selected course
-    useEffect(() => {
-        const fetchInstituteList = async () => {
-          try {
-            const selectedState = localStorage.getItem("selectedState");
-            const stateID = selectedState ? JSON.parse(selectedState).state_id : null; // Parse object and get id
-            console.log("State ID:", stateID); // Log the state ID
+// console.log(course.selectedCourse?.id); // Log the selected course
+//     useEffect(() => {
+//         const fetchInstituteList = async () => {
+//           try {
+//             const selectedState = localStorage.getItem("selectedState");
+//             const stateID = selectedState ? JSON.parse(selectedState).state_id : null; // Parse object and get id
+//             console.log("State ID:", stateID); // Log the state ID
 
-            if (!courseID || !stateID) {
-              console.error("Error: courseID or stateID not found in local storage");
-              return;
-            }
+//             if (!courseID || !stateID) {
+//               console.error("Error: courseID or stateID not found in local storage");
+//               return;
+//             }
 
-            const response = await getInstituteList(courseID, stateID);
-            if (Array.isArray(response.data)) {
-              console.log(response.data);
-              setInstituteList(response.data); // Remaining courses for modal
-            } else {
-              console.error("Error: Response is not an array");
-            }
-          } catch (error) {
-            console.error("Error fetching courses:", error);
-          }
-        };
+//             const response = await getInstituteList(courseID, stateID);
+//             if (Array.isArray(response.data)) {
+//               console.log(response.data);
+//               setInstituteList(response.data); // Remaining courses for modal
+//             } else {
+//               console.error("Error: Response is not an array");
+//             }
+//           } catch (error) {
+//             console.error("Error fetching courses:", error);
+//           }
+//         };
     
-        fetchInstituteList();
-      }, []);
+//         fetchInstituteList();
+//       }, []);
 
   return (
     <>
@@ -66,8 +66,8 @@ console.log(course.selectedCourse?.id); // Log the selected course
                   <Image
                     src="/icons/googleIcon.svg"
                     alt=""
-                    width={20}
-                    height={20}
+                    width={14}
+                    height={14}
                   />
                 </span>
                 <span>
@@ -101,8 +101,8 @@ console.log(course.selectedCourse?.id); // Log the selected course
                   <Image
                     src="/icons/googleIcon.svg"
                     alt=""
-                    width={20}
-                    height={20}
+                    width={14}
+                    height={14}
                   />
                 </span>
                 <span>

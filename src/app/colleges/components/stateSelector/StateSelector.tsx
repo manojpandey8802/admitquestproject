@@ -1,5 +1,4 @@
 "use client";
-
 import React, { useState, useEffect } from "react";
 import styles from "./StateSelector.module.scss";
 import Image from "next/image";
@@ -31,9 +30,6 @@ const StateSelector: React.FC<StateSelectorProps> = ({
     setIndianStates(totalCourseWiseStates || []);
   }, [totalCourseWiseStates]);
 
-  localStorage.setItem("selectedState", JSON.stringify(indianStates[currentIndex]));
-
-
   // Update the current index whenever selectedState changes
   useEffect(() => {
     if (selectedState) {
@@ -43,6 +39,13 @@ const StateSelector: React.FC<StateSelectorProps> = ({
       setCurrentIndex(index);
     }
   }, [selectedState, indianStates]);
+
+  // Update local storage whenever currentIndex changes
+  useEffect(() => {
+    if (currentIndex >= 0 && indianStates[currentIndex]) {
+      localStorage.setItem("selectedState", JSON.stringify(indianStates[currentIndex]));
+    }
+  }, [currentIndex, indianStates]);
 
   const handleNext = () => {
     const nextIndex = (currentIndex + 1) % indianStates.length;

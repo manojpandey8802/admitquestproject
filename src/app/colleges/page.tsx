@@ -6,7 +6,6 @@ import Image from "next/image";
 import StateSelector from "./components/stateSelector/StateSelector";
 import SelectCoursePopup from "../../components/selectCoursePopup/SelectCoursePopup";
 import { useCourse } from "@/context/CourseContext";
-import { getAllCourses } from "@/api/services/courses"; // Import the API function
 import { Course } from "../../components/selectCoursePopup/selectCourse"; // Import the Course type
 import {getCourseWiseInstituteCount} from "@/api/services/coursewiseinstitutes"; // Import the API function
 import { useRouter } from 'next/navigation';
@@ -27,37 +26,29 @@ interface localStorageCourse {
 
 const MapPage: React.FC = () => {
   const router = useRouter();
-  const { selectedCourse, setSelectedCourse } = useCourse(); // Use context
-  const [selectedState, setSelectedState] = useState("");
+  const { selectedCourse, setSelectedCourse, courses } = useCourse(); // Use context
+  const [selectedState, setSelectedState] = useState(""); // Initialize with an empty string
+
+  useEffect(() => {
+    if (typeof window !== "undefined") { // Ensure this runs only on the client side
+      const storedState = localStorage.getItem("selectedState");
+      const localStoredState = JSON.parse(storedState || "{}") as State;
+      if (storedState) {
+        setSelectedState(localStoredState.state_name);
+      }
+    }
+  }, []);
+
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [allCourses, setAllCourses] = useState<Course[]>([]); // State to store all courses
   const [totalCourseWiseStates, setTotalCourseWiseStates] = useState<State[]>([]); // State to store course-wise states
 
-  // Fetch all courses on component mount
-  useEffect(() => {
-    const fetchCourses = async () => {
-      try {
-        const response = await getAllCourses();
-        if (Array.isArray(response.data)) {
-          setAllCourses(response.data); // Store the full list of courses
-        } else {
-          console.error("Error: Response is not an array");
-        }
-      } catch (error) {
-        console.error("Error fetching courses:", error);
-      }
-    };
-
-    fetchCourses();
-  }, []);
-  
 
   useEffect(() => {
     const fetchCoursesWiseStates = async () => {
       try {
         const storedCourse = localStorage.getItem("selectedCourse");
         const localStoredCourse = JSON.parse(storedCourse || "{}") as localStorageCourse;
-        const response = await getCourseWiseInstituteCount(localStoredCourse?.id);
+        const response = await getCourseWiseInstituteCount(localStoredCourse.id);
 
         if (Array.isArray(response.data)) {
           // Transform the data to match the State interface
@@ -165,7 +156,7 @@ const MapPage: React.FC = () => {
         onClose={handleCloseModal}
         onCourseSelect={handleCourseSelect} // Update global selected course
         selectedCourse={selectedCourse} // Pass the global selected course
-        courses={allCourses} // Pass the full list of courses to the modal
+        courses={courses} // Pass the full list of courses to the modal
       />
     </>
   );
