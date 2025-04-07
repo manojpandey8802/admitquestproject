@@ -1,3 +1,4 @@
+import CollegeDetailsModal from '../collegeDetailsModal/CollegeDetailsModal';
 import CollegeListing from '../collegeListing/CollegeListing';
 import styles from './CollegesModal.module.scss';
 
@@ -20,7 +21,10 @@ const CollegesModal = ({ isOpen, onClose, stateName }: CollegesModalProps) => {
         <button className={styles.addStateButton}>+ Another State/UT</button>
         <CollegeListing/>
       </div>
+      {/* <CollegeDetailsModal/> */}
+
     </div>
+    
   );
 };
 
