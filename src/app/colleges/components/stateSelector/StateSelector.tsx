@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react";
 import styles from "./StateSelector.module.scss";
 import Image from "next/image";
+import Link from "next/link";
 
 interface State {
   state_id: number;
@@ -13,17 +14,19 @@ interface StateSelectorProps {
   selectedState: string;
   onStateSelect: (state: string) => void;
   totalCourseWiseStates: State[]; // Array of states
-  onNextClick: () => void; // Add this prop
+  selectedCourseSlug: string; // Selected course
 }
 
 const StateSelector: React.FC<StateSelectorProps> = ({
   selectedState,
   onStateSelect,
   totalCourseWiseStates,
-  onNextClick
+  selectedCourseSlug,
 }) => {
   const [indianStates, setIndianStates] = useState<State[]>([]);
   const [currentIndex, setCurrentIndex] = useState<number>(-1);
+
+  const stateSlug = selectedState.toLowerCase().replace(/\s+/g, "");
 
   // Update indianStates whenever totalCourseWiseStates changes
   useEffect(() => {
@@ -43,7 +46,10 @@ const StateSelector: React.FC<StateSelectorProps> = ({
   // Update local storage whenever currentIndex changes
   useEffect(() => {
     if (currentIndex >= 0 && indianStates[currentIndex]) {
-      localStorage.setItem("selectedState", JSON.stringify(indianStates[currentIndex]));
+      localStorage.setItem(
+        "selectedState",
+        JSON.stringify(indianStates[currentIndex])
+      );
     }
   }, [currentIndex, indianStates]);
 
@@ -84,15 +90,19 @@ const StateSelector: React.FC<StateSelectorProps> = ({
         />
       </button>
 
-      <button
+      <Link
+        href={`/colleges/${selectedCourseSlug}-${stateSlug}`}
         className={`${styles.stateNextButton} ${
           indianStates[currentIndex]?.state_name ? styles.nextStep : ""
         }`}
-        disabled={!indianStates[currentIndex]?.state_name} // Disable the button if no state is selected
-        onClick={onNextClick} // Add onClick handler here
+        style={{
+          pointerEvents: !indianStates[currentIndex]?.state_name
+            ? "none"
+            : "auto",
+        }}
       >
         Next
-      </button>
+      </Link>
     </div>
   );
 };

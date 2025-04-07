@@ -10,7 +10,6 @@ import { Course } from "../../components/selectCoursePopup/selectCourse"; // Imp
 import {getCourseWiseInstituteCount} from "@/api/services/coursewiseinstitutes"; // Import the API function
 import { useRouter } from 'next/navigation';
 import Link from "next/link";
-import CollegesModal from "./components/CollegesModal/CollegesModal";
 
 interface State {
   state_id: number;
@@ -42,7 +41,6 @@ const MapPage: React.FC = () => {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [totalCourseWiseStates, setTotalCourseWiseStates] = useState<State[]>([]); // State to store course-wise states
-  const [isCollegesModalOpen, setIsCollegesModalOpen] = useState(false);
 
   useEffect(() => {
     const fetchCoursesWiseStates = async () => {
@@ -70,18 +68,7 @@ const MapPage: React.FC = () => {
     setSelectedState(state);
   };
 
-  const handleNextClick = () => {
-    if (selectedCourse && selectedState) {
-      const stateSlug = selectedState.toLowerCase().replace(/\s+/g, '');
-      const newUrl = `/colleges/${selectedCourse.slug}-${stateSlug}`;
-      
-      // Update URL without navigation
-      window.history.pushState({}, '', newUrl);
-      
-      // Open the modal
-      setIsCollegesModalOpen(true);
-    }
-  };
+
 
   const handleOpenModal = () => {
     setIsModalOpen(true);
@@ -111,11 +98,6 @@ const MapPage: React.FC = () => {
     }
   };
 
-  const handleCloseCollegesModal = () => {
-    setIsCollegesModalOpen(false);
-    // Optionally reset URL to original state
-    router.push('/colleges');
-  };
 
   return (
     <>
@@ -143,9 +125,7 @@ const MapPage: React.FC = () => {
           </div>
         </div>
       </div>
-      {!isCollegesModalOpen && (
       <p className={styles.choosedState}>Select preferred State/UT</p>
-      )}
       <div className={styles.mapContainer}>
         <div className={styles.topFade}></div>
         <MapChart 
@@ -156,14 +136,12 @@ const MapPage: React.FC = () => {
         <div className={styles.bottomFade}></div>
       </div>
       <div>
-        {!isCollegesModalOpen && (
           <StateSelector
             selectedState={selectedState}
             onStateSelect={handleStateSelect}
             totalCourseWiseStates={totalCourseWiseStates}
-            onNextClick={handleNextClick}
+            selectedCourseSlug={selectedCourse?.slug || ""}
           />
-        )}
       </div>
 
       <SelectCoursePopup
@@ -172,12 +150,6 @@ const MapPage: React.FC = () => {
         onCourseSelect={handleCourseSelect}
         selectedCourse={selectedCourse}
         courses={courses}
-      />
-
-      <CollegesModal 
-        isOpen={isCollegesModalOpen}
-        onClose={handleCloseCollegesModal}
-        stateName={selectedState}
       />
     </>
   );

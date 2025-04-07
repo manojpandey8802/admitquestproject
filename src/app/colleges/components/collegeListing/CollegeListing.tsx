@@ -51,38 +51,44 @@ console.log(course.selectedCourse?.id); // Log the selected course
     <>
       <div id={styles.collegeListingWrapper}>
         <div className={styles.totalCollegeCount}>
-          <Image src="/images/pager.svg" alt="" width={210} height={20} />
+          {/* <Image src="/images/pager.svg" alt="" width={210} height={20} /> */}
           <span>Showing 6/28 Colleges</span>
         </div>
 
         <div className={styles.collegeListingParent}>
          {instituteList.map((institute) => (
           <div className={styles.collegeListingDiv + " " + styles.lastDateHighlight} key={institute.id}>
-          <Image
+          {/* <Image
             className={styles.collegeLogo}
-            src="/images/collegeListing.png"
-            alt=""
+            src={institute.logo}
+            alt={institute.name}
             width={32}
             height={32}
-          />
+          /> */}
           <div className={styles.collegeDetails}>
             <h3 className={styles.collegeName}>
               {institute.name}
             </h3>
-            <p className={styles.collegeLocation}>Chennai, Tamil Nadu</p>
+            <p className={styles.collegeLocation}>{institute.institute_rank}</p>
             <div className={styles.collegeRatingandNirf}>
-              <span>
-                <b>4.5</b>/5
-                <Image
-                  src="/icons/googleIcon.svg"
-                  alt=""
-                  width={14}
-                  height={14}
-                />
+              {institute.institute_rank !== null && (
+                <span>
+                  <b>{institute.google_rating}</b>/5
+                  <Image
+                    src="/icons/googleIcon.svg"
+                    alt=""
+                    width={14}
+                    height={14}
+                  />
+                </span>
+              )}
+              
+              {institute.institute_rank !== null && (
+                <span>
+                <b>{institute.institute_rank}</b>NIRF
               </span>
-              <span>
-                <b>#43</b>NIRF
-              </span>
+              )}
+              
             </div>
           </div>
           <Image

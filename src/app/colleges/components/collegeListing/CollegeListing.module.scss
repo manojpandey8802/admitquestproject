@@ -10,12 +10,17 @@
     @include mixins.font(22px, 500);
     color: #C7C7C7;
     margin-bottom: 5px;
+    margin-top: 12px;
 
     span {
         color: #FB283D;
     }
 }
 
+.addStateWrap{
+    display: flex;
+    justify-content: right;
+}
 .addStateButton {
     @include mixins.font(13px, 600);
     color: #FB283D;
@@ -29,7 +34,8 @@
     .totalCollegeCount {
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        justify-content: right;
+        margin-top: 16px;
 
         span {
             @include mixins.font(12px, 400);
@@ -44,8 +50,8 @@
         margin-top: 20px;
 
         .collegeListingDiv {
+            width: -webkit-fill-available;
             position: relative;
-            width: 284px;
             display: flex;
             align-items: center;
             gap: 8px;

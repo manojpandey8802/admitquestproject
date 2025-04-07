@@ -1,21 +1,43 @@
 "use client";
-import { useParams } from 'next/navigation';
-import CollegeListing from '../components/collegeListing/CollegeListing';
-import styles from '../components/collegeListing/CollegeListing.module.scss';
+import { useState, useEffect } from "react";
+import CollegeListing from "../components/collegeListing/CollegeListing";
+import styles from "../components/collegeListing/CollegeListing.module.scss";
+import Image from "next/image";
+import BackButton from "@/components/BackButton/BackButton";
+import userIcon from "../../../../public/icons/userIcon.svg";
 
 const CollegesPage = () => {
-  const { slug } = useParams();
-  
-  // Parse the slug to get course and state
-  const stateName = (slug as string).split('-').map(part => 
-    part.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
-  );
+  const [stateName, setStateName] = useState("");
+
+  useEffect(() => {
+    const storedState = localStorage.getItem("selectedState");
+    const localStoredState = JSON.parse(storedState || "{}");
+    if (storedState) {
+      setStateName(localStoredState.state_name);
+    }
+  },[]);
 
   return (
     <div id={styles.collegesPageWrapper}>
-      <h1 className={styles.selectedStateName}>{stateName}&apos;s <span>Best Colleges</span> for you</h1>
-      <button className={styles.addStateButton}>+ Another State/UT</button>
-      <CollegeListing/>
+      <div className="courseAndUser">
+        <BackButton />
+        <div className={styles.userLogin}>
+          <Image
+            src={userIcon}
+            alt="user Icon"
+            width={32}
+            height={32}
+            priority
+          />
+        </div>
+      </div>
+      <h1 className={styles.selectedStateName}>
+        {stateName}&apos;s <span>Best Colleges</span> for you
+      </h1>
+      <div className={styles.addStateWrap}>
+        <button className={styles.addStateButton}>+ Another State/UT</button>
+      </div>
+      <CollegeListing />
     </div>
   );
 };
