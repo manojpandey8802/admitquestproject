@@ -3,7 +3,7 @@ import Image from "next/image";
 import styles from "./startApplication.module.scss";
 import SelectCoursePopup from "../../components/selectCoursePopup/SelectCoursePopup";
 import { Course } from "../../components/selectCoursePopup/selectCourse";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import BackButton from "@/components/BackButton/BackButton";
 import { useRouter } from "next/navigation";
 import { useCourse } from "@/context/CourseContext";
@@ -17,9 +17,16 @@ const StartApplication = () => {
 
   const router = useRouter();
 
+  useEffect(() => {
+    if (courses.slice(5).some(course => course.id === selectedCourse?.id)) {
+      setModalSelectedCourse(selectedCourse);
+    }
+  }, [selectedCourse, courses]); // Only run when selectedCourse or courses changes
+
   const handleCourseSelect = (course: Course) => {
     setSelectedCourse(course); // Update global selected course
     setShowWarning(false); // Hide warning
+    setModalSelectedCourse(null);
   };
 
   const handleModalCourseSelect = (course: Course) => {
@@ -143,7 +150,7 @@ const StartApplication = () => {
         isOpen={isModalOpen}
         onClose={handleCloseModal}
         onCourseSelect={handleModalCourseSelect} // Update modal-selected course
-        selectedCourse={modalSelectedCourse} // Pass modal-selected course
+        selectedCourse={selectedCourse} // Pass modal-selected course
         courses={courses.slice(5)} // Pass only remaining courses to modal
       />
     </>
