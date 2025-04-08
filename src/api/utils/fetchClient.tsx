@@ -1,15 +1,18 @@
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
-const fetchClient = async (url: string, options: RequestInit = {}) => {
-  const token = localStorage.getItem('authToken');
+const fetchClient = async (url: string, options: RequestInit = {}, accessToken?: string) => {
+
   const headers = {
     'Content-Type': 'application/json',
-    ...(token && { Authorization: `Bearer ${token}` }),
-    ...options.headers,
+    ...(options.headers || {}), // Don't override existing headers
   };
 
-  const response = await fetch(`${BASE_URL}${url}`, { ...options, headers });
+  const response = await fetch(`${BASE_URL}${url}`, {
+    ...options,
+    headers,
+  });
 
+  
   if (!response.ok) {
     const errorText = await response.text();
     console.error('Error response:', errorText);
@@ -22,3 +25,4 @@ const fetchClient = async (url: string, options: RequestInit = {}) => {
 };
 
 export default fetchClient;
+

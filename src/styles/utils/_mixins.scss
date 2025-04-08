@@ -184,11 +184,15 @@
   font-weight: 500;
 }
 
-@mixin errorIcon{
+@mixin errorIcon($top: auto, $right: auto, $bottom: auto, $left: auto) {
   position: absolute;
-  right: 16px;
-  top: 16px;
+  top: $top;
+  right: $right;
+  bottom: $bottom;
+  left: $left;
 }
+
+
 
 @mixin errorBorder{
   border: 3px solid #FA3C3F;

@@ -29,66 +29,6 @@ interface AuthResponse {
 
 
 
-let accessToken: string | null = null;
-
-
-interface CompleteProfileModalProps {
-  handleCompleteProfile: (
-    e: React.FormEvent,
-    token: string | null,
-    name: string,
-    email: string,
-    course: string
-  ) => void;
-}
-
-interface ParentComponentProps {
-  handleCompleteProfile: (
-    e: React.FormEvent,
-    token: string | null,
-    name: string,
-    email: string,
-    course: string
-  ) => void;
-}
-
-// export const setAccessToken = (token: string | null) => {
-//   accessToken = token;
-// };
-
-// export const getAccessToken = () => accessToken;
-
-// export const decodeToken = (token: string) => {
-//   try {
-//     return JSON.parse(atob(token.split(".")[1]));
-//   } catch (e) {
-//     console.error("Invalid token:", e);
-//     return null;
-//   }
-// };
-
-// export const isTokenExpiringSoon = () => {
-//   const token = getAccessToken();
-//   if (!token) return true;
-
-//   const decoded = decodeToken(token);
-//   if (!decoded || !decoded.exp) return true;
-
-//   const currentTime = Math.floor(Date.now() / 1000);
-//   return decoded.exp - currentTime < 120; // 🔄 Less than 2 minutes remaining
-// };
-
-
-
-// export const startTokenRefreshLoop = () => {
-//   setInterval(async () => {
-//     if (isTokenExpiringSoon()) {
-//       console.log("⏳ Token expiring soon... Refreshing...");
-//       await refreshAccessToken();
-//     }
-//   }, 120000); // 🔄 Refresh every 2 minutes
-// };
-
 
 // Signup Function
 export const signup = async ({ mobile }: SignupPayload): Promise<AuthResponse> => {
@@ -161,12 +101,41 @@ export const resendOtp = async ({ mobile }: { mobile: string }): Promise<AuthRes
 };
 
 
+export const completeProfile = async (
+  name: string,
+  email: string,
+  courseId: number,
+  accessToken: string
+): Promise<any> => {
+  try {
+    console.log('completeProfile call');
 
+    if (!accessToken || typeof accessToken !== 'string' || accessToken.split('.').length !== 3) {
+      throw new Error("Invalid or missing access token.");
+    }
 
+    if (!courseId) {
+      throw new Error("Course ID is missing.");
+    }
 
+    const response = await fetchClient("/user/profile", {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${accessToken}`
+      },
+      body: JSON.stringify({
+        name,
+        email,
+        course_id: courseId,
+      }),
+    });
 
-
-
+    return { success: true, data: response };
+  } catch (error: any) {
+    console.error("Error in completeProfile:", error.message || error);
+    return { success: false, message: error.message || "An error occurred." };
+  }
+};
 
 export const refreshAccessToken = async (): Promise<AuthResponse | null> => {
   try {

@@ -1,17 +1,11 @@
 import CredentialsProvider from "next-auth/providers/credentials";
-import { jwtDecode } from "jwt-decode";
 import fetchClient from "@/api/utils/fetchClient";
-import type { AuthOptions, Session } from "next-auth";
+import type { AuthOptions, Session, User, Account } from "next-auth";
+import type { JWT } from "next-auth/jwt";
 
-interface DecodedToken {
-  exp: number;
-  [key: string]: any;
-}
-
-interface ExtendedToken {
+interface ExtendedToken extends JWT {
   accessToken?: string;
   accessTokenExpires?: number;
-  [key: string]: any;
 }
 
 interface ExtendedSession extends Session {
@@ -25,74 +19,79 @@ export const authOptions: AuthOptions = {
       credentials: {
         token: { label: "Token", type: "text" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, req) {
         const { token } = credentials ?? {};
         if (!token) return null;
-
-        try {
-          const decoded = jwtDecode(token) as DecodedToken;
-          return {
-            id: decoded?.sub || "user",
-            name: decoded?.name || "User",
-            email: decoded?.email || undefined,
-            token,
-            exp: decoded.exp,
-          };
-        } catch (error) {
-          return null;
-        }
-      },
+      
+        return {
+          id: "custom-user-id", // Must exist — can be static if you're not decoding
+          token,                // Optional — passed to jwt callback
+        };
+      }
+      
     }),
   ],
-  callbacks: {
-   
-    async jwt({ token, user }: { token: ExtendedToken; user?: any }) {
-        const currentTime = Date.now();
-      
-        // 👇 First-time login
-        if (user?.token) {
-          token.accessToken = user.token;
-          const decoded = jwtDecode<DecodedToken>(user.token);
-          token.accessTokenExpires = decoded.exp * 1000;
-        }
-      
-        // 👇 Already logged in, check if token is expired
-        if (token.accessTokenExpires && currentTime > token.accessTokenExpires) {
-          try {
-            const res = await fetchClient("/auth/refresh-token", {
-              method: "POST",
-              credentials: "include",
-            });
-      
-            if (!res.ok) throw new Error("Refresh token request failed");
-      
-            const data = await res.json();
-            const newDecoded = jwtDecode<DecodedToken>(data.accessToken);
-      
-            token.accessToken = data.accessToken;
-            token.accessTokenExpires = newDecoded.exp * 1000;
-          } catch (err) {
-            console.error("Failed to refresh token:", err);
-            // Optional: Invalidate token
-            token.accessToken = undefined;
-            token.accessTokenExpires = undefined;
-          }
-        }
-      
-        return token;
-      },
 
-    async session({ session, token }: { session: ExtendedSession; token: ExtendedToken }) {
+  callbacks: {
+    async jwt({
+      token,
+      user,
+      account,
+    }: {
+      token: ExtendedToken;
+      user?: User & { token?: string };
+      account?: Account | null;
+    }): Promise<ExtendedToken> {
+      const currentTime = Date.now();
+
+      // First login
+      if (user?.token) {
+        token.accessToken = user.token;
+        token.accessTokenExpires = currentTime + 60 * 60 * 1000; // 1 hour fallback
+      }
+
+      // Refresh logic
+      if (token.accessTokenExpires && currentTime > token.accessTokenExpires) {
+        try {
+          const res = await fetchClient("/auth/refresh-token", {
+            method: "POST",
+            credentials: "include",
+          });
+
+          if (!res.ok) throw new Error("Refresh token request failed");
+
+          const data = await res.json();
+          token.accessToken = data.accessToken;
+          token.accessTokenExpires = currentTime + 60 * 60 * 1000;
+        } catch (err) {
+          console.error("Token refresh failed:", err);
+          token.accessToken = undefined;
+          token.accessTokenExpires = undefined;
+        }
+      }
+
+      return token;
+    },
+
+    async session({
+      session,
+      token,
+    }: {
+      session: ExtendedSession;
+      token: ExtendedToken;
+    }): Promise<ExtendedSession> {
       session.accessToken = token.accessToken;
       return session;
     },
   },
+
   session: {
     strategy: "jwt",
   },
-secret: process.env.NEXTAUTH_SECRET,
 
- pages: {
+  secret: process.env.NEXTAUTH_SECRET,
+
+  pages: {
     signIn: "/login",
   },
 };

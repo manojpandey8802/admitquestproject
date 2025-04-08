@@ -13,6 +13,9 @@ import animationSuccess from "../../../public/images/Success.json";
 import { Errorcross } from "@/constants/images";
 import Image from "next/image";
 import { signIn } from "next-auth/react";
+import { Course } from "@/components/selectCoursePopup/selectCourse"; // make sure this exists
+
+import { getSession } from "next-auth/react";
 
 import { SessionProvider } from "next-auth/react"; // Correct import
 
@@ -29,7 +32,6 @@ interface SignupOtpProps {
   step?: number;
   Step?: React.Dispatch<React.SetStateAction<number>>;
 }
-
 export default function SignupOtpModal({
   isOpen,
   onClose,
@@ -52,13 +54,24 @@ export default function SignupOtpModal({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [profileCompleted, setProfileCompleted] = useState(false);
+  const [token, setToken] = useState<string | null>(null);
+
+
 
 
   const [isFormValid, setIsFormValid] = useState(false);
 
 
 
-
+  const [profileData, setProfileData] = useState<{
+    fullName: string;
+    email: string;
+    selectedCourse: Course | null;
+  }>({
+    fullName: '',
+    email: '',
+    selectedCourse: null,
+  });
 
   // Sync props when they change
   useEffect(() => {
@@ -90,6 +103,15 @@ export default function SignupOtpModal({
       router.push("/completeprofile");
     }
   }, [step, pathname, router]);
+
+
+  useEffect(() => {
+    if (profileData.fullName && profileData.email && profileData.selectedCourse) {
+
+      setProfileCompleted(true);
+    }
+  }, [profileData]); // Run when profileData updates
+  
 
   // Handle mobile submit (signup or signin)
   const handleSubmit = async (e: React.FormEvent) => {
@@ -137,13 +159,14 @@ export default function SignupOtpModal({
       const response = await verifyOtp({ otp: otp.join(""), mobile: storedMobile });
       const token = response?.data?.accessToken;
 
+      console.log(token);
       if (!token) throw new Error("Token not found");
-
+      setToken(token);
 
 
       const result = await signIn("credentials", {
         redirect: false,
-        token,
+        token, 
         callbackUrl: "/completeprofile",
       });
 
@@ -208,12 +231,40 @@ export default function SignupOtpModal({
   };
 
 
-
+  const handleCompleteProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
   
-
-
-
-
+    const session = await getSession();
+    console.log("sessioncomplete", session);
+  
+    const token = session?.accessToken || null; // <-- Get token from session here
+    const { fullName, email, selectedCourse } = profileData;
+  
+    if (!token) {
+      alert("Token missing. Please login again.");
+      return;
+    }
+  
+    if (!selectedCourse?.id) {
+      alert("Please select a course before submitting.");
+      return;
+    }
+  
+    const response = await completeProfile(
+      fullName,
+      email,
+      selectedCourse.id,
+      token
+    );
+  
+    if (response.success) {
+      console.log("✅ Profile updated:", response.data);
+      setProfileCompleted(true);
+    } else {
+      console.error("❌ Profile update failed:", response.message);
+    }
+  };
+  
 
 
   const handleBackClick = () => {
@@ -322,7 +373,13 @@ export default function SignupOtpModal({
 
                 {step === 3 && (
                   <SessionProvider>
-                  <CompleteProfileModal handleCompleteProfile={handleCompleteProfile} />
+                    <CompleteProfileModal
+                      handleCompleteProfile={handleCompleteProfile}
+                      profileData={profileData}
+                      setProfileData={setProfileData}
+                      setTokenInParent={setToken} // ✅ pass setter to child
+                    />
+
                   {profileCompleted && <p>Your profile is complete!</p>}
                   </SessionProvider>
                 )}

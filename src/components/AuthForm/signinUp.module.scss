@@ -199,9 +199,12 @@
 
  
     .errorIcon{
-      @include mixins.errorIcon;
+      @include mixins.errorIcon(16px, 16px, auto, auto); 
       cursor: pointer;
     }
+
+
+ 
     .errorBorder{
       @include mixins.errorBorder;
     }
@@ -212,6 +215,11 @@
   } 
 
 
+
+  .errorprofileIcon{
+    @include mixins.errorIcon(47px, 16px, auto, auto); 
+    cursor: pointer;
+  }
   
   .submitButton {
     @include mixins.button();
