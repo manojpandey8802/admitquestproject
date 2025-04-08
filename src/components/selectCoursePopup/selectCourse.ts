@@ -2,6 +2,9 @@
 export interface Course {
     id: number;
     name: string;
+    slug: string;
+    display_name: string;
+    short_name: string;
 }
 
 export interface CourseSelectorProps {

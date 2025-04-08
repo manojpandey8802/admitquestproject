@@ -1,22 +1,49 @@
 "use client";
-import { useParams } from 'next/navigation';
-import CollegeListing from '../components/collegeListing/CollegeListing';
+import { useState, useEffect } from "react";
+import CollegeListing from "../components/collegeListing/CollegeListing";
+import styles from "../components/collegeListing/CollegeListing.module.scss";
+import Image from "next/image";
+import BackButton from "@/components/BackButton/BackButton";
+import userIcon from "../../../../public/icons/userIcon.svg";
+import { useRouter } from "next/navigation";
 
 const CollegesPage = () => {
-  const { slug } = useParams();
-  
-  // Parse the slug to get course and state
-  const [courseName, stateName] = (slug as string).split('-').map(part => 
-    part.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
-  );
+  const [stateName, setStateName] = useState("");
+  const router = useRouter();
+
+  useEffect(() => {
+    const storedState = localStorage.getItem("selectedState");
+    const localStoredState = JSON.parse(storedState || "{}");
+    if (storedState) {
+      setStateName(localStoredState.state_name);
+    }
+  },[]);
+
+  const handleAddState = () => {
+    router.push(`/colleges?addState=true`);
+  };
 
   return (
-    <div>
-      <h1>Colleges</h1>
-      <p>Course: {courseName}</p>
-      <p>State: {stateName}</p>
-      <CollegeListing/>
-      {/* Add your colleges list component here */}
+    <div id={styles.collegesPageWrapper}>
+      <div className="courseAndUser">
+        <BackButton />
+        <div className={styles.userLogin}>
+          <Image
+            src={userIcon}
+            alt="user Icon"
+            width={32}
+            height={32}
+            priority
+          />
+        </div>
+      </div>
+      <h1 className={styles.selectedStateName}>
+        {stateName}&apos;s <span>Best Colleges</span> for you
+      </h1>
+      <div className={styles.addStateWrap}>
+        <button className={styles.addStateButton} onClick={handleAddState}>+ Another State/UT</button>
+      </div>
+      <CollegeListing />
     </div>
   );
 };

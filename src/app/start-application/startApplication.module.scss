@@ -64,6 +64,12 @@
             margin-top: 24px;
             width: 143px;
         }
+
+        a{
+            @include mixins.button();
+            margin-top: 24px;
+            width: 143px;
+        }
     }
 }
 

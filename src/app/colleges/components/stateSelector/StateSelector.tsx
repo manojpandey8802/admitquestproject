@@ -1,8 +1,8 @@
 "use client";
-
 import React, { useState, useEffect } from "react";
 import styles from "./StateSelector.module.scss";
 import Image from "next/image";
+import Link from "next/link";
 
 interface State {
   state_id: number;
@@ -14,24 +14,26 @@ interface StateSelectorProps {
   selectedState: string;
   onStateSelect: (state: string) => void;
   totalCourseWiseStates: State[]; // Array of states
-  onNextClick: () => void; // Add this prop
+  selectedCourseSlug: string; // Selected course
+  isAddingState?: boolean;
 }
 
 const StateSelector: React.FC<StateSelectorProps> = ({
   selectedState,
   onStateSelect,
   totalCourseWiseStates,
-  onNextClick
+  selectedCourseSlug,
+  isAddingState,
 }) => {
   const [indianStates, setIndianStates] = useState<State[]>([]);
   const [currentIndex, setCurrentIndex] = useState<number>(-1);
+
+  const stateSlug = selectedState.toLowerCase().replace(/\s+/g, "");
 
   // Update indianStates whenever totalCourseWiseStates changes
   useEffect(() => {
     setIndianStates(totalCourseWiseStates || []);
   }, [totalCourseWiseStates]);
-
-
 
   // Update the current index whenever selectedState changes
   useEffect(() => {
@@ -42,6 +44,16 @@ const StateSelector: React.FC<StateSelectorProps> = ({
       setCurrentIndex(index);
     }
   }, [selectedState, indianStates]);
+
+  // Update local storage whenever currentIndex changes
+  useEffect(() => {
+    if (currentIndex >= 0 && indianStates[currentIndex]) {
+      localStorage.setItem(
+        "selectedState",
+        JSON.stringify(indianStates[currentIndex])
+      );
+    }
+  }, [currentIndex, indianStates]);
 
   const handleNext = () => {
     const nextIndex = (currentIndex + 1) % indianStates.length;
@@ -80,15 +92,23 @@ const StateSelector: React.FC<StateSelectorProps> = ({
         />
       </button>
 
-      <button
-        className={`${styles.stateNextButton} ${
-          indianStates[currentIndex]?.state_name ? styles.nextStep : ""
-        }`}
-        disabled={!indianStates[currentIndex]?.state_name} // Disable the button if no state is selected
-        onClick={onNextClick} // Add onClick handler here
-      >
-        Next
-      </button>
+      {isAddingState ? (
+        <button className={styles.stateNextButton}>Add</button>
+      ) : (
+        <Link
+          href={`/colleges/${selectedCourseSlug}-${stateSlug}`}
+          className={`${styles.stateNextButton} ${
+            indianStates[currentIndex]?.state_name ? styles.nextStep : ""
+          }`}
+          style={{
+            pointerEvents: !indianStates[currentIndex]?.state_name
+              ? "none"
+              : "auto",
+          }}
+        >
+          Next
+        </Link>
+      )}
     </div>
   );
 };
