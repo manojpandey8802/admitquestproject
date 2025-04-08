@@ -1,9 +1,9 @@
 'use client';
-
 import { useRouter } from 'next/navigation';
 import React from 'react';
 import styles from './BackButton.module.scss';
 import Image from 'next/image';
+import BackIcon from '../../../public/icons/backButton.svg';
 
 interface BackButtonProps {
     onClick?: () => void; // Optional: Custom click handler
@@ -27,7 +27,7 @@ export default function BackButton({ onClick, isModal, onCloseModal }: BackButto
     return (
         <button  className={styles.backButton} onClick={handleClick}>
           <Image
-            src="./icons/backButton.svg"
+            src={BackIcon}
             alt="back button"
             width={24}
             height={24}

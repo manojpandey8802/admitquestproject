@@ -1,6 +1,8 @@
 @use "../../../../styles/utils/mixins";
+@use "../../../../styles/utils/variables";
 
-#collegesPageWrapper{
+
+#collegesPageWrapper {
     padding: 16px
 }
 
@@ -8,12 +10,17 @@
     @include mixins.font(22px, 500);
     color: #C7C7C7;
     margin-bottom: 5px;
+    margin-top: 12px;
 
     span {
         color: #FB283D;
     }
 }
 
+.addStateWrap{
+    display: flex;
+    justify-content: right;
+}
 .addStateButton {
     @include mixins.font(13px, 600);
     color: #FB283D;
@@ -27,7 +34,8 @@
     .totalCollegeCount {
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        justify-content: right;
+        margin-top: 16px;
 
         span {
             @include mixins.font(12px, 400);
@@ -36,14 +44,14 @@
 
     .collegeListingParent {
         display: flex;
-        align-items:flex-end;
+        align-items: flex-end;
         flex-direction: column;
         gap: 8px;
         margin-top: 20px;
 
         .collegeListingDiv {
+            width: -webkit-fill-available;
             position: relative;
-            width: 284px;
             display: flex;
             align-items: center;
             gap: 8px;
@@ -104,6 +112,129 @@
                 padding: 2px 4px 4px 4px;
             }
 
+        }
+    }
+}
+
+
+// College Details Modal Scss
+
+#collegeDetailsModalWrapper {
+    padding: 16px;
+    position: absolute;
+    bottom: 0;
+    border-radius: 16px 16px 0 0;
+    border: 2px solid #3B3B3B;
+    background: #2A2A2A;
+}
+
+.collegeDetailsModalDiv {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+
+    .collegeBasicDetails {
+        text-align: center;
+
+        img {
+            border-radius: 50%;
+        }
+
+        .collegeNameLocation {
+            margin: 16px 0 8px 0;
+
+            p {
+                @include mixins.font(24px, 500);
+            }
+
+            span {
+                @include mixins.font(14px, 400);
+                color: #C7C7C7;
+            }
+        }
+
+        .ratingAndNirf {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+
+            span {
+                @include mixins.font(12px, 400);
+                color: #161616;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                border-radius: 12px;
+                background: #F7FEF7;
+                padding: 0px 8px;
+            }
+        }
+    }
+
+
+    .collegeFeatureDetails {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        align-content: flex-start;
+        gap: 8px;
+        align-self: stretch;
+        flex-wrap: wrap;
+
+        span {
+            @include mixins.font(12px, 600);
+            border-radius: 8px;
+            background: #FFEAEC;
+            color: #7D1D38;
+            display: flex;
+            padding: 4px 8px;
+            align-items: center;
+            gap: 4px;
+
+            &.varified{
+            color: #FB283D;
+            }
+        }
+    }
+
+    .collegeAdvanceDetails{
+        display: grid;
+        grid-template-columns: auto auto;
+        gap: 16px 20px;
+
+        span{
+            @include mixins.font(12px, 400);
+            color: #ddd;
+        }
+        p{
+            @include mixins.font(14px, 500);
+        }
+    }
+
+    .collegeApplicationFeeWrap{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        .collegeApplicationFee{
+            .spanText{
+                @include mixins.font(12px, 400);
+            color: #ddd;
+            }
+
+            p{
+                @include mixins.font(18px, 600);
+                span{
+                    color: #50CA43;
+                }
+            }
+        }
+
+        button{
+            @include mixins.button(#fff,8px 16px,variables.$gradientRed);
+             img{
+                margin-right: 8px;
+             }
         }
     }
 }
