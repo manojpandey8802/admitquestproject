@@ -14,7 +14,7 @@ interface getInstitute {
 
 export const getInstituteList = async ({ courseID, stateID, page, limit, minFee, maxFee, roiMin, roiMax, examId }: getInstitute) => {
   try {
-    let url = `/utils/colleges/by-state-and-course?course_id=${courseID}&state_ids=${stateID},72`;
+    let url = `/utils/colleges/by-state-and-course?course_id=${courseID}&state_ids=${stateID}`;
     
     if (page !== null && page !== undefined) url += `&page=${page}`;
     if (limit !== null && limit !== undefined) url += `&limit=${limit}`;

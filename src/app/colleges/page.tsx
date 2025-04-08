@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import MapChart from "./components/mapDetails/MapChart";
 import styles from "./components/mapDetails/MapChart.module.scss";
 import Image from "next/image";
@@ -25,7 +25,7 @@ interface localStorageCourse {
   short_name: string;
 }
 
-const MapPage: React.FC = () => {
+const MapPageContent: React.FC = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const isAddingState = searchParams.get('addState') === 'true';
@@ -176,6 +176,14 @@ const MapPage: React.FC = () => {
           </div>
       )}
     </>
+  );
+};
+
+const MapPage: React.FC = () => {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <MapPageContent />
+    </Suspense>
   );
 };
 

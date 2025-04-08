@@ -3,6 +3,7 @@ import Image from "next/image";
 import { getInstituteList } from "@/api/services/instituteList";
 import { useEffect, useState } from "react";
 import { useCourse } from "@/context/CourseContext";
+import CollegeDetailsModal from "../collegeDetailsModal/CollegeDetailsModal";
 
 interface institute {
   id: number;
@@ -25,6 +26,7 @@ interface institute {
 
 const CollegeListing = () => {
   const [instituteList, setInstituteList] = useState<institute[]>([]); // State to store remaining courses for modal
+  const [selectedInstituteId, setSelectedInstituteId] = useState<number | null>(null);
   const course = useCourse(); // Use the custom hook
   const courseID = course.selectedCourse?.id; // Get the selected course ID from context
 
@@ -85,6 +87,7 @@ const CollegeListing = () => {
                 `${styles.collegeListingDiv} ${institute.last_date_to_apply !== null ? styles.lastDateHighlight : ''}`
               }
               key={institute.id}
+              onClick={() => setSelectedInstituteId(institute.id)}
             >
               {/* <Image
             className={styles.collegeLogo}
@@ -131,6 +134,13 @@ const CollegeListing = () => {
           ))}
         </div>
       </div>
+
+      
+      <CollegeDetailsModal 
+        instituteId={selectedInstituteId} 
+        onClose={() => setSelectedInstituteId(null)} 
+      />
+
     </>
   );
 };

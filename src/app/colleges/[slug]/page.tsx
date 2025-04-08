@@ -6,7 +6,6 @@ import Image from "next/image";
 import BackButton from "@/components/BackButton/BackButton";
 import userIcon from "../../../../public/icons/userIcon.svg";
 import { useRouter } from "next/navigation";
-// import CollegeDetailsModal from "../components/collegeDetailsModal/CollegeDetailsModal";
 
 const CollegesPage = () => {
   const [stateName, setStateName] = useState("");
@@ -45,8 +44,6 @@ const CollegesPage = () => {
         <button className={styles.addStateButton} onClick={handleAddState}>+ Another State/UT</button>
       </div>
       <CollegeListing />
-
-      {/* <CollegeDetailsModal/> */}
     </div>
   );
 };
