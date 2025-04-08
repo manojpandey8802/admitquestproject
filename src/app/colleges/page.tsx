@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import MapChart from "./components/mapDetails/MapChart";
 import styles from "./components/mapDetails/MapChart.module.scss";
 import Image from "next/image";
@@ -8,8 +8,9 @@ import SelectCoursePopup from "../../components/selectCoursePopup/SelectCoursePo
 import { useCourse } from "@/context/CourseContext";
 import { Course } from "../../components/selectCoursePopup/selectCourse"; // Import the Course type
 import {getCourseWiseInstituteCount} from "@/api/services/coursewiseinstitutes"; // Import the API function
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from "next/link";
+import removeSatteIcon from "../../../public/icons/removeState.svg";
 
 interface State {
   state_id: number;
@@ -24,8 +25,10 @@ interface localStorageCourse {
   short_name: string;
 }
 
-const MapPage: React.FC = () => {
+const MapPageContent: React.FC = () => {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const isAddingState = searchParams.get('addState') === 'true';
   const { selectedCourse, setSelectedCourse, courses } = useCourse(); // Use context
   const [selectedState, setSelectedState] = useState(""); // Initialize with an empty string
 
@@ -126,12 +129,26 @@ const MapPage: React.FC = () => {
         </div>
       </div>
       <p className={styles.choosedState}>Select preferred State/UT</p>
+      {isAddingState && (
+        <p className={styles.stateSelected}>
+          <span>{selectedState}</span>
+          <span id={styles.removeState}>
+            <Image
+            alt="remove state"
+            src={removeSatteIcon}
+            width={12}
+            height={12}
+            />
+            </span>
+          </p>
+      )}
       <div className={styles.mapContainer}>
         <div className={styles.topFade}></div>
         <MapChart 
-          selectedState={selectedState}
+          selectedStates={selectedState}
           onStateClick={handleStateSelect} 
           stateData={totalCourseWiseStates}
+          isAddingState={isAddingState}
         />
         <div className={styles.bottomFade}></div>
       </div>
@@ -141,6 +158,7 @@ const MapPage: React.FC = () => {
             onStateSelect={handleStateSelect}
             totalCourseWiseStates={totalCourseWiseStates}
             selectedCourseSlug={selectedCourse?.slug || ""}
+            isAddingState={isAddingState}
           />
       </div>
 
@@ -151,7 +169,21 @@ const MapPage: React.FC = () => {
         selectedCourse={selectedCourse}
         courses={courses}
       />
+
+      {isAddingState && (
+          <div className={styles.showAnotherStateColleges}>
+            <button>Show Colleges</button>
+          </div>
+      )}
     </>
+  );
+};
+
+const MapPage: React.FC = () => {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <MapPageContent />
+    </Suspense>
   );
 };
 

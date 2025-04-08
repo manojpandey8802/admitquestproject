@@ -3,6 +3,7 @@ import Image from "next/image";
 import { getInstituteList } from "@/api/services/instituteList";
 import { useEffect, useState } from "react";
 import { useCourse } from "@/context/CourseContext";
+import CollegeDetailsModal from "../collegeDetailsModal/CollegeDetailsModal";
 
 interface institute {
   id: number;
@@ -25,6 +26,7 @@ interface institute {
 
 const CollegeListing = () => {
   const [instituteList, setInstituteList] = useState<institute[]>([]); // State to store remaining courses for modal
+  const [selectedInstituteId, setSelectedInstituteId] = useState<number | null>(null);
   const course = useCourse(); // Use the custom hook
   const courseID = course.selectedCourse?.id; // Get the selected course ID from context
 
@@ -79,12 +81,13 @@ const CollegeListing = () => {
         </div>
 
         <div className={styles.collegeListingParent}>
-          {instituteList.map((institute) => (
+          {instituteList.slice(0,6).map((institute) => (
             <div
               className={
-                styles.collegeListingDiv + " " + styles.lastDateHighlight
+                `${styles.collegeListingDiv} ${institute.last_date_to_apply !== null ? styles.lastDateHighlight : ''}`
               }
               key={institute.id}
+              onClick={() => setSelectedInstituteId(institute.id)}
             >
               {/* <Image
             className={styles.collegeLogo}
@@ -124,47 +127,20 @@ const CollegeListing = () => {
                 width={16}
                 height={24}
               />
-              <p className={styles.lastDate}>Last date to apply 23rd Feb</p>
+              {institute.last_date_to_apply !== null && (
+              <p className={styles.lastDate}>Last date to apply 23rd Feb</p> 
+              )}
             </div>
           ))}
-
-          <div className={styles.collegeListingDiv}>
-            <Image
-              className={styles.collegeLogo}
-              src="/images/collegeListing.png"
-              alt=""
-              width={32}
-              height={32}
-            />
-            <div className={styles.collegeDetails}>
-              <h3 className={styles.collegeName}>
-                Indian Institute of Technology
-              </h3>
-              <p className={styles.collegeLocation}>Chennai, Tamil Nadu</p>
-              <div className={styles.collegeRatingandNirf}>
-                <span>
-                  <b>4.5</b>/5
-                  <Image
-                    src="/icons/googleIcon.svg"
-                    alt=""
-                    width={14}
-                    height={14}
-                  />
-                </span>
-                <span>
-                  <b>#43</b>NIRF
-                </span>
-              </div>
-            </div>
-            <Image
-              src="/icons/collegeCardArrow.svg"
-              alt=""
-              width={16}
-              height={24}
-            />
-          </div>
         </div>
       </div>
+
+      
+      <CollegeDetailsModal 
+        instituteId={selectedInstituteId} 
+        onClose={() => setSelectedInstituteId(null)} 
+      />
+
     </>
   );
 };

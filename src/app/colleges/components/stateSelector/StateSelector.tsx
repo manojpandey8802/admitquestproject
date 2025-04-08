@@ -15,6 +15,7 @@ interface StateSelectorProps {
   onStateSelect: (state: string) => void;
   totalCourseWiseStates: State[]; // Array of states
   selectedCourseSlug: string; // Selected course
+  isAddingState?: boolean;
 }
 
 const StateSelector: React.FC<StateSelectorProps> = ({
@@ -22,6 +23,7 @@ const StateSelector: React.FC<StateSelectorProps> = ({
   onStateSelect,
   totalCourseWiseStates,
   selectedCourseSlug,
+  isAddingState,
 }) => {
   const [indianStates, setIndianStates] = useState<State[]>([]);
   const [currentIndex, setCurrentIndex] = useState<number>(-1);
@@ -90,19 +92,23 @@ const StateSelector: React.FC<StateSelectorProps> = ({
         />
       </button>
 
-      <Link
-        href={`/colleges/${selectedCourseSlug}-${stateSlug}`}
-        className={`${styles.stateNextButton} ${
-          indianStates[currentIndex]?.state_name ? styles.nextStep : ""
-        }`}
-        style={{
-          pointerEvents: !indianStates[currentIndex]?.state_name
-            ? "none"
-            : "auto",
-        }}
-      >
-        Next
-      </Link>
+      {isAddingState ? (
+        <button className={styles.stateNextButton}>Add</button>
+      ) : (
+        <Link
+          href={`/colleges/${selectedCourseSlug}-${stateSlug}`}
+          className={`${styles.stateNextButton} ${
+            indianStates[currentIndex]?.state_name ? styles.nextStep : ""
+          }`}
+          style={{
+            pointerEvents: !indianStates[currentIndex]?.state_name
+              ? "none"
+              : "auto",
+          }}
+        >
+          Next
+        </Link>
+      )}
     </div>
   );
 };

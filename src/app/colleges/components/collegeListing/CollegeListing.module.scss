@@ -6,6 +6,12 @@
     padding: 16px
 }
 
+.closeButton{
+    cursor: pointer;
+    position: absolute;
+    right: 0;
+}
+
 .selectedStateName {
     @include mixins.font(22px, 500);
     color: #C7C7C7;
@@ -35,7 +41,7 @@
         display: flex;
         align-items: center;
         justify-content: right;
-        margin-top: 16px;
+        margin-top: 12px;
 
         span {
             @include mixins.font(12px, 400);
@@ -47,7 +53,7 @@
         align-items: flex-end;
         flex-direction: column;
         gap: 8px;
-        margin-top: 20px;
+        margin-top: 8px;
 
         .collegeListingDiv {
             width: -webkit-fill-available;
@@ -122,6 +128,7 @@
 #collegeDetailsModalWrapper {
     padding: 16px;
     position: absolute;
+    left: 0;
     bottom: 0;
     border-radius: 16px 16px 0 0;
     border: 2px solid #3B3B3B;
@@ -132,6 +139,7 @@
     display: flex;
     flex-direction: column;
     gap: 24px;
+    position: relative;
 
     .collegeBasicDetails {
         text-align: center;
@@ -194,6 +202,10 @@
             &.varified{
             color: #FB283D;
             }
+
+            &:last-child{
+                cursor: pointer;
+            }
         }
     }
 
@@ -235,6 +247,57 @@
              img{
                 margin-right: 8px;
              }
+        }
+    }
+}
+
+
+#collegeFeaturesDetails{
+    @include mixins.modalDesign();
+   
+    h3{
+        @include mixins.font(24px,500);
+        margin-bottom: 16px;
+    }
+
+    .collegeFeatureWrapper{
+        display: flex;
+        gap: 24px;
+        flex-direction: column;
+
+        .collegeFeatureDiv{
+            p{
+                @include mixins.font(11px,600);
+                display: flex;
+                align-items: center;
+                gap: 4px;
+                margin-bottom: 16px;
+            }
+
+            .featureTypesDiv{
+                display: flex;
+                gap: 8px;
+
+                span{
+                    @include mixins.font(12px,600);
+                    display: flex;
+                    align-items: center;
+                    gap: 4px;
+                    padding: 4px 8px;
+                    border-radius: 8px;
+                    background: #FFEAEC;
+
+                    &.varifiedAdmitquest{
+                        color: #FB283D;
+                    }
+                    &.varifiedPortals{
+                        color: #075983;
+                    }
+                    &.varifiedCollege{
+                        color: #7D1D38;
+                    }
+                }
+            }
         }
     }
 }
