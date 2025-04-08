@@ -1,37 +1,35 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
-import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
-import AuthWrapper from "../../../components/AuthForm/sessionwrapper";
+import React, { useEffect, useState } from "react";
 import SignupOtpModal from "../../../components/AuthForm/SignupOtpModal";
-
+import { usePathname } from "next/navigation";
 
 export default function CompleteProfile() {
-  const searchParams = useSearchParams();
-  const isCompleteProfile = searchParams.get("completeprofile") === "true";
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [step, setStep] = useState(1);
   const [mobile, setMobile] = useState("");
-  const [isModalOpen, setIsModalOpen] = useState(true);
-  const { data: session, status } = useSession();
-  const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
-    if (status === "unauthenticated") {
-      router.replace("/login");
-    }
-  
-    if (isCompleteProfile) {
+    const storedMobile = localStorage.getItem("user_mobile") || "";
+    setMobile(storedMobile);
+  }, []);
+
+  useEffect(() => {
+    // Show modal if user is on /completeprofile route
+    if (pathname === "/completeprofile") {
+      setStep(3);
       setIsModalOpen(true);
     }
-  }, [status, isCompleteProfile]); // <-- ✅ add `status` here
-  
+  }, [pathname]);
 
   return (
-    <div>
-      {isModalOpen && <SignupOtpModal isOpen={isModalOpen} 
-          onClose={() => setIsModalOpen(false)} 
-          mobile={mobile}/>}
-    </div>
+    <SignupOtpModal
+      isOpen={isModalOpen}
+      onClose={() => setIsModalOpen(false)}
+      step={step}
+      Step={setStep}
+      mobile={mobile}
+    />
   );
 }

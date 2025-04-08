@@ -1,31 +1,37 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { getSession } from "next-auth/react";
 import SignupOtpModal from "../../../components/AuthForm/SignupOtpModal";
 
 export default function LoginPage() {
-  const searchParams = useSearchParams();
+  const [loading, setLoading] = useState(true);
+  const [mobile, setMobile] = useState(""); 
+  const [isModalOpen, setIsModalOpen] = useState(true);
   const router = useRouter();
 
-  const isLoginPage = searchParams.get("login") === "true";
-  const callbackUrl = searchParams.get("callbackUrl") || "/";
-  const [mobile, setMobile] = useState("");
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
   useEffect(() => {
-    if (isLoginPage) {
-      setIsModalOpen(true);
-    }
-  }, [isLoginPage]);
+    const checkSession = async () => {
+      const session = await getSession();
+      if (session) {
+        router.replace("/completeprofile"); // Avoid showing login UI
+      } else {
+        setLoading(false); // Allow rendering login UI
+      }
+    };
+
+    checkSession();
+  }, [router]);
 
   const handleClose = () => {
     setIsModalOpen(false);
-    router.push(callbackUrl); // ✅ Redirect to callbackUrl after closing modal
   };
 
+  if (loading) return null; // ⛔ prevent flicker by not rendering anything
+
   return (
-    <div>
+    <>
       {isModalOpen && (
         <SignupOtpModal
           mobile={mobile}
@@ -33,6 +39,6 @@ export default function LoginPage() {
           onClose={handleClose}
         />
       )}
-    </div>
+    </>
   );
 }

@@ -1,12 +1,13 @@
 "use client";
-import { useEffect, useState } from "react";
+import {useState } from "react";
 import Image from "next/image";
 import booksImage from "../../../public/images/books.png";
 import SignupOtpModal from "../AuthForm/SignupOtpModal"
 import styles from "./homePage.module.scss";
-import style from "../AuthForm/signinUp.module.scss"
 import Link from "next/link";
-import SessionWrapper from "../AuthForm/sessionwrapper";
+import AuthProvider from "../authprovider/AuthProvider";
+import AuthButton from "../authbutton/AuthButton";
+import { signOut } from "next-auth/react";
 
 
 const HomePage = () => {
@@ -14,6 +15,9 @@ const HomePage = () => {
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
   const [mobile, setMobile] = useState(""); // Ensure mobile state exists
+
+
+  
   return (
     <>
       <div className={styles.HomePage}>
@@ -34,18 +38,23 @@ const HomePage = () => {
           />
           <p>Apply. Earn. Get Admitted.</p>
           <Link href='/onboarding' className={styles.findButton}>Find Colleges</Link>
-          <button className={styles.alreadyRegister} onClick={handleOpenModal}>
-        Already Registered?
-      </button>
+          <AuthProvider>
+            <AuthButton
+              className={styles.alreadyRegister}
+              onClick={handleOpenModal}
+            />
+          </AuthProvider>
+
 
     
 
       {isModalOpen && (
-          <SessionWrapper>
-            <SignupOtpModal  mobile={mobile}  isOpen={isModalOpen} onClose={handleCloseModal} />
-          </SessionWrapper>
+          
+            <SignupOtpModal step={1}  mobile={mobile}  isOpen={isModalOpen} onClose={handleCloseModal} />
+         
         )}
    
+
 
         </div>
       </div>

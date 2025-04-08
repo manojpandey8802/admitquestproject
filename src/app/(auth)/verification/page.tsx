@@ -1,28 +1,43 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useSearchParams, usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { getSession } from "next-auth/react";
 import SignupOtpModal from "../../../components/AuthForm/SignupOtpModal";
 
-export default function LoginPage() {
-  const pathname = usePathname(); 
-  const [isModalOpen, setIsModalOpen] = useState(true);
-  const [mobile, setMobile] = useState(""); // Ensure mobile state exists
+export default function VerificationPage() {
+  const router = useRouter();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [mobile, setMobile] = useState("");
 
   useEffect(() => {
-    const storedMobile = localStorage.getItem("user_mobile");
-    if (storedMobile) {
-      setMobile(storedMobile); // Retrieve stored mobile number
-    }
-  }, []);
+    const checkSessionAndMobile = async () => {
+      const session = await getSession();
+      if (session) {
+        router.replace("/completeprofile");
+        return;
+      }
+      const storedMobile = localStorage.getItem("user_mobile");
+      if (!storedMobile) {
+        router.replace("/login");
+        return;
+      }
+      setMobile(storedMobile);
+      setIsModalOpen(true);
+    };
+
+    checkSessionAndMobile();
+  }, [router]);
 
   return (
     <div>
-      {isModalOpen && <SignupOtpModal 
-          isOpen={isModalOpen} 
-          onClose={() => setIsModalOpen(false)} 
-          mobile={mobile} // Pass the mobile prop
-        />}
+      {isModalOpen && (
+        <SignupOtpModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          mobile={mobile}
+        />
+      )}
     </div>
   );
 }

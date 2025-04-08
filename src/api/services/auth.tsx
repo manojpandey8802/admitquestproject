@@ -1,5 +1,7 @@
 import fetchClient from '../utils/fetchClient';
 
+
+
 // Define payload and response structures
 interface SignupPayload {
   mobile: string;
@@ -17,7 +19,7 @@ interface AuthResponse {
       id: string;
       name: string | null;
       mobile: string;
-      email?: string;
+      email: string | null;
       is_email_verified?: boolean; 
     };
   };
@@ -29,42 +31,63 @@ interface AuthResponse {
 
 let accessToken: string | null = null;
 
-export const setAccessToken = (token: string | null) => {
-  accessToken = token;
-};
 
-export const getAccessToken = () => accessToken;
+interface CompleteProfileModalProps {
+  handleCompleteProfile: (
+    e: React.FormEvent,
+    token: string | null,
+    name: string,
+    email: string,
+    course: string
+  ) => void;
+}
 
-export const decodeToken = (token: string) => {
-  try {
-    return JSON.parse(atob(token.split(".")[1]));
-  } catch (e) {
-    console.error("Invalid token:", e);
-    return null;
-  }
-};
+interface ParentComponentProps {
+  handleCompleteProfile: (
+    e: React.FormEvent,
+    token: string | null,
+    name: string,
+    email: string,
+    course: string
+  ) => void;
+}
 
-export const isTokenExpiringSoon = () => {
-  const token = getAccessToken();
-  if (!token) return true;
+// export const setAccessToken = (token: string | null) => {
+//   accessToken = token;
+// };
 
-  const decoded = decodeToken(token);
-  if (!decoded || !decoded.exp) return true;
+// export const getAccessToken = () => accessToken;
 
-  const currentTime = Math.floor(Date.now() / 1000);
-  return decoded.exp - currentTime < 120; // 🔄 Less than 2 minutes remaining
-};
+// export const decodeToken = (token: string) => {
+//   try {
+//     return JSON.parse(atob(token.split(".")[1]));
+//   } catch (e) {
+//     console.error("Invalid token:", e);
+//     return null;
+//   }
+// };
+
+// export const isTokenExpiringSoon = () => {
+//   const token = getAccessToken();
+//   if (!token) return true;
+
+//   const decoded = decodeToken(token);
+//   if (!decoded || !decoded.exp) return true;
+
+//   const currentTime = Math.floor(Date.now() / 1000);
+//   return decoded.exp - currentTime < 120; // 🔄 Less than 2 minutes remaining
+// };
 
 
 
-export const startTokenRefreshLoop = () => {
-  setInterval(async () => {
-    if (isTokenExpiringSoon()) {
-      console.log("⏳ Token expiring soon... Refreshing...");
-      await refreshAccessToken();
-    }
-  }, 120000); // 🔄 Refresh every 2 minutes
-};
+// export const startTokenRefreshLoop = () => {
+//   setInterval(async () => {
+//     if (isTokenExpiringSoon()) {
+//       console.log("⏳ Token expiring soon... Refreshing...");
+//       await refreshAccessToken();
+//     }
+//   }, 120000); // 🔄 Refresh every 2 minutes
+// };
 
 
 // Signup Function
@@ -122,6 +145,28 @@ export const verifyOtp = async ({ otp, mobile }: { otp: string; mobile: string }
     throw error
   }
 };
+
+export const resendOtp = async ({ mobile }: { mobile: string }): Promise<AuthResponse> => {
+  try {
+    const response = await fetchClient("/auth/resend-otp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mobile }),
+    });
+
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
+
+
+
+
+
+
+
 
 export const refreshAccessToken = async (): Promise<AuthResponse | null> => {
   try {

@@ -1,11 +1,8 @@
+"use client";
 
 import { SessionProvider } from "next-auth/react";
-import SignupModal from "./SignupOtpModal";
+import { ReactNode } from "react";
 
-export default function AuthSessionWrapper({ mobile, step, onClose }: any) {
-  return (
-    <SessionProvider>
-      <SignupModal mobile={mobile} step={step} onClose={onClose} />
-    </SessionProvider>
-  );
+export function Providers({ children }: { children: ReactNode }) {
+  return <SessionProvider>{children}</SessionProvider>;
 }
