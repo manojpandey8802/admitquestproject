@@ -79,10 +79,10 @@ const CollegeListing = () => {
         </div>
 
         <div className={styles.collegeListingParent}>
-          {instituteList.map((institute) => (
+          {instituteList.slice(0,6).map((institute) => (
             <div
               className={
-                styles.collegeListingDiv + " " + styles.lastDateHighlight
+                `${styles.collegeListingDiv} ${institute.last_date_to_apply !== null ? styles.lastDateHighlight : ''}`
               }
               key={institute.id}
             >
@@ -124,45 +124,11 @@ const CollegeListing = () => {
                 width={16}
                 height={24}
               />
-              <p className={styles.lastDate}>Last date to apply 23rd Feb</p>
+              {institute.last_date_to_apply !== null && (
+              <p className={styles.lastDate}>Last date to apply 23rd Feb</p> 
+              )}
             </div>
           ))}
-
-          <div className={styles.collegeListingDiv}>
-            <Image
-              className={styles.collegeLogo}
-              src="/images/collegeListing.png"
-              alt=""
-              width={32}
-              height={32}
-            />
-            <div className={styles.collegeDetails}>
-              <h3 className={styles.collegeName}>
-                Indian Institute of Technology
-              </h3>
-              <p className={styles.collegeLocation}>Chennai, Tamil Nadu</p>
-              <div className={styles.collegeRatingandNirf}>
-                <span>
-                  <b>4.5</b>/5
-                  <Image
-                    src="/icons/googleIcon.svg"
-                    alt=""
-                    width={14}
-                    height={14}
-                  />
-                </span>
-                <span>
-                  <b>#43</b>NIRF
-                </span>
-              </div>
-            </div>
-            <Image
-              src="/icons/collegeCardArrow.svg"
-              alt=""
-              width={16}
-              height={24}
-            />
-          </div>
         </div>
       </div>
     </>
