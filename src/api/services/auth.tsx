@@ -75,7 +75,7 @@ export const signin = async ({ mobile }: SigninPayload): Promise<AuthResponse> =
 
 export const verifyOtp = async ({ otp, mobile }: { otp: string; mobile: string }): Promise<AuthResponse> => {
   try {
-    const response = await fetchClient("/auth/verify-otp", {
+    const response = await fetchClient("/auth/otp/verify", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ otp, mobile }),
@@ -89,7 +89,7 @@ export const verifyOtp = async ({ otp, mobile }: { otp: string; mobile: string }
 
 export const resendOtp = async ({ mobile }: { mobile: string }): Promise<AuthResponse> => {
   try {
-    const response = await fetchClient("/auth/resend-otp", {
+    const response = await fetchClient("/auth/otp/resend", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ mobile }),
@@ -138,7 +138,7 @@ export const completeProfile = async (
       throw new Error("Course ID is missing.");
     }
 
-    const response = await fetchClient("/user/profile", {
+    const response = await fetchClient("/users/profile", {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",

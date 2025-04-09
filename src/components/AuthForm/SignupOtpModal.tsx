@@ -206,7 +206,6 @@ export default function SignupOtpModal({
         const studentData = response?.data?.student;
   
         console.log("StudentData:", studentData);
-  
         const emailMissing = !studentData?.email?.trim();
         const nameMissing = !studentData?.name?.trim();
         const courseMissing = !studentData?.course_id;
