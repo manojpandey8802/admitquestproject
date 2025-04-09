@@ -40,7 +40,7 @@ export const signup = async ({ mobile }: SignupPayload): Promise<AuthResponse> =
     });
 
     return response; // Return response if signup is successful
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Signup failed:", error);
     const errorMessage = error?.message || "";
     if (errorMessage.includes("Mobile number") && errorMessage.includes("already exists")) {
@@ -101,16 +101,26 @@ export const resendOtp = async ({ mobile }: { mobile: string }): Promise<AuthRes
 };
 
 
+type CompleteProfileResponse = {
+  success: boolean;
+  data?: unknown;
+  message?: string;
+};
+
 export const completeProfile = async (
   name: string,
   email: string,
   courseId: number,
   accessToken: string
-): Promise<any> => {
+): Promise<CompleteProfileResponse> => {
   try {
     console.log('completeProfile call');
 
-    if (!accessToken || typeof accessToken !== 'string' || accessToken.split('.').length !== 3) {
+    if (
+      !accessToken ||
+      typeof accessToken !== 'string' ||
+      accessToken.split('.').length !== 3
+    ) {
       throw new Error("Invalid or missing access token.");
     }
 
@@ -121,7 +131,7 @@ export const completeProfile = async (
     const response = await fetchClient("/user/profile", {
       method: "PATCH",
       headers: {
-        Authorization: `Bearer ${accessToken}`
+        Authorization: `${accessToken}`,
       },
       body: JSON.stringify({
         name,
@@ -131,11 +141,17 @@ export const completeProfile = async (
     });
 
     return { success: true, data: response };
-  } catch (error: any) {
-    console.error("Error in completeProfile:", error.message || error);
-    return { success: false, message: error.message || "An error occurred." };
+  } catch (error: unknown) {
+    if (error instanceof Error) {
+      console.error("Error in completeProfile:", error.message);
+      return { success: false, message: error.message };
+    } else {
+      console.error("Unknown error in completeProfile:", error);
+      return { success: false, message: "An unknown error occurred." };
+    }
   }
 };
+
 
 export const refreshAccessToken = async (): Promise<AuthResponse | null> => {
   try {

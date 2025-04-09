@@ -7,15 +7,14 @@ import styles from "./homePage.module.scss";
 import Link from "next/link";
 import AuthProvider from "../authprovider/AuthProvider";
 import AuthButton from "../authbutton/AuthButton";
-import { signOut } from "next-auth/react";
+
 
 
 const HomePage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
-  const [mobile, setMobile] = useState(""); // Ensure mobile state exists
-
+  
 
   
   return (
@@ -50,7 +49,7 @@ const HomePage = () => {
 
       {isModalOpen && (
           
-            <SignupOtpModal step={1}  mobile={mobile}  isOpen={isModalOpen} onClose={handleCloseModal} />
+            <SignupOtpModal mobile="123456789"  step={1} isOpen={isModalOpen} onClose={handleCloseModal} />
          
         )}
    

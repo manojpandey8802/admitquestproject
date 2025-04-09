@@ -1,6 +1,6 @@
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
-const fetchClient = async (url: string, options: RequestInit = {}, accessToken?: string) => {
+const fetchClient = async (url: string, options: RequestInit = {}) => {
 
   const headers = {
     'Content-Type': 'application/json',

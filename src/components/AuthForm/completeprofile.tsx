@@ -23,7 +23,6 @@ interface CompleteProfileModalProps {
 
 export default function CompleteProfileModal({
   handleCompleteProfile,
-  profileData,
   setProfileData,
 }: CompleteProfileModalProps) {
   const { setSelectedCourse } = useCourse();
@@ -45,8 +44,6 @@ export default function CompleteProfileModal({
         } else {
           throw new Error("Failed to load courses.");
         }
-      } catch (error) {
-        setErrors((prev) => ({ ...prev, course: "Failed to load courses." }));
       } finally {
         setLoading(false);
       }

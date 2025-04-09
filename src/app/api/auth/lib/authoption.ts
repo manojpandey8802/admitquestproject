@@ -19,7 +19,7 @@ export const authOptions: AuthOptions = {
       credentials: {
         token: { label: "Token", type: "text" },
       },
-      async authorize(credentials, req) {
+      async authorize(credentials) {
         const { token } = credentials ?? {};
         if (!token) return null;
       
@@ -36,7 +36,6 @@ export const authOptions: AuthOptions = {
     async jwt({
       token,
       user,
-      account,
     }: {
       token: ExtendedToken;
       user?: User & { token?: string };

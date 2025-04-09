@@ -7,7 +7,7 @@ import SignupOtpModal from "../../../components/AuthForm/SignupOtpModal";
 
 export default function LoginPage() {
   const [loading, setLoading] = useState(true);
-  const [mobile, setMobile] = useState(""); 
+
   const [isModalOpen, setIsModalOpen] = useState(true);
   const router = useRouter();
 
@@ -34,7 +34,7 @@ export default function LoginPage() {
     <>
       {isModalOpen && (
         <SignupOtpModal
-          mobile={mobile}
+         mobile="9876543210"
           isOpen={isModalOpen}
           onClose={handleClose}
         />

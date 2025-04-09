@@ -16,7 +16,6 @@ import { signIn } from "next-auth/react";
 import { Course } from "@/components/selectCoursePopup/selectCourse"; // make sure this exists
 
 import { getSession } from "next-auth/react";
-
 import { SessionProvider } from "next-auth/react"; // Correct import
 
 
@@ -35,32 +34,23 @@ interface SignupOtpProps {
 export default function SignupOtpModal({
   isOpen,
   onClose,
-  mobile: propMobile,
   step: propStep,
+  mobile: propMobile,
   Step,
 }: SignupOtpProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [step, setStep] = useState(propStep || 1);
-  const [mobile, setMobile] = useState(propMobile || "");
+  const [mobile, setMobile] = useState<string>("");
+
   const [otp, setOtp] = useState(Array(4).fill(""));
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [verified, setVerified] = useState(false);
-  const [resendLoading, setResendLoading] = useState(false);
   const [timer, setTimer] = useState(60); 
-  const [resendTimer, setResendTimer] = useState(false);
+
   const [isResendDisabled, setIsResendDisabled] = useState(false);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
   const [profileCompleted, setProfileCompleted] = useState(false);
-  const [token, setToken] = useState<string | null>(null);
-
-
-
-
-  const [isFormValid, setIsFormValid] = useState(false);
-
 
 
   const [profileData, setProfileData] = useState<{
@@ -127,8 +117,8 @@ export default function SignupOtpModal({
       await signup({ mobile });
       localStorage.setItem("user_mobile", mobile);
       router.push("/verification");
-    } catch (error: any) {
-      if (error.message === "Mobile number already exists") {
+    } catch (error: unknown) {
+      if (error instanceof Error && error.message === "Mobile number already exists") {
         try {
           await signin({ mobile });
           localStorage.setItem("user_mobile", mobile);
@@ -137,7 +127,7 @@ export default function SignupOtpModal({
           setError("Failed to sign in. Please try again.");
         }
       } else {
-        setError(error.message || "Failed to sign up.");
+        setError("Failed to sign up.");
       }
     } finally {
       setLoading(false);
@@ -161,7 +151,6 @@ export default function SignupOtpModal({
 
       console.log(token);
       if (!token) throw new Error("Token not found");
-      setToken(token);
 
 
       const result = await signIn("credentials", {
@@ -202,7 +191,6 @@ export default function SignupOtpModal({
 
     if (!storedMobile) return setError("Mobile number is required.");
 
-    setResendLoading(true); // Start loading for resend
 
     try {
       await resendOtp({ mobile: storedMobile });  // Make the API call to resend OTP
@@ -226,7 +214,7 @@ export default function SignupOtpModal({
       console.error("Failed to resend OTP", err);
       setError("Failed to resend OTP. Please try again.");
     } finally {
-      setResendLoading(false); // Stop loading
+      
     }
   };
 
@@ -258,10 +246,10 @@ export default function SignupOtpModal({
     );
   
     if (response.success) {
-      console.log("✅ Profile updated:", response.data);
+      console.log(" Profile updated:", response.data);
       setProfileCompleted(true);
     } else {
-      console.error("❌ Profile update failed:", response.message);
+      console.error("Profile update failed:", response.message);
     }
   };
   
@@ -326,7 +314,7 @@ export default function SignupOtpModal({
               )}
               {step === 3 && (
                 <>
-                  <h3>Welcome! Let's Personalize Your Experience</h3>
+                  <h3>Welcome! Let Personalize Your Experience</h3>
                   <p>Help us know you better to match you with the best college!</p>
                 </>
               )}
@@ -372,16 +360,16 @@ export default function SignupOtpModal({
                 )}
 
                 {step === 3 && (
-                  <SessionProvider>
+                
                     <CompleteProfileModal
                       handleCompleteProfile={handleCompleteProfile}
                       profileData={profileData}
                       setProfileData={setProfileData}
-                      setTokenInParent={setToken} // ✅ pass setter to child
+                   
                     />
 
-                  {profileCompleted && <p>Your profile is complete!</p>}
-                  </SessionProvider>
+                 
+              
                 )}
               </div>
             </form>
