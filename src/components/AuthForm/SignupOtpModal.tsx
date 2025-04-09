@@ -14,6 +14,9 @@ import { Errorcross } from "@/constants/images";
 import Image from "next/image";
 import { signIn, useSession } from "next-auth/react";
 import { Course } from "@/components/selectCoursePopup/selectCourse"; // make sure this exists
+import { getSession } from "next-auth/react"; // Import getSession
+import { ProfileData } from "../../ types/type"; // or just "@/types" if you have index.ts
+
 
 const DynamicLottie = dynamic(() => import("lottie-react"), { ssr: false });
 
@@ -47,21 +50,23 @@ export default function SignupOtpModal({
   const [loading, setLoading] = useState(false);
   const [verified, setVerified] = useState(false);
   const [timer, setTimer] = useState(60); 
-
-  const [isResendDisabled, setIsResendDisabled] = useState(false);
-
-  const [profileData, setProfileData] = useState<{
-    fullName: string;
-    email: string;
-    selectedCourse: Course | null;
-  }>({
+  const [profileData, setProfileData] = useState<ProfileData>({
     fullName: '',
     email: '',
-    selectedCourse: null,
+    selectedCourse: { id: 0 },
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isResendDisabled, setIsResendDisabled] = useState(false);
 
-  const { data: session } = useSession() as { data: ExtendedSession | null };
 
+  useEffect(() => {
+    if (isSubmitting) {
+      handleCompleteProfile();
+    }
+  }, [isSubmitting]);
+  
+  
+  
   // Sync props when they change
   useEffect(() => {
     if (propStep) setStep(propStep);
@@ -102,6 +107,9 @@ export default function SignupOtpModal({
 
   // Handle mobile submit (signup or signin)
   const handleSubmit = async (e: React.FormEvent) => {
+    console.log("Received from child:", profileData);
+
+
     e.preventDefault();
     if (loading || mobile.length !== 10) {
       return setError("Enter a valid 10-digit mobile number.");
@@ -134,42 +142,55 @@ export default function SignupOtpModal({
   // Handle OTP verification
   const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
+  
     const storedMobile = localStorage.getItem("user_mobile") || mobile;
-
-    if (!storedMobile) return setError("Mobile number is required.");
-    if (otp.some((digit) => digit === "")) return setError("Enter the complete OTP.");
-
+  
+    if (!storedMobile) {
+      return setError("Mobile number is required.");
+    }
+  
+    if (otp.some((digit) => digit === "")) {
+      return setError("Enter the complete OTP.");
+    }
+  
     setLoading(true);
     setError("");
-
+  
     try {
       const response = await verifyOtp({ otp: otp.join(""), mobile: storedMobile });
       const token = response?.data?.accessToken;
-
-      console.log(token);
+  
       if (!token) throw new Error("Token not found");
-
-
+  
+      // Sign in with token
       const result = await signIn("credentials", {
         redirect: false,
-        token, 
+        token,
         callbackUrl: "/completeprofile",
       });
-
+  
       if (result?.ok) {
-        const StudentData = response?.data?.student;
-
-        if (StudentData?.email == null && StudentData?.name == null) {
+        const studentData = response?.data?.student;
+  
+        console.log("StudentData:", studentData);
+  
+        const emailMissing = !studentData?.email?.trim();
+        const nameMissing = !studentData?.name?.trim();
+        const courseMissing = !studentData?.course_id;
+  
+        // If any one of the fields is missing
+        if (emailMissing || nameMissing || courseMissing) {
           setStep(3);
           Step?.(3);
         } else {
           setVerified(true);
         }
-        
+  
       } else {
         router.push("/");
         throw new Error("SignIn failed");
       }
+  
     } catch (err) {
       console.error("OTP Verification failed", err);
       setError("Invalid OTP<br> Please retry with correct OTP");
@@ -177,6 +198,7 @@ export default function SignupOtpModal({
       setLoading(false);
     }
   };
+  
 
 
  
@@ -216,39 +238,46 @@ export default function SignupOtpModal({
   };
 
 
-  const handleCompleteProfile = async (e: React.FormEvent) => {
-    e.preventDefault();
-    console.log("sessioncomplete", session);
+  const handleCompleteProfile = async () => {
+    setLoading(true);
+
+    try {
+      const session = await getSession();
+      const token = (session as ExtendedSession)?.accessToken || null;
+      console.log("tokenkjshsd",token);
+      if (!token) {
+        setError("Please sign in to continue");
+        return;
+      }
   
-    const token = (session as ExtendedSession)?.accessToken || null;
-    const { fullName, email, selectedCourse } = profileData;
+      const { fullName, email, selectedCourse } = profileData;
   
-    if (!token) {
-      setError("Please sign in to continue");
-      return;
-    }
+      if (!selectedCourse || !selectedCourse.id) {
+        alert("Please select a valid course before submitting.");
+        return;
+      }
   
-    if (!selectedCourse?.id) {
-      alert("Please select a course before submitting.");
-      return;
-    }
+      const courseId = selectedCourse.id;
   
-    const response = await completeProfile(
-      fullName,
-      email,
-      selectedCourse.id,
-      token
-    );
+      const response = await completeProfile(fullName, email, courseId, token);
   
-    if (response.success) {
-      console.log(" Profile updated:", response.data);
-      setVerified(true);
-    } else {
-      console.error("Profile update failed:", response.message);
+      if (response.success) {
+        setVerified(true);
+      } else {
+        console.error("Profile update failed:", response.message);
+        setError("Failed to complete profile. Please try again.");
+      }
+    } catch (err) {
+      console.error("Something went wrong:", err);
+      setError("An unexpected error occurred.");
+    } finally {
+      setLoading(false);
+      setIsSubmitting(false); // reset submission flag
     }
   };
   
-
+  
+  
 
   const handleBackClick = () => {
     if (step === 3) {
@@ -354,16 +383,15 @@ export default function SignupOtpModal({
                 )}
 
                 {step === 3 && (
-                
-                    <CompleteProfileModal
-                      handleCompleteProfile={handleCompleteProfile}
-                      profileData={profileData}
-                      setProfileData={setProfileData}
-                   
-                    />
-
-                 
-              
+                  <CompleteProfileModal
+                  profileData={profileData}
+                  setProfileData={setProfileData}
+                  
+                  setIsSubmitting={setIsSubmitting}
+                  error={error}
+                  setError={setError}
+                  loading={loading}
+                />
                 )}
               </div>
             </form>

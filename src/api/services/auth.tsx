@@ -21,6 +21,7 @@ interface AuthResponse {
       mobile: string;
       email: string | null;
       is_email_verified?: boolean; 
+      course_id: number;
     };
   };
   message?: string;
@@ -100,10 +101,19 @@ export const resendOtp = async ({ mobile }: { mobile: string }): Promise<AuthRes
   }
 };
 
+type ProfileData = {
+  fullName: string;
+  email: string;
+  selectedCourse: {
+    id: number;
+    name: string; // Add other relevant fields as necessary
+  };
+  // Add any other fields that are part of the profile data
+};
 
 type CompleteProfileResponse = {
   success: boolean;
-  data?: unknown;
+  data?: ProfileData; // Use the ProfileData type here
   message?: string;
 };
 
@@ -114,12 +124,12 @@ export const completeProfile = async (
   accessToken: string
 ): Promise<CompleteProfileResponse> => {
   try {
-    console.log('completeProfile call');
+    console.log("Calling completeProfile with:", { name, email, courseId });
 
     if (
       !accessToken ||
-      typeof accessToken !== 'string' ||
-      accessToken.split('.').length !== 3
+      typeof accessToken !== "string" ||
+      accessToken.split(".").length !== 3
     ) {
       throw new Error("Invalid or missing access token.");
     }
@@ -131,7 +141,8 @@ export const completeProfile = async (
     const response = await fetchClient("/user/profile", {
       method: "PATCH",
       headers: {
-        Authorization: `${accessToken}`,
+        "Content-Type": "application/json",
+        Authorization: `${accessToken}`, // updated
       },
       body: JSON.stringify({
         name,
@@ -139,6 +150,8 @@ export const completeProfile = async (
         course_id: courseId,
       }),
     });
+
+    console.log("Profile update response:", response);
 
     return { success: true, data: response };
   } catch (error: unknown) {
@@ -151,6 +164,7 @@ export const completeProfile = async (
     }
   }
 };
+
 
 
 export const refreshAccessToken = async (): Promise<AuthResponse | null> => {
