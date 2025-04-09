@@ -8,14 +8,14 @@ import { useCourse } from "@/context/CourseContext";
 import { getAllCourses } from "@/api/services/courses";
 import { Errorcross } from "@/constants/images";
 import Image from "next/image";
-import { ProfileData } from "../../ types/type"; // or just "@/types" if you have index.ts
+import { ProfileData } from "../../ types/type";
 
 interface CompleteProfileModalProps {
   profileData: ProfileData;
   setProfileData: React.Dispatch<React.SetStateAction<ProfileData>>;
   setIsSubmitting: React.Dispatch<React.SetStateAction<boolean>>;
-  error: string; // Add error prop
-  setError: React.Dispatch<React.SetStateAction<string>>; // Add setError prop
+  error: string;
+  setError: React.Dispatch<React.SetStateAction<string>>;
   loading: boolean;
 }
 
@@ -31,14 +31,9 @@ export default function CompleteProfileModal({
   const [email, setEmail] = useState("");
   const [modalSelectedCourse, setModalSelectedCourse] = useState<Course | null>(null);
   const [errors, setErrors] = useState<{ fullName?: string; email?: string; course?: string }>({});
-  const formIsValid =
-    fullName.trim() !== "" &&
-    email.trim() !== "" &&
-    modalSelectedCourse !== null;
 
   useEffect(() => {
     const fetchCourses = async () => {
-      // setLoading(true);
       try {
         const response = await getAllCourses();
         if (Array.isArray(response.data)) {
@@ -46,28 +41,65 @@ export default function CompleteProfileModal({
         } else {
           throw new Error("Failed to load courses.");
         }
-      } finally {
-        // setLoading(false);
+      } catch (err) {
+        console.error("Error fetching courses:", err);
       }
     };
 
     fetchCourses();
   }, []);
 
-  const resetFieldError = (field: keyof typeof errors) => {
-    setErrors((prev) => ({ ...prev, [field]: undefined }));
+  const validateField = (field: keyof typeof errors, value: string) => {
+    let error = "";
+
+    if (field === "fullName") {
+      if (/\d/.test(value)) {
+        error = "Full name must not contain numbers.";
+      }
+    }
+
+    if (field === "email") {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(value)) {
+        error = "Invalid email format.";
+      }
+    }
+
+    if (field === "course") {
+      if (!modalSelectedCourse || modalSelectedCourse.name === "Select course") {
+        error = "Please select a valid course.";
+      }
+    }
+
+    setErrors((prev) => ({ ...prev, [field]: error }));
+  };
+
+  const validateForm = () => {
+    const newErrors: typeof errors = {};
+
+    // Validate full name
+    if (/\d/.test(fullName)) {
+      newErrors.fullName = "Full name must not contain numbers.";
+    }
+
+    // Validate email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      newErrors.email = "Invalid email format.";
+    }
+
+    // Validate course selection
+    if (!modalSelectedCourse || modalSelectedCourse.name === "Select course") {
+      newErrors.course = "Please select a valid course.";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0; // Return true if no errors
   };
 
   const handleFormSubmit = () => {
-    const newErrors: typeof errors = {};
-    if (!fullName.trim()) newErrors.fullName = "Full name is required.";
-    if (!email.trim()) newErrors.email = "Email is required.";
-    if (!modalSelectedCourse) newErrors.course = "Please select a course.";
-
-    if (Object.keys(newErrors).length > 0) {
-      console.log("Validation Errors:", newErrors);
-      setErrors(newErrors);
-      return;
+    if (!validateForm()) {
+      return; // Stop submission if validation fails
     }
 
     const updatedProfile: ProfileData = {
@@ -93,13 +125,12 @@ export default function CompleteProfileModal({
           value={fullName}
           onChange={(e) => {
             setFullName(e.target.value);
-
-            resetFieldError("fullName");
+            validateField("fullName", e.target.value); // Dynamically validate
           }}
           className={`${style.inputField} ${errors.fullName ? style.errorBorder : ""}`}
         />
         {errors.fullName && (
-          <span className={style.errorprofileIcon} onClick={() => resetFieldError("fullName")}>
+          <span className={style.errorprofileIcon}>
             <Image src={Errorcross} alt="ErrorIcon" priority />
           </span>
         )}
@@ -115,12 +146,12 @@ export default function CompleteProfileModal({
           value={email}
           onChange={(e) => {
             setEmail(e.target.value);
-            resetFieldError("email");
+            validateField("email", e.target.value); // Dynamically validate
           }}
           className={`${style.inputField} ${errors.email ? style.errorBorder : ""}`}
         />
         {errors.email && (
-          <span className={style.errorprofileIcon} onClick={() => resetFieldError("email")}>
+          <span className={style.errorprofileIcon}>
             <Image src={Errorcross} alt="ErrorIcon" priority />
           </span>
         )}
@@ -134,13 +165,13 @@ export default function CompleteProfileModal({
           className={`${style.selectcourse} ${errors.course ? style.errorBorder : ""}`}
           onClick={() => {
             setIsModalOpen(true);
-            resetFieldError("course");
+            validateField("course", ""); // Dynamically validate
           }}
         >
           <li>{modalSelectedCourse ? modalSelectedCourse.name : "Select course"}</li>
         </ul>
         {errors.course && (
-          <span className={style.errorprofileIcon} onClick={() => resetFieldError("course")}>
+          <span className={style.errorprofileIcon}>
             <Image src={Errorcross} alt="ErrorIcon" priority />
           </span>
         )}
@@ -152,12 +183,7 @@ export default function CompleteProfileModal({
           onCourseSelect={(course: Course) => {
             setModalSelectedCourse(course);
             setSelectedCourse(course);
-            setProfileData((prev) => ({
-              ...prev,
-              selectedCourse: course,
-            }));
-            resetFieldError("course");
-            setIsModalOpen(false);
+            validateField("course", ""); // Dynamically validate
           }}
           selectedCourse={modalSelectedCourse}
           courses={allCourses}
@@ -167,7 +193,7 @@ export default function CompleteProfileModal({
       <button
         type="submit"
         className={style.verifyButton}
-        disabled={loading || !formIsValid}
+        disabled={loading || !fullName.trim() || !email.trim() || !modalSelectedCourse}
         onClick={handleFormSubmit}
       >
         {loading ? "Completing..." : "Complete my Profile"}
