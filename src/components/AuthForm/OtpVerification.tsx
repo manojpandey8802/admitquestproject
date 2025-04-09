@@ -84,17 +84,19 @@ export default function OtpForm({ mobile, otp, setOtp }: OtpFormProps) {
     <>
       <div className={style.otpinputwrap}>
         {[...Array(4)].map((_, i) => (
-          <input
-            key={i}
-            type="text"
-            value={otp[i]}
-            onChange={(e) => handleOtpChange(e, i)}
-            onKeyDown={(e) => handleOtpKeyDown(e, i)}
-            onPaste={handlePaste}
-            className={style.otpInput}
-            maxLength={1}
-            autoFocus={i === 0}
-          />
+            <input
+              key={i}
+              type="text"                  // So that no spinner appears
+              inputMode="numeric"          // Shows number keyboard on mobile
+              pattern="[0-9]*"             // Accepts only numbers
+              value={otp[i]}
+              onChange={(e) => handleOtpChange(e, i)}
+              onKeyDown={(e) => handleOtpKeyDown(e, i)}
+              onPaste={handlePaste}
+              className={style.otpInput}
+              maxLength={1}
+              autoFocus={i === 0}
+            />
         ))}
       </div>
 

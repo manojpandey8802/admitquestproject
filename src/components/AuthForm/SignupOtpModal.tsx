@@ -71,7 +71,6 @@ export default function SignupOtpModal({
       const { fullName, email, selectedCourse } = profileData;
 
       if (!selectedCourse || !selectedCourse.id) {
-        alert("Please select a valid course before submitting.");
         return;
       }
 
@@ -232,43 +231,47 @@ export default function SignupOtpModal({
   };
 // Handle Resend verification
   const handleResendOtp = async () => {
+    if (isResendDisabled) {
+      setError(`Please wait ${timer} seconds before requesting a new OTP`);
+      return; //  Don’t call API
+    }
+
     const storedMobile = localStorage.getItem("user_mobile") || "";
-
-    if (!storedMobile) return setError("Mobile number is required.");
-
+    if (!storedMobile) {
+      setError("Mobile number is required.");
+      return;
+    }
 
     try {
-      await resendOtp({ mobile: storedMobile });  // Make the API call to resend OTP
-      alert("OTP has been resent to your mobile number.");
+      await resendOtp({ mobile: storedMobile });
 
-      // Disable the resend button for 1 minute
       setIsResendDisabled(true);
-      setTimer(60); // Reset timer to 60 seconds
+      setTimer(60); // start countdown
 
-      // Start a countdown to reset the button state
       const countdown = setInterval(() => {
         setTimer((prevTimer) => {
           if (prevTimer <= 1) {
             clearInterval(countdown);
-            setIsResendDisabled(false); // Re-enable the resend button
+            setIsResendDisabled(false); // Enable after 60s
+            return 0;
           }
           return prevTimer - 1;
         });
       }, 1000);
-    } catch (err) {
-      console.error("Failed to resend OTP", err);
-      setError("Failed to resend OTP. Please try again.");
-    } finally {
-      
+    } catch (err: unknown) {
+      console.error("Failed to resend OTP:", err);
+      setError(err instanceof Error ? err.message : "An unexpected error occurred.");
     }
   };
+
 
   const handleBackClick = () => {
     if (step === 3) {
       router.push("/"); // Redirect to homepage
+    } else if (step === 2) {
+      router.push("/login"); // Redirect to login page if on verification step
     } else {
       setStep(1);
-      setOtp(Array(4).fill(""));
     }
   };
 
@@ -359,16 +362,21 @@ export default function SignupOtpModal({
                         </div>
                       </div>
                     )}
+
                     <p className={style.resendOtp}>
                       Didn&apos;t receive code?{" "}
                       <span
                         onClick={handleResendOtp}
-                        className={isResendDisabled ? style.disabled : style.resendButton}
-                        style={{ cursor: isResendDisabled ? "not-allowed" : "pointer" }}
+                        className={style.resendButton}
+                        style={{ cursor: "pointer" }}
                       >
-                        {isResendDisabled ? `Resend OTP in ${timer}s` : "Resend OTP"}
+                        Resend OTP
                       </span>
                     </p>
+
+                   
+
+
                   </>
                 )}
 
