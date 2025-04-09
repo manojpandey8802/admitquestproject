@@ -42,7 +42,7 @@ export const signup = async ({ mobile }: SignupPayload): Promise<AuthResponse> =
     return response; // Return response if signup is successful
   } catch (error: unknown) {
     console.error("Signup failed:", error);
-    const errorMessage = error?.message || "";
+    const errorMessage = error instanceof Error ? error.message : "An unknown error occurred";
     if (errorMessage.includes("Mobile number") && errorMessage.includes("already exists")) {
       throw new Error("Mobile number already exists");
     }

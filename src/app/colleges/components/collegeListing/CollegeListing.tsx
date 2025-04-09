@@ -70,7 +70,7 @@ const CollegeListing = () => {
     };
 
     fetchInstituteList();
-  }, []);
+  }, [courseID]);
 
   return (
     <>

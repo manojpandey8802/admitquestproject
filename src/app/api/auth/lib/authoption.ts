@@ -1,6 +1,5 @@
 import CredentialsProvider from "next-auth/providers/credentials";
 import fetchClient from "@/api/utils/fetchClient";
-import type { AuthOptions, Session, User, Account } from "next-auth";
 import type { JWT } from "next-auth/jwt";
 
 interface ExtendedToken extends JWT {
@@ -8,11 +7,12 @@ interface ExtendedToken extends JWT {
   accessTokenExpires?: number;
 }
 
-interface ExtendedSession extends Session {
+interface ExtendedSession {
   accessToken?: string;
+  expires: string;
 }
 
-export const authOptions: AuthOptions = {
+export const authOptions = {
   providers: [
     CredentialsProvider({
       name: "Credentials",
@@ -24,11 +24,10 @@ export const authOptions: AuthOptions = {
         if (!token) return null;
       
         return {
-          id: "custom-user-id", // Must exist — can be static if you're not decoding
-          token,                // Optional — passed to jwt callback
+          id: "custom-user-id",
+          token,
         };
       }
-      
     }),
   ],
 
@@ -38,18 +37,15 @@ export const authOptions: AuthOptions = {
       user,
     }: {
       token: ExtendedToken;
-      user?: User & { token?: string };
-      account?: Account | null;
-    }): Promise<ExtendedToken> {
+      user?: { id: string; token?: string };
+    }) {
       const currentTime = Date.now();
 
-      // First login
       if (user?.token) {
         token.accessToken = user.token;
-        token.accessTokenExpires = currentTime + 60 * 60 * 1000; // 1 hour fallback
+        token.accessTokenExpires = currentTime + 60 * 60 * 1000;
       }
 
-      // Refresh logic
       if (token.accessTokenExpires && currentTime > token.accessTokenExpires) {
         try {
           const res = await fetchClient("/auth/refresh-token", {
@@ -78,14 +74,14 @@ export const authOptions: AuthOptions = {
     }: {
       session: ExtendedSession;
       token: ExtendedToken;
-    }): Promise<ExtendedSession> {
+    }) {
       session.accessToken = token.accessToken;
       return session;
     },
   },
 
   session: {
-    strategy: "jwt",
+    strategy: "jwt" as const,
   },
 
   secret: process.env.NEXTAUTH_SECRET,

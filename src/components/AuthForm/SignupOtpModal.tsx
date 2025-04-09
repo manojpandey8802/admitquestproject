@@ -12,15 +12,8 @@ import dynamic from "next/dynamic";
 import animationSuccess from "../../../public/images/Success.json";
 import { Errorcross } from "@/constants/images";
 import Image from "next/image";
-import { signIn } from "next-auth/react";
+import { signIn, useSession } from "next-auth/react";
 import { Course } from "@/components/selectCoursePopup/selectCourse"; // make sure this exists
-
-import { getSession } from "next-auth/react";
-import { SessionProvider } from "next-auth/react"; // Correct import
-
-
-
-
 
 const DynamicLottie = dynamic(() => import("lottie-react"), { ssr: false });
 
@@ -31,6 +24,12 @@ interface SignupOtpProps {
   step?: number;
   Step?: React.Dispatch<React.SetStateAction<number>>;
 }
+
+interface ExtendedSession {
+  accessToken?: string;
+  expires: string;
+}
+
 export default function SignupOtpModal({
   isOpen,
   onClose,
@@ -50,8 +49,6 @@ export default function SignupOtpModal({
   const [timer, setTimer] = useState(60); 
 
   const [isResendDisabled, setIsResendDisabled] = useState(false);
-  const [profileCompleted, setProfileCompleted] = useState(false);
-
 
   const [profileData, setProfileData] = useState<{
     fullName: string;
@@ -62,6 +59,8 @@ export default function SignupOtpModal({
     email: '',
     selectedCourse: null,
   });
+
+  const { data: session } = useSession() as { data: ExtendedSession | null };
 
   // Sync props when they change
   useEffect(() => {
@@ -94,11 +93,9 @@ export default function SignupOtpModal({
     }
   }, [step, pathname, router]);
 
-
   useEffect(() => {
     if (profileData.fullName && profileData.email && profileData.selectedCourse) {
-
-      setProfileCompleted(true);
+      setVerified(true);
     }
   }, [profileData]); // Run when profileData updates
   
@@ -221,15 +218,13 @@ export default function SignupOtpModal({
 
   const handleCompleteProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-  
-    const session = await getSession();
     console.log("sessioncomplete", session);
   
-    const token = session?.accessToken || null; // <-- Get token from session here
+    const token = (session as ExtendedSession)?.accessToken || null;
     const { fullName, email, selectedCourse } = profileData;
   
     if (!token) {
-      alert("Token missing. Please login again.");
+      setError("Please sign in to continue");
       return;
     }
   
@@ -247,7 +242,7 @@ export default function SignupOtpModal({
   
     if (response.success) {
       console.log(" Profile updated:", response.data);
-      setProfileCompleted(true);
+      setVerified(true);
     } else {
       console.error("Profile update failed:", response.message);
     }
@@ -303,7 +298,7 @@ export default function SignupOtpModal({
               {step === 1 && (
                 <>
                   <h3>Welcome Student!</h3>
-                  <p>Your admission journey, made easy! New here? We’ll create an account for you.</p>
+                  <p>Your admission journey, made easy! New here? We&apos;ll create an account for you.</p>
                 </>
               )}
               {step === 2 && (
@@ -346,15 +341,14 @@ export default function SignupOtpModal({
                       </div>
                     )}
                     <p className={style.resendOtp}>
-                      Didn’t receive code?{" "}
+                      Didn&apos;t receive code?{" "}
                       <span
                         onClick={handleResendOtp}
-                        className={isResendDisabled ? style.loading : ""}
+                        className={isResendDisabled ? style.disabled : style.resendButton}
                         style={{ cursor: isResendDisabled ? "not-allowed" : "pointer" }}
                       >
-                        {isResendDisabled ? `Resend in ${timer}s` : "Resend"}
+                        {isResendDisabled ? `Resend OTP in ${timer}s` : "Resend OTP"}
                       </span>
-
                     </p>
                   </>
                 )}
