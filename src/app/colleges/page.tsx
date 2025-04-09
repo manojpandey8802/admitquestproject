@@ -7,8 +7,8 @@ import StateSelector from "./components/stateSelector/StateSelector";
 import SelectCoursePopup from "../../components/selectCoursePopup/SelectCoursePopup";
 import { useCourse } from "@/context/CourseContext";
 import { Course } from "../../components/selectCoursePopup/selectCourse"; // Import the Course type
-import {getCourseWiseInstituteCount} from "@/api/services/coursewiseinstitutes"; // Import the API function
-import { useRouter, useSearchParams } from 'next/navigation';
+import { getCourseWiseInstituteCount } from "@/api/services/coursewiseinstitutes"; // Import the API function
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import removeSatteIcon from "../../../public/icons/removeState.svg";
 
@@ -20,7 +20,7 @@ interface State {
 
 interface localStorageCourse {
   display_name: string;
-  id: number
+  id: number;
   name: string;
   short_name: string;
 }
@@ -28,12 +28,16 @@ interface localStorageCourse {
 const MapPageContent: React.FC = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const isAddingState = searchParams.get('addState') === 'true';
+  const isAddingState = searchParams.get("addState") === "true";
+  const courseSlug = searchParams.get("course"); // Get course slug from URL
   const { selectedCourse, setSelectedCourse, courses } = useCourse(); // Use context
   const [selectedState, setSelectedState] = useState(""); // Initialize with an empty string
+  const [courseId, setCourseId] = useState<number | null>(null); // State to store course ID
 
+  console.log(courseId);
   useEffect(() => {
-    if (typeof window !== "undefined") { // Ensure this runs only on the client side
+    if (typeof window !== "undefined") {
+      // Ensure this runs only on the client side
       const storedState = localStorage.getItem("selectedState");
       const localStoredState = JSON.parse(storedState || "{}") as State;
       if (storedState) {
@@ -45,33 +49,61 @@ const MapPageContent: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [totalCourseWiseStates, setTotalCourseWiseStates] = useState<State[]>([]); // State to store course-wise states
 
-  useEffect(() => {
-    const fetchCoursesWiseStates = async () => {
-      try {
-        const storedCourse = localStorage.getItem("selectedCourse");
-        const localStoredCourse = JSON.parse(storedCourse || "{}") as localStorageCourse;
-        const response = await getCourseWiseInstituteCount(localStoredCourse.id);
+  // Function to get course ID from localStorage or URL
+  const getCourseIdFromStorageOrUrl = (): number | null => {
+    // Try to get from localStorage first
+    const storedCourse = localStorage.getItem("selectedCourse");
+    if (storedCourse) {
+      const parsedCourse = JSON.parse(storedCourse) as localStorageCourse;
+      if (parsedCourse.id) {
+        return parsedCourse.id;
+      }
+    }
+    
+    // If not in localStorage, get from URL
+    if (courseSlug && courses.length > 0) {
+      // Extract course ID from the slug (assuming format like "engineering-2")
+      const courseIdMatch = courseSlug.match(/-(\d+)$/);
+      if (courseIdMatch) {
+        return parseInt(courseIdMatch[1], 10);
+      }
+    }
+    
+    return null;
+  };
 
-        if (Array.isArray(response.data)) {
-          // Transform the data to match the State interface
-          const transformedStates = response.data;
-          setTotalCourseWiseStates(transformedStates);
-        } else {
-          console.error("Error: Response is not an array");
+  useEffect(() => {
+    const handleCourseFromUrl = async () => {
+      const courseId = getCourseIdFromStorageOrUrl();
+      
+      if (courseId) {
+        setCourseId(courseId); // Set the course ID state
+        
+        // Find the course in the available courses
+        const course = courses.find((c) => c.id === courseId);
+        if (course) {
+          setSelectedCourse(course);
         }
-      } catch (error) {
-        console.error("Error fetching courses:", error);
+        
+        try {
+          const response = await getCourseWiseInstituteCount(courseId);
+          if (Array.isArray(response.data)) {
+            setTotalCourseWiseStates(response.data);
+          } else {
+            console.error("Error: Response is not an array");
+          }
+        } catch (error) {
+          console.error("Error fetching course-wise states:", error);
+        }
       }
     };
 
-    fetchCoursesWiseStates();
-  }, []);
+    handleCourseFromUrl();
+  }, [courseSlug, courses, setSelectedCourse]);
 
   const handleStateSelect = (state: string) => {
     setSelectedState(state);
   };
-
-
 
   const handleOpenModal = () => {
     setIsModalOpen(true);
@@ -84,12 +116,11 @@ const MapPageContent: React.FC = () => {
   const handleCourseSelect = async (course: Course) => {
     setSelectedCourse(course); // Update the global selected course
     setIsModalOpen(false); // Close the modal after selection
-    
-    // Update URL with selected course
-    router.push(`/colleges?course=${encodeURIComponent(course.slug)}`);
-    
-    // Fetch new state data for selected course
+    router.push(
+      `/colleges?course=${encodeURIComponent(course.slug)}-${course.id}`
+    ); // Update URL with selected course and include the course ID
     try {
+      // Fetch new state data for selected course
       const response = await getCourseWiseInstituteCount(course.id);
       if (Array.isArray(response.data)) {
         setTotalCourseWiseStates(response.data);
@@ -101,7 +132,6 @@ const MapPageContent: React.FC = () => {
     }
   };
 
-
   return (
     <>
       <div className={styles.topHeader}>
@@ -111,8 +141,8 @@ const MapPageContent: React.FC = () => {
             alt="Back to Course page"
             width={24}
             height={24}
-            />
-          </Link>
+          />
+        </Link>
         <div className={styles.courseAndUser}>
           <span className={styles.choosedCourse} onClick={handleOpenModal}>
             {selectedCourse?.name || "Select a Course"}
@@ -134,32 +164,35 @@ const MapPageContent: React.FC = () => {
           <span>{selectedState}</span>
           <span id={styles.removeState}>
             <Image
-            alt="remove state"
-            src={removeSatteIcon}
-            width={12}
-            height={12}
+              alt="remove state"
+              src={removeSatteIcon}
+              width={12}
+              height={12}
             />
-            </span>
-          </p>
+          </span>
+        </p>
       )}
       <div className={styles.mapContainer}>
         <div className={styles.topFade}></div>
-        <MapChart 
+        <MapChart
           selectedStates={selectedState}
-          onStateClick={handleStateSelect} 
+          onStateClick={handleStateSelect}
           stateData={totalCourseWiseStates}
           isAddingState={isAddingState}
         />
         <div className={styles.bottomFade}></div>
       </div>
       <div>
-          <StateSelector
-            selectedState={selectedState}
-            onStateSelect={handleStateSelect}
-            totalCourseWiseStates={totalCourseWiseStates}
-            selectedCourseSlug={selectedCourse?.slug || ""}
-            isAddingState={isAddingState}
-          />
+        <StateSelector
+          selectedStateName={selectedState}
+          onStateSelect={handleStateSelect}
+          totalCourseWiseStates={totalCourseWiseStates}
+          selectedCourseSlug={selectedCourse?.slug || ""}
+          selectedCourseId={
+            selectedCourse?.id ? selectedCourse.id.toString() : ""
+          }
+          isAddingState={isAddingState}
+        />
       </div>
 
       <SelectCoursePopup
@@ -171,9 +204,9 @@ const MapPageContent: React.FC = () => {
       />
 
       {isAddingState && (
-          <div className={styles.showAnotherStateColleges}>
-            <button>Show Colleges</button>
-          </div>
+        <div className={styles.showAnotherStateColleges}>
+          <button>Show Colleges</button>
+        </div>
       )}
     </>
   );

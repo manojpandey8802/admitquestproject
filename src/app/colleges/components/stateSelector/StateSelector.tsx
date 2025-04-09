@@ -11,24 +11,26 @@ interface State {
 }
 
 interface StateSelectorProps {
-  selectedState: string;
+  selectedStateName: string;
   onStateSelect: (state: string) => void;
   totalCourseWiseStates: State[]; // Array of states
-  selectedCourseSlug: string; // Selected course
+  selectedCourseSlug: string;
+  selectedCourseId: string;
   isAddingState?: boolean;
 }
 
 const StateSelector: React.FC<StateSelectorProps> = ({
-  selectedState,
+  selectedStateName,
   onStateSelect,
   totalCourseWiseStates,
   selectedCourseSlug,
+  selectedCourseId,
   isAddingState,
 }) => {
   const [indianStates, setIndianStates] = useState<State[]>([]);
   const [currentIndex, setCurrentIndex] = useState<number>(-1);
 
-  const stateSlug = selectedState.toLowerCase().replace(/\s+/g, "");
+  const stateSlug = selectedStateName.toLowerCase().replace(/\s+/g, "");
 
   // Update indianStates whenever totalCourseWiseStates changes
   useEffect(() => {
@@ -37,13 +39,13 @@ const StateSelector: React.FC<StateSelectorProps> = ({
 
   // Update the current index whenever selectedState changes
   useEffect(() => {
-    if (selectedState) {
+    if (selectedStateName) {
       const index = indianStates.findIndex(
-        (state) => state.state_name === selectedState
+        (state) => state.state_name === selectedStateName
       );
       setCurrentIndex(index);
     }
-  }, [selectedState, indianStates]);
+  }, [selectedStateName, indianStates]);
 
   // Update local storage whenever currentIndex changes
   useEffect(() => {
@@ -96,7 +98,7 @@ const StateSelector: React.FC<StateSelectorProps> = ({
         <button className={styles.stateNextButton}>Add</button>
       ) : (
         <Link
-          href={`/colleges/${selectedCourseSlug}-${stateSlug}`}
+          href={`/colleges/${selectedCourseSlug}-${stateSlug}?${selectedCourseId}-${indianStates[currentIndex]?.state_id}`}
           className={`${styles.stateNextButton} ${
             indianStates[currentIndex]?.state_name ? styles.nextStep : ""
           }`}

@@ -74,3 +74,52 @@ export interface CollegeDetailsModalProps {
       portals: string[];
     };
   }
+
+
+  export interface instituteTypes {
+    id: number;
+    google_rating: number;
+    institute_rank: [
+      {
+        id: number;
+        out_of: number;
+        rank: number;
+        rankin_body: string;
+        year: number;
+      }
+    ];
+    last_date_to_apply: Date;
+    logo: string;
+    name: string;
+    city_name: string;
+    state_name: string;
+  }
+  
+  export interface StateData {
+    institute_count: number;
+    state_id: number;
+    state_name: string;
+  }
+
+
+  export interface IndiaMapProps {
+    selectedStates: string;
+    onStateClick: (state: string) => void;
+    stateData: Array<{
+      state_name: string;
+      institute_count: number;
+    }>;
+    isAddingState?: boolean;
+  }
+  
+  // Simplified GeoFeature interface
+  export interface GeoFeature {
+    type: string;
+    properties: {
+      name: string;
+    };
+    geometry: {
+      type: string;
+      coordinates: unknown[];
+    };
+  }

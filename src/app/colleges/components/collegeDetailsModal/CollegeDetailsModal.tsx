@@ -9,7 +9,7 @@ import collegeTempLogo from "../../../../../public/images/collegeTempLogo.png";
 import {
   CollegeDetailsModalProps,
   collegeCardTypes,
-} from "./collegeDetailsModalTypes";
+} from "../../colleges";
 import varifiedIcon from "../../../../../public/icons/varified.svg";
 import moreDetailsIcon from "../../../../../public/icons/moreDetails.svg";
 
