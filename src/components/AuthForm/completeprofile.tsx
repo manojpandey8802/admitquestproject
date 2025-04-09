@@ -10,21 +10,19 @@ import { Errorcross } from "@/constants/images";
 import Image from "next/image";
 import { ProfileData } from "../../ types/type"; // or just "@/types" if you have index.ts
 
-
-
 interface CompleteProfileModalProps {
-  handleCompleteProfile: (e: React.FormEvent) => void;
   profileData: ProfileData;
   setProfileData: React.Dispatch<React.SetStateAction<ProfileData>>;
-  setIsSubmitting: React.Dispatch<React.SetStateAction<boolean>>; // ✅ Add this
+  setIsSubmitting: React.Dispatch<React.SetStateAction<boolean>>;
+  error: string; // Add error prop
+  setError: React.Dispatch<React.SetStateAction<string>>; // Add setError prop
+  loading: boolean;
 }
 
-
-
 export default function CompleteProfileModal({
-  handleCompleteProfile,
   setProfileData,
   setIsSubmitting,
+  loading,
 }: CompleteProfileModalProps) {
   const { setSelectedCourse } = useCourse();
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -33,16 +31,14 @@ export default function CompleteProfileModal({
   const [email, setEmail] = useState("");
   const [modalSelectedCourse, setModalSelectedCourse] = useState<Course | null>(null);
   const [errors, setErrors] = useState<{ fullName?: string; email?: string; course?: string }>({});
-  const [loading, setLoading] = useState<boolean>(false);
   const formIsValid =
-  fullName.trim() !== "" &&
-  email.trim() !== "" &&
-  modalSelectedCourse !== null;
-
+    fullName.trim() !== "" &&
+    email.trim() !== "" &&
+    modalSelectedCourse !== null;
 
   useEffect(() => {
     const fetchCourses = async () => {
-      setLoading(true);
+      // setLoading(true);
       try {
         const response = await getAllCourses();
         if (Array.isArray(response.data)) {
@@ -51,7 +47,7 @@ export default function CompleteProfileModal({
           throw new Error("Failed to load courses.");
         }
       } finally {
-        setLoading(false);
+        // setLoading(false);
       }
     };
 
@@ -62,20 +58,18 @@ export default function CompleteProfileModal({
     setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
 
-  const handleFormSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-
+  const handleFormSubmit = () => {
     const newErrors: typeof errors = {};
     if (!fullName.trim()) newErrors.fullName = "Full name is required.";
     if (!email.trim()) newErrors.email = "Email is required.";
     if (!modalSelectedCourse) newErrors.course = "Please select a course.";
-  
+
     if (Object.keys(newErrors).length > 0) {
       console.log("Validation Errors:", newErrors);
       setErrors(newErrors);
       return;
     }
-  
+
     const updatedProfile: ProfileData = {
       fullName,
       email,
@@ -83,12 +77,10 @@ export default function CompleteProfileModal({
         id: modalSelectedCourse?.id ?? 0,
       },
     };
-  
- 
+
     setProfileData(updatedProfile);
     setIsSubmitting(true);
   };
-  
 
   return (
     <>
@@ -101,7 +93,7 @@ export default function CompleteProfileModal({
           value={fullName}
           onChange={(e) => {
             setFullName(e.target.value);
-           
+
             resetFieldError("fullName");
           }}
           className={`${style.inputField} ${errors.fullName ? style.errorBorder : ""}`}
@@ -167,20 +159,19 @@ export default function CompleteProfileModal({
             resetFieldError("course");
             setIsModalOpen(false);
           }}
-          
           selectedCourse={modalSelectedCourse}
           courses={allCourses}
         />
       </div>
 
       <button
-  type="submit"
-  className={style.verifyButton}
-  disabled={loading || !formIsValid}
-  onClick={handleFormSubmit}
->
-  {loading ? "Completing..." : "Complete my Profile"}
-</button>
+        type="submit"
+        className={style.verifyButton}
+        disabled={loading || !formIsValid}
+        onClick={handleFormSubmit}
+      >
+        {loading ? "Completing..." : "Complete my Profile"}
+      </button>
     </>
   );
 }

@@ -1,22 +1,32 @@
 "use client";
-import {useState } from "react";
+
+import { useState, useEffect } from "react";
+import { getSession } from "next-auth/react";
 import Image from "next/image";
 import booksImage from "../../../public/images/books.png";
-import SignupOtpModal from "../AuthForm/SignupOtpModal"
+import SignupOtpModal from "../AuthForm/SignupOtpModal";
+import LogoutButton from "../LogoutButton";
 import styles from "./homePage.module.scss";
 import Link from "next/link";
 import AuthProvider from "../authprovider/AuthProvider";
 import AuthButton from "../authbutton/AuthButton";
 
-
-
 const HomePage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
-  
 
-  
+  useEffect(() => {
+    const checkSession = async () => {
+      const session = await getSession();
+      setIsLoggedIn(!!session); // Set to true if session exists
+    };
+
+    checkSession();
+  }, []);
+
   return (
     <>
       <div className={styles.HomePage}>
@@ -36,25 +46,30 @@ const HomePage = () => {
             priority
           />
           <p>Apply. Earn. Get Admitted.</p>
-          <Link href='/onboarding' className={styles.findButton}>Find Colleges</Link>
-          <AuthProvider>
-            <AuthButton
-              className={styles.alreadyRegister}
-              onClick={handleOpenModal}
+          <Link href="/onboarding" className={styles.findButton}>
+            Find Colleges
+          </Link>
+          {isLoggedIn ? (
+            // Render LogoutButton if user is logged in
+            <LogoutButton />
+          ) : (
+            // Render AuthButton if user is not logged in
+            <AuthProvider>
+              <AuthButton
+                className={styles.alreadyRegister}
+                onClick={handleOpenModal}
+              />
+            </AuthProvider>
+          )}
+
+          {isModalOpen && (
+            <SignupOtpModal
+              mobile=""
+              step={1}
+              isOpen={isModalOpen}
+              onClose={handleCloseModal}
             />
-          </AuthProvider>
-
-
-    
-
-      {isModalOpen && (
-          
-            <SignupOtpModal mobile="123456789"  step={1} isOpen={isModalOpen} onClose={handleCloseModal} />
-         
-        )}
-   
-
-
+          )}
         </div>
       </div>
     </>

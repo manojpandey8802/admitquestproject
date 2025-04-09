@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import style from "../AuthForm/signinUp.module.scss";
 import LoginForm from "../AuthForm/LoginForm";
@@ -12,8 +12,7 @@ import dynamic from "next/dynamic";
 import animationSuccess from "../../../public/images/Success.json";
 import { Errorcross } from "@/constants/images";
 import Image from "next/image";
-import { signIn, useSession } from "next-auth/react";
-import { Course } from "@/components/selectCoursePopup/selectCourse"; // make sure this exists
+import { signIn } from "next-auth/react";
 import { getSession } from "next-auth/react"; // Import getSession
 import { ProfileData } from "../../ types/type"; // or just "@/types" if you have index.ts
 
@@ -58,15 +57,49 @@ export default function SignupOtpModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isResendDisabled, setIsResendDisabled] = useState(false);
 
+  const handleCompleteProfile = useCallback(async () => {
+    setLoading(true);
+
+    try {
+      const session = await getSession();
+      const token = (session as ExtendedSession)?.accessToken || null;
+      if (!token) {
+        setError("Please sign in to continue");
+        return;
+      }
+
+      const { fullName, email, selectedCourse } = profileData;
+
+      if (!selectedCourse || !selectedCourse.id) {
+        alert("Please select a valid course before submitting.");
+        return;
+      }
+
+      const courseId = selectedCourse.id;
+
+      const response = await completeProfile(fullName, email, courseId, token);
+
+      if (response.success) {
+        setVerified(true);
+      } else {
+        console.error("Profile update failed:", response.message);
+        setError("Failed to complete profile. Please try again.");
+      }
+    } catch (err) {
+      console.error("Something went wrong:", err);
+      setError("An unexpected error occurred.");
+    } finally {
+      setLoading(false);
+      setIsSubmitting(false); // reset submission flag
+    }
+  }, [profileData]);
 
   useEffect(() => {
     if (isSubmitting) {
       handleCompleteProfile();
     }
-  }, [isSubmitting]);
-  
-  
-  
+  }, [isSubmitting, handleCompleteProfile]);
+
   // Sync props when they change
   useEffect(() => {
     if (propStep) setStep(propStep);
@@ -198,13 +231,7 @@ export default function SignupOtpModal({
       setLoading(false);
     }
   };
-  
-
-
- 
-
-
-
+// Handle Resend verification
   const handleResendOtp = async () => {
     const storedMobile = localStorage.getItem("user_mobile") || "";
 
@@ -237,48 +264,6 @@ export default function SignupOtpModal({
     }
   };
 
-
-  const handleCompleteProfile = async () => {
-    setLoading(true);
-
-    try {
-      const session = await getSession();
-      const token = (session as ExtendedSession)?.accessToken || null;
-      console.log("tokenkjshsd",token);
-      if (!token) {
-        setError("Please sign in to continue");
-        return;
-      }
-  
-      const { fullName, email, selectedCourse } = profileData;
-  
-      if (!selectedCourse || !selectedCourse.id) {
-        alert("Please select a valid course before submitting.");
-        return;
-      }
-  
-      const courseId = selectedCourse.id;
-  
-      const response = await completeProfile(fullName, email, courseId, token);
-  
-      if (response.success) {
-        setVerified(true);
-      } else {
-        console.error("Profile update failed:", response.message);
-        setError("Failed to complete profile. Please try again.");
-      }
-    } catch (err) {
-      console.error("Something went wrong:", err);
-      setError("An unexpected error occurred.");
-    } finally {
-      setLoading(false);
-      setIsSubmitting(false); // reset submission flag
-    }
-  };
-  
-  
-  
-
   const handleBackClick = () => {
     if (step === 3) {
       router.push("/"); // Redirect to homepage
@@ -301,9 +286,9 @@ export default function SignupOtpModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className={style.topwrap}>
-        {(step === 2 && !verified) || (step === 3) ? (
-        <BackButton onClick={handleBackClick} />
-      ) : null}
+        {(step === 2 || step === 3) && !verified ? (
+          <BackButton onClick={handleBackClick} />
+        ) : null}
         </div>
 
         {verified ? (
@@ -312,6 +297,7 @@ export default function SignupOtpModal({
               display: "flex",
               justifyContent: "center",
               alignItems: "center",
+              flexDirection: "column", 
               width: "100%",
               height: "100%",
               opacity: verified ? 1 : 0,
@@ -319,8 +305,13 @@ export default function SignupOtpModal({
               transition: "opacity 0.5s ease-in-out, transform 0.5s ease-in-out",
             }}
           >
+     
             <DynamicLottie animationData={animationSuccess} loop={false} />
+
+            <p>Login Successful </p>
+            <p>Time to Explore, {profileData?.fullName}</p>
           </div>
+                 
         ) : (
           <>
             <div className={style.topHeader}>
@@ -384,14 +375,13 @@ export default function SignupOtpModal({
 
                 {step === 3 && (
                   <CompleteProfileModal
-                  profileData={profileData}
-                  setProfileData={setProfileData}
-                  
-                  setIsSubmitting={setIsSubmitting}
-                  error={error}
-                  setError={setError}
-                  loading={loading}
-                />
+                    profileData={profileData}
+                    setProfileData={setProfileData}
+                    setIsSubmitting={setIsSubmitting}
+                    error={error} // Pass error prop
+                    setError={setError} // Pass setError prop
+                    loading={loading}
+                  />
                 )}
               </div>
             </form>

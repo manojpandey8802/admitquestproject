@@ -58,6 +58,7 @@ export const authOptions = {
           const data = await res.json();
           token.accessToken = data.accessToken;
           token.accessTokenExpires = currentTime + 60 * 60 * 1000;
+          console.log(res);
         } catch (err) {
           console.error("Token refresh failed:", err);
           token.accessToken = undefined;
