@@ -7,7 +7,7 @@ export default function LogoutButton() {
   const handleLogout = async () => {
     // Clear localStorage if needed
     localStorage.removeItem("user_mobile");
-    await signOut({ callbackUrl: process.env.NEXT_PUBLIC_APP_BASE_URL || "/" }); // Use environment variable or fallback to "/login"
+    await signOut({ callbackUrl: process.env.NEXTAUTH_URL || "/" }); // Use environment variable or fallback to "/login"
   };
 
   return (
