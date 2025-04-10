@@ -1,5 +1,6 @@
 @use "../../styles/utils/mixins";
 
+
 .modalOverlay {
     position: fixed;
     top: 0;
@@ -10,11 +11,17 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    @include mixins.desktop{
-        position: absolute;
-        border-radius: 16px;
+  
+    @include mixins.desktop {
+      border-radius: 16px;
+      position: absolute;
+  
+      &.completeprofilecourse {
+        position: fixed;
+      }
     }
-}
+  }
+  
 
 .modalContent {
     background: #131313;

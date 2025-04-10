@@ -1,0 +1,198 @@
+'use client';
+
+import { useState, useEffect } from "react";
+import style from "../AuthForm/signinUp.module.scss";
+import SelectCoursePopup from "../../components/selectCoursePopup/SelectCoursePopup";
+import { Course } from "../../components/selectCoursePopup/selectCourse";
+import { useCourse } from "@/context/CourseContext";
+import { getAllCourses } from "@/api/services/courses";
+import { Errorcross } from "@/constants/images";
+import Image from "next/image";
+import { ProfileData } from "../../ types/type";
+
+interface CompleteProfileModalProps {
+  profileData: ProfileData;
+  setProfileData: React.Dispatch<React.SetStateAction<ProfileData>>;
+  setIsSubmitting: React.Dispatch<React.SetStateAction<boolean>>;
+  error: string;
+  setError: React.Dispatch<React.SetStateAction<string>>;
+  loading: boolean;
+}
+
+export default function CompleteProfileModal({
+  setProfileData,
+  setIsSubmitting,
+  loading,
+}: CompleteProfileModalProps) {
+  const { setSelectedCourse } = useCourse();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [allCourses, setAllCourses] = useState<Course[]>([]);
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [modalSelectedCourse, setModalSelectedCourse] = useState<Course | null>(null);
+  const [errors, setErrors] = useState<{ fullName?: string; email?: string; course?: string }>({});
+
+  useEffect(() => {
+    const fetchCourses = async () => {
+      try {
+        const response = await getAllCourses();
+        if (Array.isArray(response.data)) {
+          setAllCourses(response.data);
+        } else {
+          throw new Error("Failed to load courses.");
+        }
+      } catch (err) {
+        console.error("Error fetching courses:", err);
+      }
+    };
+
+    fetchCourses();
+  }, []);
+
+  const validateField = (field: keyof typeof errors, value: string) => {
+    let error = "";
+
+    if (field === "fullName") {
+      if (/\d/.test(value)) {
+        error = "Full name must not contain numbers.";
+      }
+    }
+
+    if (field === "email") {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(value)) {
+        error = "Invalid email format.";
+      }
+    }
+
+
+    setErrors((prev) => ({ ...prev, [field]: error }));
+  };
+
+  const validateForm = () => {
+    const newErrors: typeof errors = {};
+
+    // Validate full name
+    if (/\d/.test(fullName)) {
+      newErrors.fullName = "Full name must not contain numbers.";
+    }
+
+    // Validate email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      newErrors.email = "Invalid email format.";
+    }
+
+    // Validate course selection
+    if (!modalSelectedCourse || modalSelectedCourse.name === "Select course") {
+      newErrors.course = "Please select a valid course.";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0; // Return true if no errors
+  };
+
+  const handleFormSubmit = () => {
+    if (!validateForm()) {
+      return; // Stop submission if validation fails
+    }
+
+    const updatedProfile: ProfileData = {
+      fullName,
+      email,
+      selectedCourse: {
+        id: modalSelectedCourse?.id ?? 0,
+      },
+    };
+
+    setProfileData(updatedProfile);
+    setIsSubmitting(true);
+  };
+
+  return (
+    <>
+      {/* Full Name Field */}
+      <div className={style.inputmidWrapper}>
+        <label className={style.label}>Your full name*</label>
+        <input
+          type="text"
+          placeholder="Full Name"
+          value={fullName}
+          onChange={(e) => {
+            setFullName(e.target.value);
+            validateField("fullName", e.target.value); // Dynamically validate
+          }}
+          className={`${style.inputField} ${errors.fullName ? style.errorBorder : ""}`}
+        />
+        {errors.fullName && (
+          <span className={style.errorprofileIcon}>
+            <Image src={Errorcross} alt="ErrorIcon" priority />
+          </span>
+        )}
+        {errors.fullName && <p className={style.errorMessage}>{errors.fullName}</p>}
+      </div>
+
+      {/* Email Field */}
+      <div className={style.inputmidWrapper}>
+        <label className={style.label}>Your email address*</label>
+        <input
+          type="email"
+          placeholder="Email Address"
+          value={email}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            validateField("email", e.target.value); // Dynamically validate
+          }}
+          className={`${style.inputField} ${errors.email ? style.errorBorder : ""}`}
+        />
+        {errors.email && (
+          <span className={style.errorprofileIcon}>
+            <Image src={Errorcross} alt="ErrorIcon" priority />
+          </span>
+        )}
+        {errors.email && <p className={style.errorMessage}>{errors.email}</p>}
+      </div>
+
+      {/* Course Selection Field */}
+      <div className={style.inputmidWrapper}>
+        <label className={style.label}>Which course are you interested in?*</label>
+        <ul
+          className={`${style.selectcourse} ${errors.course ? style.errorBorder : ""}`}
+          onClick={() => {
+            setIsModalOpen(true);
+            validateField("course", ""); // Dynamically validate
+          }}
+        >
+          <li>{modalSelectedCourse ? modalSelectedCourse.name : "Select course"}</li>
+        </ul>
+        {errors.course && (
+          <span className={style.errorprofileIcon}>
+            <Image src={Errorcross} alt="ErrorIcon" priority />
+          </span>
+        )}
+        {errors.course && <p className={style.errorMessage}>{errors.course}</p>}
+
+        <SelectCoursePopup
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          onCourseSelect={(course: Course) => {
+            setModalSelectedCourse(course);
+            setSelectedCourse(course);
+            validateField("course", ""); // Dynamically validate
+          }}
+          selectedCourse={modalSelectedCourse}
+          courses={allCourses}
+        />
+      </div>
+
+      <button
+        type="submit"
+        className={style.verifyButton}
+        disabled={loading || !fullName.trim() || !email.trim() || !modalSelectedCourse}
+        onClick={handleFormSubmit}
+      >
+        {loading ? "Completing..." : "Complete my Profile"}
+      </button>
+    </>
+  );
+}
