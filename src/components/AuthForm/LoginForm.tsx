@@ -26,8 +26,8 @@ export default function LoginForm({ mobile, setMobile, error, setError, handleSu
 
 
   const handleResetError = () => {
-    setMobile("");  // ✅ Clear input field
-    setError("");   // ✅ Remove error message
+    setMobile(""); 
+    setError("");  
   };
   
 

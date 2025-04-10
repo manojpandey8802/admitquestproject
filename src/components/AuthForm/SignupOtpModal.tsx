@@ -16,7 +16,6 @@ import { signIn } from "next-auth/react";
 import { getSession } from "next-auth/react"; // Import getSession
 import { ProfileData } from "../../ types/type"; // or just "@/types" if you have index.ts
 
-
 const DynamicLottie = dynamic(() => import("lottie-react"), { ssr: false });
 
 interface SignupOtpProps {
@@ -81,11 +80,11 @@ export default function SignupOtpModal({
       if (response.success) {
         setVerified(true);
       } else {
-        console.error("Profile update failed:", response.message);
+        
         setError("Failed to complete profile. Please try again.");
       }
     } catch (err) {
-      console.error("Something went wrong:", err);
+      
       setError("An unexpected error occurred.");
     } finally {
       setLoading(false);
@@ -204,7 +203,7 @@ export default function SignupOtpModal({
       if (result?.ok) {
         const studentData = response?.data?.student;
   
-        console.log("StudentData:", studentData);
+        
         const emailMissing = !studentData?.email?.trim();
         const nameMissing = !studentData?.name?.trim();
         const courseMissing = !studentData?.course_id;
@@ -223,7 +222,7 @@ export default function SignupOtpModal({
       }
   
     } catch (err) {
-      console.error("OTP Verification failed", err);
+      
       setError("Invalid OTP<br> Please retry with correct OTP");
     } finally {
       setLoading(false);
@@ -233,7 +232,7 @@ export default function SignupOtpModal({
   const handleResendOtp = async () => {
     if (isResendDisabled) {
       setError(`Please wait ${timer} seconds before requesting a new OTP`);
-      return; //  Don’t call API
+      return; // Prevent API call if button is disabled
     }
 
     const storedMobile = localStorage.getItem("user_mobile") || "";
@@ -246,7 +245,7 @@ export default function SignupOtpModal({
       await resendOtp({ mobile: storedMobile });
 
       setIsResendDisabled(true);
-      setTimer(60); // start countdown
+      setTimer(60); // Start countdown
 
       const countdown = setInterval(() => {
         setTimer((prevTimer) => {
@@ -258,9 +257,14 @@ export default function SignupOtpModal({
           return prevTimer - 1;
         });
       }, 1000);
-    } catch (err: unknown) {
-      console.error("Failed to resend OTP:", err);
-      setError(err instanceof Error ? err.message : "An unexpected error occurred.");
+
+      setError(""); // Clear any previous error
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message); // Display the error message from the API
+      } else {
+        setError("An unexpected error occurred."); // Handle non-Error types
+      }
     }
   };
 
@@ -269,7 +273,9 @@ export default function SignupOtpModal({
     if (step === 3) {
       router.push("/"); // Redirect to homepage
     } else if (step === 2) {
-      router.push("/login"); // Redirect to login page if on verification step
+      setMobile("");  
+      setError("");  
+      router.push("/login");
     } else {
       setStep(1);
     }

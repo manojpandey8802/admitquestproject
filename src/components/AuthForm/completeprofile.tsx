@@ -65,11 +65,6 @@ export default function CompleteProfileModal({
       }
     }
 
-    if (field === "course") {
-      if (!modalSelectedCourse || modalSelectedCourse.name === "Select course") {
-        error = "Please select a valid course.";
-      }
-    }
 
     setErrors((prev) => ({ ...prev, [field]: error }));
   };

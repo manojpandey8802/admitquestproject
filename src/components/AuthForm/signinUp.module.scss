@@ -286,3 +286,19 @@
   @include mixins.warningMessage();
 }
 
+.disabledButton {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+.activeButton {
+  background-color: #007bff;
+  cursor: pointer;
+}
+
+.errorMessage {
+  color: red;
+  font-size: 14px;
+  margin-top: 8px;
+}
+

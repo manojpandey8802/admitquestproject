@@ -34,7 +34,7 @@ export default function LoginPage() {
     <>
       {isModalOpen && (
         <SignupOtpModal
-         mobile="9876543210"
+         mobile=""
           isOpen={isModalOpen}
           onClose={handleClose}
         />
