@@ -49,7 +49,7 @@ const StartApplication = () => {
       return;
     } else {
       router.push(
-        `/colleges?course=${encodeURIComponent(selectedCourse.slug)}`
+        `/colleges?course=${encodeURIComponent(selectedCourse.slug)}-${selectedCourse.id}`
       );
     }
   };
@@ -118,10 +118,7 @@ const StartApplication = () => {
                 e.preventDefault();
                 handleStartClick();
               }}
-              href={{
-                pathname: "/colleges",
-                query: { course: selectedCourse?.name },
-              }}
+              href={`/colleges?course=${selectedCourse ? encodeURIComponent(selectedCourse.slug) : ''}-${selectedCourse ? selectedCourse.id : ''}`}
             >
               Start
             </Link>

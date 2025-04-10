@@ -129,10 +129,12 @@
     padding: 16px;
     position: absolute;
     left: 0;
+    right: 0;
     bottom: 0;
     border-radius: 16px 16px 0 0;
     border: 2px solid #3B3B3B;
     background: #2A2A2A;
+    z-index: 10;
 }
 
 .collegeDetailsModalDiv {
@@ -254,7 +256,8 @@
 
 #collegeFeaturesDetails{
     @include mixins.modalDesign();
-   
+    z-index: 11;
+    max-height: 480px;
     h3{
         @include mixins.font(24px,500);
         margin-bottom: 16px;
@@ -276,6 +279,7 @@
 
             .featureTypesDiv{
                 display: flex;
+                flex-wrap: wrap;
                 gap: 8px;
 
                 span{
@@ -299,5 +303,21 @@
                 }
             }
         }
+    }
+}
+
+
+.fadeLayer{
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 9;
+    border-radius: 16px;
+
+    &.collegeDetailsModalFadeLayer{
+        z-index: 10;
     }
 }

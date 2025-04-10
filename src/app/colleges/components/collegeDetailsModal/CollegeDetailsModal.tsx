@@ -9,9 +9,16 @@ import collegeTempLogo from "../../../../../public/images/collegeTempLogo.png";
 import {
   CollegeDetailsModalProps,
   collegeCardTypes,
-} from "./collegeDetailsModalTypes";
+} from "../../colleges";
 import varifiedIcon from "../../../../../public/icons/varified.svg";
 import moreDetailsIcon from "../../../../../public/icons/moreDetails.svg";
+
+interface localStorageCourse {
+  display_name: string;
+  id: number;
+  name: string;
+  short_name: string;
+}
 
 const CollegeDetailsModal = ({
   instituteId,
@@ -20,25 +27,59 @@ const CollegeDetailsModal = ({
   const [collegeCardData, setCollegeCardData] =
     useState<collegeCardTypes | null>(null);
   const [isFeatureModalOpen, setIsFeatureModalOpen] = useState(false);
+  const [localStoredCourse, setLocalStoredCourse] = useState<number | null>(null);
   const course = useCourse();
   const courseID = course.selectedCourse?.id;
 
   // Fetch College DATA from API
   useEffect(() => {
     const fetchCollegeCardDetails = async () => {
-      if (!instituteId || !courseID) return;
+      try {
+        // First try to get from context
+        if (courseID) {
+          console.log("Using courseID from context:", courseID);
+          setLocalStoredCourse(courseID);
+        } else {
+          // If not in context, try localStorage
+          console.log("CourseID not in context, trying localStorage");
+          const storedCourse = localStorage.getItem("selectedCourse");
+          console.log("Stored course from localStorage:", storedCourse);
+          
+          if (storedCourse) {
+            const parsedCourse = JSON.parse(storedCourse) as localStorageCourse;
+            console.log("Parsed course from localStorage:", parsedCourse);
+            
+            if (parsedCourse && parsedCourse.id) {
+              console.log("Setting localStoredCourse from localStorage:", parsedCourse.id);
+              setLocalStoredCourse(parsedCourse.id);
+            }
+          }
+        }
+      } catch (error) {
+        console.error("Error parsing selectedCourse from localStorage:", error);
+      }
+      
+      // Use either courseID from context or localStoredCourse
+      const effectiveCourseId = courseID || localStoredCourse;
+      console.log("Effective course ID to use:", effectiveCourseId);
+      
+      if (!instituteId || !effectiveCourseId) {
+        console.log("Missing instituteId or effectiveCourseId, cannot fetch data");
+        return;
+      }
 
       try {
-        const response = await getCollegeCardDetails(courseID, instituteId);
+        console.log("Fetching college card details with courseID:", effectiveCourseId, "and instituteId:", instituteId);
+        const response = await getCollegeCardDetails(effectiveCourseId, instituteId);
         setCollegeCardData(response.data);
-        console.log(JSON.stringify(response.data.rankings));
+        console.log("College card data fetched successfully");
       } catch (error) {
-        console.error("Error fetching courses:", error);
+        console.error("Error fetching college card details:", error);
       }
     };
 
     fetchCollegeCardDetails();
-  }, [instituteId, courseID]);
+  }, [instituteId, courseID, localStoredCourse]);
 
   const handleFeatureModal = () => {
     setIsFeatureModalOpen(true);
@@ -176,6 +217,8 @@ const CollegeDetailsModal = ({
       </div>
 
       {isFeatureModalOpen && (
+        <>
+
         <div id={styles.collegeFeaturesDetails}>
           <div className={styles.modalDiv}>
             <button
@@ -273,7 +316,11 @@ const CollegeDetailsModal = ({
             </div>
           </div>
         </div>
+      <div className={`${styles.fadeLayer} ${styles.collegeDetailsModalFadeLayer}`}></div>
+
+        </>
       )}
+      <div className={styles.fadeLayer}></div>
     </>
   );
 };

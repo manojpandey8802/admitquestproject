@@ -2,28 +2,7 @@
 import { useEffect, useRef } from 'react';
 import * as d3 from 'd3';
 import styles from './MapChart.module.scss';
-
-interface IndiaMapProps {
-  selectedStates: string;
-  onStateClick: (state: string) => void;
-  stateData: Array<{
-    state_name: string;
-    institute_count: number;
-  }>;
-  isAddingState?: boolean;
-}
-
-// Simplified GeoFeature interface
-interface GeoFeature {
-  type: string;
-  properties: {
-    name: string;
-  };
-  geometry: {
-    type: string;
-    coordinates: unknown[];
-  };
-}
+import { IndiaMapProps, GeoFeature } from '@/app/colleges/colleges';
 
 const MapChart = ({ selectedStates, onStateClick, stateData, isAddingState = false }: IndiaMapProps) => {
   const svgRef = useRef<SVGSVGElement>(null);

@@ -1,66 +1,72 @@
+"use client";
 import styles from "./CollegeListing.module.scss";
 import Image from "next/image";
 import { getInstituteList } from "@/api/services/instituteList";
 import { useEffect, useState } from "react";
-import { useCourse } from "@/context/CourseContext";
 import CollegeDetailsModal from "../collegeDetailsModal/CollegeDetailsModal";
-
-interface institute {
-  id: number;
-  google_rating: number;
-  institute_rank: [
-    {
-      id: number;
-      out_of: number;
-      rank: number;
-      rankin_body: string;
-      year: number;
-    }
-  ];
-  last_date_to_apply: Date;
-  logo: string;
-  name: string;
-  city_name: string;
-  state_name: string;
-}
+import { useCourse } from "@/context/CourseContext";
+import { getCourseWiseInstituteCount } from "@/api/services/coursewiseinstitutes";
+import { instituteTypes, StateData } from "@/app/colleges/colleges";
 
 const CollegeListing = () => {
-  const [instituteList, setInstituteList] = useState<institute[]>([]); // State to store remaining courses for modal
-  const [selectedInstituteId, setSelectedInstituteId] = useState<number | null>(null);
-  const course = useCourse(); // Use the custom hook
-  const courseID = course.selectedCourse?.id; // Get the selected course ID from context
+  const [instituteList, setInstituteList] = useState<instituteTypes[]>([]);
+  const [selectedInstituteId, setSelectedInstituteId] = useState<number | null>(
+    null
+  );
+  const { courses } = useCourse(); // Use courses from context
+  const [courseID, setCourseID] = useState<string | null>(null);
+  const [stateIDs, setStateIDs] = useState<string[]>([]);
+  // Add effect to store matching course in localStorage
+  useEffect(() => {
+    if (courseID && courses && courses.length > 0) {
+      const matchingCourse = courses.find(
+        (course) => course.id.toString() === courseID
+      );
+      if (matchingCourse) {
+        localStorage.setItem("selectedCourse", JSON.stringify(matchingCourse));
+      }
+    }
+  }, [courseID, courses]);
 
-  console.log(course.selectedCourse?.id); // Log the selected course
+  useEffect(() => {
+    // Get URL parameters from the current URL
+    const pathname = window.location.pathname;
+    const parts = pathname.split("/").filter(Boolean);
+
+    if (parts.length > 0) {
+      // Extract the query part after the question mark
+      const queryPart = window.location.search.substring(1); // Remove the '?' character
+
+      if (queryPart) {
+        const [courseIdPart, stateIdsPart] = queryPart.split("-");
+        setCourseID(courseIdPart);
+        setStateIDs(stateIdsPart ? stateIdsPart.split(",") : []);
+      }
+    }
+  }, []);
+
   useEffect(() => {
     const fetchInstituteList = async () => {
       try {
-        const selectedState = localStorage.getItem("selectedState");
-        const stateID = selectedState
-          ? JSON.parse(selectedState).state_id
-          : null; // Parse object and get id
-        console.log("State ID:", stateID); // Log the state ID
-
-        if (!courseID || !stateID) {
-          console.error(
-            "Error: courseID or stateID not found in local storage"
-          );
+        if (!courseID || stateIDs.length === 0) {
+          console.error("Error: courseID or stateIDs not found in URL");
           return;
         }
 
         const response = await getInstituteList({
-          courseID,
-          stateID,
+          courseID: Number(courseID),
+          stateID: stateIDs.map(Number)[0], // Assuming the function expects a single number for stateID
           page: null,
-          limit: 30,
+          limit: 200,
           minFee: null,
           maxFee: null,
           roiMin: null,
           roiMax: null,
-          examId: null
+          examId: null,
         });
+
         if (Array.isArray(response.data)) {
-          console.log(response.data[0].institutes);
-          setInstituteList(response.data[0].institutes); // Remaining courses for modal
+          setInstituteList(response.data[0].institutes);
         } else {
           console.error("Error: Response is not an array");
         }
@@ -69,8 +75,38 @@ const CollegeListing = () => {
       }
     };
 
-    fetchInstituteList();
-  }, [courseID]);
+    if (courseID && stateIDs.length > 0) {
+      fetchInstituteList();
+    }
+  }, [courseID, stateIDs]);
+
+  useEffect(() => {
+    const fetchStateWiseInstituteCount = async (courseID: number) => {
+      try {
+        const response = await getCourseWiseInstituteCount(courseID);
+        if (Array.isArray(response.data)) {
+          // Check if any state ID matches and store in localStorage
+          if (stateIDs.length > 0) {
+            const matchingState = response.data.find((state: StateData) =>
+              stateIDs.includes(state.state_id.toString())
+            );
+
+            if (matchingState) {
+              localStorage.setItem("selectedState",JSON.stringify(matchingState));
+            }
+          }
+        } else {
+          console.error("Error: Response is not an array");
+        }
+      } catch (error) {
+        console.error("Error fetching courses:", error);
+      }
+    };
+
+    if (courseID) {
+      fetchStateWiseInstituteCount(Number(courseID));
+    }
+  }, [courseID, stateIDs]);
 
   return (
     <>
@@ -81,11 +117,13 @@ const CollegeListing = () => {
         </div>
 
         <div className={styles.collegeListingParent}>
-          {instituteList.slice(0,6).map((institute) => (
+          {instituteList.slice(0, 6).map((institute) => (
             <div
-              className={
-                `${styles.collegeListingDiv} ${institute.last_date_to_apply !== null ? styles.lastDateHighlight : ''}`
-              }
+              className={`${styles.collegeListingDiv} ${
+                institute.last_date_to_apply !== null
+                  ? styles.lastDateHighlight
+                  : ""
+              }`}
               key={institute.id}
               onClick={() => setSelectedInstituteId(institute.id)}
             >
@@ -128,19 +166,17 @@ const CollegeListing = () => {
                 height={24}
               />
               {institute.last_date_to_apply !== null && (
-              <p className={styles.lastDate}>Last date to apply 23rd Feb</p> 
+                <p className={styles.lastDate}>Last date to apply 23rd Feb</p>
               )}
             </div>
           ))}
         </div>
       </div>
 
-      
-      <CollegeDetailsModal 
-        instituteId={selectedInstituteId} 
-        onClose={() => setSelectedInstituteId(null)} 
+      <CollegeDetailsModal
+        instituteId={selectedInstituteId}
+        onClose={() => setSelectedInstituteId(null)}
       />
-
     </>
   );
 };
