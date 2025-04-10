@@ -11,13 +11,38 @@ const CollegesPage = () => {
   const [stateName, setStateName] = useState("");
   const router = useRouter();
 
-  useEffect(() => {
-    const storedState = localStorage.getItem("selectedState");
-    const localStoredState = JSON.parse(storedState || "{}");
-    if (storedState) {
-      setStateName(localStoredState.state_name);
+  // Recursive function to get state name from localStorage
+  const getStateNameFromStorage = (attempts = 0, maxAttempts = 10, delay = 100) => {
+    try {
+      const storedState = localStorage.getItem("selectedState");
+      if (storedState) {
+        const localStoredState = JSON.parse(storedState);
+        if (localStoredState && localStoredState.state_name) {
+          setStateName(localStoredState.state_name);
+          return true; // Success
+        }
+      }
+      
+      // If we haven't found the state name yet and haven't exceeded max attempts
+      if (attempts < maxAttempts) {
+        setTimeout(() => {
+          getStateNameFromStorage(attempts + 1, maxAttempts, delay);
+        }, delay);
+        return false; // Still trying
+      } else {
+        console.log(`Failed to get state name after ${maxAttempts} attempts`);
+        return false; // Failed after max attempts
+      }
+    } catch (error) {
+      console.error("Error in getStateNameFromStorage:", error);
+      return false; // Error occurred
     }
-  },[]);
+  };
+
+  useEffect(() => {
+    // Start the recursive function to get state name
+    getStateNameFromStorage();
+  }, []);
 
   const handleAddState = () => {
     router.push(`/colleges?addState=true`);
