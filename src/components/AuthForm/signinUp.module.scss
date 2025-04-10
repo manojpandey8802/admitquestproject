@@ -1,0 +1,304 @@
+@use "../../styles/utils/mixins";
+@use "../../styles/utils/variables";
+
+.modalOverlay {
+  position: fixed;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  bottom: 0;
+  z-index: 99;
+
+  @include mixins.desktop {
+   position: absolute;
+  }
+}
+
+  
+ .modalContent {
+  max-width: inherit !important;
+  margin: 0;
+  position: absolute;
+  right: 0;
+  left: 0;
+  bottom: 0;
+  height: auto;
+  box-shadow: 0px -4px 16px 0px rgba(0, 0, 0, 0.8);
+  border-radius: 24px 24px 0px 0px;
+  background: #111;
+  padding: 16px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(100%);
+  animation-fill-mode: forwards;
+
+ 
+
+  &.active {
+    animation: slideUp 0.4s ease-out forwards;
+  }
+
+  &.closing {
+    animation: slideDown 0.4s ease-out forwards;
+  }
+
+    
+
+}
+
+.loginmodal{
+  height: 100%;
+}
+
+
+
+.verificationmodal{
+  height: 100%;
+}
+
+// Slide up animation (open)
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+// Slide down animation (close)
+@keyframes slideDown {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+}
+
+
+  .topwrap{
+    padding-bottom: 32px;
+  }
+  
+  .topHeader {
+    text-align: left;
+
+
+    h3{
+        color: #fff;
+        font-size: 24px;
+        font-weight: 500;
+         line-height: 32px;
+         margin-bottom: 12px;
+ 
+    }
+    p {
+      font-size: 14px;
+      font-weight: 400;
+      line-height: normal;
+      color: #FFF;
+      margin-top: 0px!important;
+    }
+  }
+  
+  .inputWrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 16px;
+   
+    .inputgroup{
+          display: grid;
+          gap: 8px;
+          grid-template-columns: 68px 1fr;
+          padding-top: 32px;
+          height: 116px;
+      
+        .countryCode {
+            @include mixins.input($padding: 16px 10px);
+            width: 70px;
+            height: 53px;
+            cursor: pointer;
+          }  
+   
+
+      }
+
+      .errorMessage{
+        @include mixins.errorMessage;
+        text-align: left;
+      }
+ 
+
+      .otpinputwrap{
+        display: flex;
+        gap: 20px; /* Adjust gap size */
+        padding-top:32px;
+        .otpInput{
+            display: inline-block;
+            @include mixins.input($padding: 16px 10px, $bg-color: #F7F8F9, $text-color : #000, $font-size: 22px);
+            width: 70px;
+            height: 60px;
+            text-align: center;
+            font-weight: 700;           
+    
+
+            &:focus{
+              outline: none;
+            }
+          }
+      }
+
+      .verifyButton{
+        @include mixins.button();
+        display: block;
+        width: auto;
+
+        &:disabled{
+            @include mixins.button($backgroundColor: #1E232C);
+            width: auto;
+            display: block;
+        }
+      }
+      
+  }
+  
+  .inputmidWrapper{
+    position: relative;
+    width: 100%;
+    .inputField {
+      @include mixins.input();
+      width: 100%;
+      &:focus{
+        outline: none;
+      }
+    }
+
+    .selectcourse{
+      @include mixins.input();
+      text-align: left;
+      list-style-type: none;
+      width: 100%;
+      &:focus{
+        outline: none;
+      }
+    }
+
+    label{
+      text-align: left;
+      display: flex;
+      padding-bottom: 8px
+    }
+  
+
+ 
+    .errorIcon{
+      @include mixins.errorIcon(16px, 16px, auto, auto); 
+      cursor: pointer;
+    }
+
+
+ 
+    .errorBorder{
+      @include mixins.errorBorder;
+    }
+
+   
+
+  
+  } 
+
+
+
+  .errorprofileIcon{
+    @include mixins.errorIcon(47px, 16px, auto, auto); 
+    cursor: pointer;
+  }
+  
+  .submitButton {
+    @include mixins.button();
+    display: block;
+    width: auto;
+
+  }
+
+  .resendOtp{
+    position: absolute;
+    bottom: 0;
+    text-align: center;
+    left: 0px;
+    right: 0px;
+    span{
+         color: variables.$primaryBrands;
+         cursor: pointer;
+    }
+  }
+  
+  // Animations
+  @keyframes slideDown {
+    from {
+      transform: translateY(-20px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+
+  .lottiecenter {
+    div{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;  
+    min-height: 200px;
+    opacity: 0;
+    transition: opacity 0.5s ease-in-out;
+    }
+}
+
+.showLottie {
+  div{
+    opacity: 1;
+  }
+    
+}
+
+
+.otpWarning{
+  @include mixins.warningMessage();
+}
+
+.disabledButton {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+.activeButton {
+  background-color: #007bff;
+  cursor: pointer;
+}
+
+.errorMessage {
+  color: red;
+  font-size: 14px;
+  margin-top: 8px;
+}
+
