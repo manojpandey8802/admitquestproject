@@ -84,7 +84,7 @@ export default function SignupOtpModal({
         setError("Failed to complete profile. Please try again.");
       }
     } catch (err) {
-      
+      console.log(err)
       setError("An unexpected error occurred.");
     } finally {
       setLoading(false);
@@ -222,7 +222,7 @@ export default function SignupOtpModal({
       }
   
     } catch (err) {
-      
+      console.log(err)
       setError("Invalid OTP<br> Please retry with correct OTP");
     } finally {
       setLoading(false);

@@ -28,7 +28,7 @@ interface localStorageCourse {
 const MapPageContent: React.FC = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const isAddingState = searchParams.get('addState') === 'true';
+  const isAddingState = searchParams?.get('addState') === 'true';
   const { selectedCourse, setSelectedCourse, courses } = useCourse(); // Use context
   const [selectedState, setSelectedState] = useState(""); // Initialize with an empty string
 
