@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, Suspense, useCallback } from "react";
 import MapChart from "./components/mapDetails/MapChart";
 import styles from "./components/mapDetails/MapChart.module.scss";
 import Image from "next/image";
@@ -15,14 +15,8 @@ import removeSatteIcon from "../../../public/icons/removeState.svg";
 interface State {
   state_id: number;
   state_name: string;
+  state_slug: string;
   institute_count: number;
-}
-
-interface localStorageCourse {
-  display_name: string;
-  id: number;
-  name: string;
-  short_name: string;
 }
 
 const MapPageContent: React.FC = () => {
@@ -32,9 +26,9 @@ const MapPageContent: React.FC = () => {
   const courseSlug = searchParams.get("course"); // Get course slug from URL
   const { selectedCourse, setSelectedCourse, courses } = useCourse(); // Use context
   const [selectedState, setSelectedState] = useState(""); // Initialize with an empty string
-  const [courseId, setCourseId] = useState<number | null>(null); // State to store course ID
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [totalCourseWiseStates, setTotalCourseWiseStates] = useState<State[]>([]); // State to store course-wise states
 
-  console.log(courseId);
   useEffect(() => {
     if (typeof window !== "undefined") {
       // Ensure this runs only on the client side
@@ -46,20 +40,8 @@ const MapPageContent: React.FC = () => {
     }
   }, []);
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [totalCourseWiseStates, setTotalCourseWiseStates] = useState<State[]>([]); // State to store course-wise states
-
   // Function to get course ID from localStorage or URL
-  const getCourseIdFromStorageOrUrl = (): number | null => {
-    // Try to get from localStorage first
-    const storedCourse = localStorage.getItem("selectedCourse");
-    if (storedCourse) {
-      const parsedCourse = JSON.parse(storedCourse) as localStorageCourse;
-      if (parsedCourse.id) {
-        return parsedCourse.id;
-      }
-    }
-    
+  const getCourseIdFromUrl = useCallback((): number | null => {    
     // If not in localStorage, get from URL
     if (courseSlug && courses.length > 0) {
       // Extract course ID from the slug (assuming format like "engineering-2")
@@ -68,17 +50,14 @@ const MapPageContent: React.FC = () => {
         return parseInt(courseIdMatch[1], 10);
       }
     }
-    
     return null;
-  };
+  }, [courseSlug, courses]);
 
   useEffect(() => {
     const handleCourseFromUrl = async () => {
-      const courseId = getCourseIdFromStorageOrUrl();
-      
+      const courseId = getCourseIdFromUrl();
+
       if (courseId) {
-        setCourseId(courseId); // Set the course ID state
-        
         // Find the course in the available courses
         const course = courses.find((c) => c.id === courseId);
         if (course) {
@@ -87,8 +66,8 @@ const MapPageContent: React.FC = () => {
         
         try {
           const response = await getCourseWiseInstituteCount(courseId);
-          if (Array.isArray(response.data)) {
-            setTotalCourseWiseStates(response.data);
+          if (Array.isArray(response.data.states)) {
+            setTotalCourseWiseStates(response.data.states);
           } else {
             console.error("Error: Response is not an array");
           }
@@ -99,7 +78,7 @@ const MapPageContent: React.FC = () => {
     };
 
     handleCourseFromUrl();
-  }, [courseSlug, courses, setSelectedCourse]);
+  }, [getCourseIdFromUrl, setSelectedCourse, courses]);
 
   const handleStateSelect = (state: string) => {
     setSelectedState(state);
@@ -122,8 +101,8 @@ const MapPageContent: React.FC = () => {
     try {
       // Fetch new state data for selected course
       const response = await getCourseWiseInstituteCount(course.id);
-      if (Array.isArray(response.data)) {
-        setTotalCourseWiseStates(response.data);
+      if (Array.isArray(response.data.states)) {
+        setTotalCourseWiseStates(response.data.states);
       } else {
         console.error("Error: Response is not an array");
       }
@@ -147,7 +126,10 @@ const MapPageContent: React.FC = () => {
           <span className={styles.choosedCourse} onClick={handleOpenModal}>
             {selectedCourse?.name || "Select a Course"}
           </span>
-          <div className={styles.userLogin}>
+          <Link 
+          className={styles.userLogin}
+          href="/login"
+          >
             <Image
               src="./icons/userIcon.svg"
               alt="user Icon"
@@ -155,7 +137,7 @@ const MapPageContent: React.FC = () => {
               height={32}
               priority
             />
-          </div>
+          </Link>
         </div>
       </div>
       <p className={styles.choosedState}>Select preferred State/UT</p>

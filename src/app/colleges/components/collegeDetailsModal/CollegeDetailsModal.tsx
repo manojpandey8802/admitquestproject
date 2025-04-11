@@ -37,20 +37,15 @@ const CollegeDetailsModal = ({
       try {
         // First try to get from context
         if (courseID) {
-          console.log("Using courseID from context:", courseID);
           setLocalStoredCourse(courseID);
         } else {
           // If not in context, try localStorage
-          console.log("CourseID not in context, trying localStorage");
           const storedCourse = localStorage.getItem("selectedCourse");
-          console.log("Stored course from localStorage:", storedCourse);
           
           if (storedCourse) {
             const parsedCourse = JSON.parse(storedCourse) as localStorageCourse;
-            console.log("Parsed course from localStorage:", parsedCourse);
             
             if (parsedCourse && parsedCourse.id) {
-              console.log("Setting localStoredCourse from localStorage:", parsedCourse.id);
               setLocalStoredCourse(parsedCourse.id);
             }
           }
@@ -61,18 +56,14 @@ const CollegeDetailsModal = ({
       
       // Use either courseID from context or localStoredCourse
       const effectiveCourseId = courseID || localStoredCourse;
-      console.log("Effective course ID to use:", effectiveCourseId);
       
       if (!instituteId || !effectiveCourseId) {
-        console.log("Missing instituteId or effectiveCourseId, cannot fetch data");
         return;
       }
 
       try {
-        console.log("Fetching college card details with courseID:", effectiveCourseId, "and instituteId:", instituteId);
         const response = await getCollegeCardDetails(effectiveCourseId, instituteId);
         setCollegeCardData(response.data);
-        console.log("College card data fetched successfully");
       } catch (error) {
         console.error("Error fetching college card details:", error);
       }

@@ -1,0 +1,109 @@
+@use "../../../../styles/utils/mixins";
+
+#filtersWrapper {
+    display: flex;
+    overflow: scroll;
+    padding: 16px;
+    align-items: flex-end;
+    gap: 12px;
+    align-self: stretch;
+    background: linear-gradient(90deg, #1C1C1C 90.24%, #2A2A2A 100%);
+    position: sticky;
+    left: 0;
+    right: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.20);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.20);
+
+    .filtersDiv {
+        @include mixins.font(14px, 600);
+        display: flex;
+        padding: 4px 12px;
+        border-radius: 8px;
+        border: 1px solid #3B3B3B;
+        background: #2A2A2A;
+        position: relative;
+
+        button {
+            @include mixins.font(14px, 600);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: max-content;
+        }
+
+        .filterPositionIcon {
+            position: absolute;
+            bottom: 28px;
+            left: 60px;
+        }
+
+        .filterContentDiv {
+            position: absolute;
+            left: 37px;
+            bottom: 47px;
+            width: 300px;
+            padding: 16px;
+            border-radius: 16px;
+            border: 2px solid #3B3B3B;
+            background: #2A2A2A;
+            z-index: 9999999;
+
+            p {
+                @include mixins.font(14px, 600);
+                margin-bottom: 8px;
+            }
+
+            input[type=range]::-webkit-slider-runnable-track {
+                background: linear-gradient(to right, #FB283D 0%, #FB283D 50%, #fff 50%, #fff 100%);
+                height: 2px;
+            }
+
+            input[type=range] {
+                -webkit-appearance: none;
+                appearance: none;
+                margin: 18px 0;
+                width: 100%;
+            }
+
+            input[type=range]::-webkit-slider-thumb {
+                width: 20px;
+                height: 20px;
+                border-radius: 50%;
+                background: #FB283D;
+                cursor: pointer;
+                -webkit-appearance: none;
+                margin-top: -9px;
+            }
+
+
+            .collegeFeatureWrapper {
+                display: flex;
+                gap: 12px;
+                flex-direction: column;
+
+                p {
+                    @include mixins.font(11px, 600);
+                    display: flex;
+                    align-items: center;
+                    gap: 4px;
+                    margin-bottom: 12px;
+                }
+
+                .featureTypesDiv {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 8px 4px;
+
+                    span {
+                        @include mixins.font(12px, 600);
+                        padding: 4px 12px;
+                        border-radius: 8px;
+                        border: 1px solid #3B3B3B;
+                        background: #2A2A2A;
+                    }
+                }
+            }
+        }
+    }
+}

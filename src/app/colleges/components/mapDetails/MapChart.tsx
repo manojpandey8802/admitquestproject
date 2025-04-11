@@ -102,8 +102,8 @@ const MapChart = ({ selectedStates, onStateClick, stateData, isAddingState = fal
           const dy = y1 - y0;
           const scale = Math.min(9, 0.9 / Math.max(dx / 300, dy / 600));
           const translate = [
-            300 - (centerX * scale),
-            200 - (centerY * scale)
+            500 - (centerX * scale),
+            300 - (centerY * scale)
           ];
 
           svg.transition()
