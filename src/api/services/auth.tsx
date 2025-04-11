@@ -165,6 +165,36 @@ export const completeProfile = async (
   }
 };
 
+export const getUserProfile = async (accessToken: string): Promise<{
+  success: boolean;
+  data?: { name: string; email: string };
+  errorType?: "not_found" | "network";
+}> => {
+  try {
+    const response = await fetchClient("/users/profile", {
+      method: "GET",
+      headers: {
+        Authorization: `${accessToken}`,
+      },
+    });
+
+    const result = await response.json();
+
+    if (result?.error === "User not found") {
+      return { success: false, errorType: "not_found" };
+    }
+
+    return { success: true, data: result };
+  } catch (error) {
+
+    return { success: false, errorType: "network" };
+  }
+};
+
+
+
+
+
 
 
 export const refreshAccessToken = async (): Promise<AuthResponse | null> => {

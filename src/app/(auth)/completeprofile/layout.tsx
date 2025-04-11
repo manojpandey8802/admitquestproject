@@ -1,13 +1,8 @@
 // app/complete-profile/layout.tsx
 "use client";
+import { UserProvider } from "@/context/UserContext";
 
-import { SessionProvider } from "next-auth/react";
-import type { ReactNode } from "react";
-
-export default function CompleteProfileLayout({ children }: { children: ReactNode }) {
-  return (
-    <SessionProvider>
-      {children}
-    </SessionProvider>
-  );
+export default function CompleteProfileLayout({ children }: { children: React.ReactNode }) {
+  return <UserProvider>{children}</UserProvider>;
 }
+

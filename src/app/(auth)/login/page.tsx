@@ -15,7 +15,7 @@ export default function LoginPage() {
     const checkSession = async () => {
       const session = await getSession();
       if (session) {
-        router.replace("/completeprofile"); // Avoid showing login UI
+        setLoading(false); // Allow rendering login UI
       } else {
         setLoading(false); // Allow rendering login UI
       }

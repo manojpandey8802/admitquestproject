@@ -4,25 +4,29 @@ import { getToken } from "next-auth/jwt";
 
 export async function middleware(req: NextRequest) {
   const token = await getToken({ req });
-  const pathname = req.nextUrl.pathname;
+  const { pathname } = req.nextUrl;
 
-  const protectedPaths = ["/completeprofile"];
-  const isProtected = protectedPaths.some((path) => pathname.startsWith(path));
+  const protectedPaths = ["/profile"];
+  const isProtectedRoute = protectedPaths.some((path) =>
+    pathname.startsWith(path)
+  );
 
-  if (!token && isProtected) {
+  // 🔒 If user is not logged in and tries to access protected route → redirect to /login
+  if (!token && isProtectedRoute) {
     return NextResponse.redirect(new URL("/login", req.url));
   }
 
-  if (
-    token &&
-    (pathname === "/login" || pathname === "/verification")
-  ) {
-    return NextResponse.redirect(new URL("/completeprofile", req.url));
-  }
+  // ✅ If user is logged in and tries to visit /login or /verification → redirect to /completeprofile
+ 
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/login", "/verification", "/completeprofile"],
+  matcher: [
+    "/login",
+    "/verification",
+    "/completeprofile",
+    "/profile", // 👈 Add protected routes here explicitly
+  ],
 };

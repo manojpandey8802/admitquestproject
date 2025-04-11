@@ -1,26 +1,17 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { getSession } from "next-auth/react";
+import { useUser } from "@/context/UserContext";
 
-export default function Profile() {
-  const [userName, setUserName] = useState("");
+export default function ProfilePage() {
+  const { user, loading } = useUser();
 
-  useEffect(() => {
-    const fetchUserName = async () => {
-      const session = await getSession();
-      if (session?.user?.name) {
-        setUserName(session.user.name);
-      }
-    };
-
-    fetchUserName();
-  }, []);
+  if (loading) return <p>Loading...</p>;
+  if (!user) return <p>User not found. Redirecting...</p>;
 
   return (
-    <>
-      <p>Hi, {userName || "User"}</p>
-      <p>Let’s Get You Admitted!</p>
-    </>
+    <div>
+      <h1>Welcome, {user.name}</h1>
+      <p>Email: {user.email}</p>
+    </div>
   );
 }

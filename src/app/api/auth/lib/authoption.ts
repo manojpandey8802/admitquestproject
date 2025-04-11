@@ -76,7 +76,7 @@ export const authOptions = {
       session: ExtendedSession;
       token: ExtendedToken;
     }) {
-      session.accessToken = token.accessToken;
+      session.accessToken = token.accessToken as string;
       return session;
     },
   },

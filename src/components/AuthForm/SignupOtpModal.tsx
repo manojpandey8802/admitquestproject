@@ -188,46 +188,46 @@ export default function SignupOtpModal({
     setError("");
   
     try {
-      const response = await verifyOtp({ otp: otp.join(""), mobile: storedMobile });
-      const token = response?.data?.accessToken;
+      const response = await verifyOtp({
+        otp: otp.join(""),
+        mobile: storedMobile,
+      });
   
+      const token = response?.data?.accessToken;
       if (!token) throw new Error("Token not found");
   
-      // Sign in with token
       const result = await signIn("credentials", {
         redirect: false,
         token,
-        callbackUrl: "/completeprofile",
       });
   
       if (result?.ok) {
         const studentData = response?.data?.student;
   
-        
         const emailMissing = !studentData?.email?.trim();
         const nameMissing = !studentData?.name?.trim();
         const courseMissing = !studentData?.course_id;
   
-        // If any one of the fields is missing
         if (emailMissing || nameMissing || courseMissing) {
+          // Missing info: show next step for completing profile
           setStep(3);
           Step?.(3);
         } else {
-          setVerified(true);
+          // ✅ All info available, redirect to completeprofile
+          router.push("/completeprofile");
         }
-  
       } else {
-        router.push("/");
         throw new Error("SignIn failed");
       }
   
     } catch (err) {
-      console.log(err)
+      console.log(err);
       setError("Invalid OTP<br> Please retry with correct OTP");
     } finally {
       setLoading(false);
     }
   };
+  
 // Handle Resend verification
   const handleResendOtp = async () => {
     if (isResendDisabled) {

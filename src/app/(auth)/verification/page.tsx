@@ -13,10 +13,7 @@ export default function VerificationPage() {
   useEffect(() => {
     const checkSessionAndMobile = async () => {
       const session = await getSession();
-      if (session) {
-        router.replace("/completeprofile");
-        return;
-      }
+   
       const storedMobile = localStorage.getItem("user_mobile");
       if (!storedMobile) {
         router.replace("/login");
