@@ -4,69 +4,33 @@ import Image from "next/image";
 import { getInstituteList } from "@/api/services/instituteList";
 import { useEffect, useState } from "react";
 import CollegeDetailsModal from "../collegeDetailsModal/CollegeDetailsModal";
-import { useCourse } from "@/context/CourseContext";
-import { getCourseWiseInstituteCount } from "@/api/services/coursewiseinstitutes";
-import { instituteTypes, StateData } from "@/app/colleges/colleges";
+import { instituteTypes } from "@/app/colleges/colleges";
 
 const CollegeListing = () => {
   const [instituteList, setInstituteList] = useState<instituteTypes[]>([]);
-  const [selectedInstituteId, setSelectedInstituteId] = useState<number | null>(
-    null
-  );
-  const { courses } = useCourse(); // Use courses from context
-  const [courseID, setCourseID] = useState<string | null>(null);
-  const [stateIDs, setStateIDs] = useState<string[]>([]);
-  // Add effect to store matching course in localStorage
-  useEffect(() => {
-    if (courseID && courses && courses.length > 0) {
-      const matchingCourse = courses.find(
-        (course) => course.id.toString() === courseID
-      );
-      if (matchingCourse) {
-        localStorage.setItem("selectedCourse", JSON.stringify(matchingCourse));
-      }
-    }
-  }, [courseID, courses]);
+  const [selectedInstituteId, setSelectedInstituteId] = useState<number | null>(null);
+  const [instituteCourseSlug, setInstituteCourseSlug] = useState("");
 
   useEffect(() => {
     // Get URL parameters from the current URL
     const pathname = window.location.pathname;
-    const parts = pathname.split("/").filter(Boolean);
+    const parts = pathname.split("/colleges/");
 
-    if (parts.length > 0) {
-      // Extract the query part after the question mark
-      const queryPart = window.location.search.substring(1); // Remove the '?' character
-
-      if (queryPart) {
-        const [courseIdPart, stateIdsPart] = queryPart.split("-");
-        setCourseID(courseIdPart);
-        setStateIDs(stateIdsPart ? stateIdsPart.split(",") : []);
-      }
+    if (parts.length > 1) {
+      const queryPart = parts[1]; // Everything after 'colleges/'
+      setInstituteCourseSlug(queryPart);
     }
   }, []);
 
   useEffect(() => {
-    const fetchInstituteList = async () => {
+    const fetchInstituteList = async (instituteCourseSlugString: string) => {
       try {
-        if (!courseID || stateIDs.length === 0) {
-          console.error("Error: courseID or stateIDs not found in URL");
-          return;
-        }
-
-        const response = await getInstituteList({
-          courseID: Number(courseID),
-          stateID: stateIDs.map(Number)[0], // Assuming the function expects a single number for stateID
-          page: null,
-          limit: 200,
-          minFee: null,
-          maxFee: null,
-          roiMin: null,
-          roiMax: null,
-          examId: null,
-        });
+        const response = await getInstituteList(instituteCourseSlugString);
 
         if (Array.isArray(response.data)) {
           setInstituteList(response.data[0].institutes);
+          localStorage.setItem("selectedCourse",JSON.stringify(response.course));
+          localStorage.setItem("selectedState",JSON.stringify(response.states[0]));
         } else {
           console.error("Error: Response is not an array");
         }
@@ -75,38 +39,10 @@ const CollegeListing = () => {
       }
     };
 
-    if (courseID && stateIDs.length > 0) {
-      fetchInstituteList();
+    if (instituteCourseSlug) {
+      fetchInstituteList(instituteCourseSlug);
     }
-  }, [courseID, stateIDs]);
-
-  useEffect(() => {
-    const fetchStateWiseInstituteCount = async (courseID: number) => {
-      try {
-        const response = await getCourseWiseInstituteCount(courseID);
-        if (Array.isArray(response.data)) {
-          // Check if any state ID matches and store in localStorage
-          if (stateIDs.length > 0) {
-            const matchingState = response.data.find((state: StateData) =>
-              stateIDs.includes(state.state_id.toString())
-            );
-
-            if (matchingState) {
-              localStorage.setItem("selectedState",JSON.stringify(matchingState));
-            }
-          }
-        } else {
-          console.error("Error: Response is not an array");
-        }
-      } catch (error) {
-        console.error("Error fetching courses:", error);
-      }
-    };
-
-    if (courseID) {
-      fetchStateWiseInstituteCount(Number(courseID));
-    }
-  }, [courseID, stateIDs]);
+  }, [instituteCourseSlug]);
 
   return (
     <>

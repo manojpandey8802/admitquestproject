@@ -321,3 +321,36 @@
         z-index: 10;
     }
 }
+
+#applicationFormDiv{
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    padding: 16px;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    align-self: stretch;
+    background: #1C1C1C;
+
+.totalApplicationInfo{
+    span{
+        @include mixins.font(14px, 600);
+        color: #ddd;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        justify-content: space-between;
+    }
+    p{
+        @include mixins.font(12px, 400);
+    }
+}
+
+button{
+    @include mixins.button(#fff,8px 20px,variables.$gradientRed);
+}
+}

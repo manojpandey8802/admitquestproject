@@ -7,6 +7,7 @@ import Link from "next/link";
 interface State {
   state_id: number;
   state_name: string;
+  state_slug: string;
   institute_count: number;
 }
 
@@ -24,13 +25,11 @@ const StateSelector: React.FC<StateSelectorProps> = ({
   onStateSelect,
   totalCourseWiseStates,
   selectedCourseSlug,
-  selectedCourseId,
   isAddingState,
 }) => {
   const [indianStates, setIndianStates] = useState<State[]>([]);
   const [currentIndex, setCurrentIndex] = useState<number>(-1);
 
-  const stateSlug = selectedStateName.toLowerCase().replace(/\s+/g, "");
 
   // Update indianStates whenever totalCourseWiseStates changes
   useEffect(() => {
@@ -98,7 +97,7 @@ const StateSelector: React.FC<StateSelectorProps> = ({
         <button className={styles.stateNextButton}>Add</button>
       ) : (
         <Link
-          href={`/colleges/${selectedCourseSlug}-${stateSlug}?${selectedCourseId}-${indianStates[currentIndex]?.state_id}`}
+          href={`/colleges/${selectedCourseSlug}-${indianStates[currentIndex]?.state_slug}`}
           className={`${styles.stateNextButton} ${
             indianStates[currentIndex]?.state_name ? styles.nextStep : ""
           }`}
