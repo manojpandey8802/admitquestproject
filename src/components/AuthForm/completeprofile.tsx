@@ -61,7 +61,9 @@ export default function CompleteProfileModal({
     if (field === "email") {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(value)) {
-        error = "Invalid email format.";
+        error = "Email format is invalid";
+      } else if (value.length > 255) {
+        error = "Email should not exceed 255 characters";
       }
     }
 
@@ -78,9 +80,11 @@ export default function CompleteProfileModal({
     }
 
     // Validate email
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     if (!emailRegex.test(email)) {
-      newErrors.email = "Invalid email format.";
+      newErrors.email = "Email format is invalid";
+    } else if (email.length > 255) {
+      newErrors.email = "Email should not exceed 255 characters";
     }
 
     // Validate course selection

@@ -7,14 +7,14 @@ import React, {
   useEffect,
   ReactNode,
 } from "react";
-import { getSession, signOut } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { getUserProfile } from "../api/services/auth";
 
 interface UserProfile {
   name?: string;
   email?: string;
-  data?: string
+  data?: string;
 }
 
 interface UserContextType {
@@ -29,39 +29,41 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState<boolean>(true);
   const router = useRouter();
 
+  const { data: session, status } = useSession(); // 👈 use this instead of getSession
+
   useEffect(() => {
     const fetchUser = async () => {
+      if (status === "loading") return; // ⏳ wait for session to finish loading
+
+      if (!session || !("accessToken" in session)) {
+        console.warn("No session or access token. Signing out.");
+        await signOut({ redirect: false });
+        setLoading(false);
+        return;
+      }
+
       try {
-        const session = await getSession();
-  
-        if (!session || !("accessToken" in session)) {
-          console.warn("No session or access token. Signing out.");
-          await signOut({ redirect: false }); // ⛔️ no redirect to login
-          return;
-        }
-  
         const accessToken = (session as any).accessToken as string;
         const { success, data, errorType } = await getUserProfile(accessToken);
-  
+
         if (!success || !data) {
           if (errorType === "network" || errorType === "not_found") {
             console.error("User not found or API error. Signing out.");
-            await signOut({ redirect: false }); // ⛔️ again, no redirect
+            await signOut({ redirect: false });
           }
           setUser(null);
-          return;
+        } else {
+          setUser(data);
         }
-  
-        setUser(data);
       } catch (error) {
         console.error("Unexpected error fetching user:", error);
       } finally {
         setLoading(false);
       }
     };
-  
+
     fetchUser();
-  }, [router]);
+  }, [status, session, router]);
 
   return (
     <UserContext.Provider value={{ user, loading }}>

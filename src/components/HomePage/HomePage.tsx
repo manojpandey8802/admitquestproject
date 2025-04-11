@@ -8,7 +8,6 @@ import SignupOtpModal from "../AuthForm/SignupOtpModal";
 import LogoutButton from "../LogoutButton";
 import styles from "./homePage.module.scss";
 import Link from "next/link";
-import AuthProvider from "../authprovider/AuthProvider";
 import AuthButton from "../authbutton/AuthButton";
 import { UserProvider } from "../../context/UserContext";
 import { SessionProvider } from "next-auth/react";
@@ -64,12 +63,14 @@ const HomePage = () => {
               </UserProvider>
             </SessionProvider>
           ) : (
+            <SessionProvider>
             <UserProvider>
               <AuthButton
                 className={styles.alreadyRegister}
                 onClick={handleOpenModal}
               />
             </UserProvider>
+            </SessionProvider>
           )}
 
 
