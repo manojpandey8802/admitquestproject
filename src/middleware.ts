@@ -6,18 +6,25 @@ export async function middleware(req: NextRequest) {
   const token = await getToken({ req });
   const { pathname } = req.nextUrl;
 
-  const protectedPaths = ["/profile"];
+  // 🔒 These routes need authentication
+  const protectedPaths = ["/profile", "/completeprofile"];
   const isProtectedRoute = protectedPaths.some((path) =>
     pathname.startsWith(path)
   );
 
-  // 🔒 If user is not logged in and tries to access protected route → redirect to /login
+  // 🔐 If user is NOT logged in and trying to access a protected page → redirect to /login
   if (!token && isProtectedRoute) {
     return NextResponse.redirect(new URL("/login", req.url));
   }
 
-  // ✅ If user is logged in and tries to visit /login or /verification → redirect to /completeprofile
- 
+  // 🔄 If user IS logged in and trying to access /login or /verification → redirect to /completeprofile
+  const authPages = ["/login", "/verification"];
+  const isAuthPage = authPages.some((path) => pathname.startsWith(path));
+
+  if (token && isAuthPage) {
+    return NextResponse.redirect(new URL("/profile", req.url));
+  }
+  
 
   return NextResponse.next();
 }
@@ -27,6 +34,6 @@ export const config = {
     "/login",
     "/verification",
     "/completeprofile",
-    "/profile", // 👈 Add protected routes here explicitly
+    "/profile",
   ],
 };

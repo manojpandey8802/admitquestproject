@@ -7,7 +7,6 @@ import Image from "next/image";
 import  horizontalLogo  from "../../public/icons/horizontalLogo.svg"
 import styles from "../styles/base/desktopMode.module.scss";
 import { QRCodeSVG } from "qrcode.react";
-import { UserProvider } from "../context/UserContext";
 
 
 

@@ -10,6 +10,11 @@ import styles from "./homePage.module.scss";
 import Link from "next/link";
 import AuthProvider from "../authprovider/AuthProvider";
 import AuthButton from "../authbutton/AuthButton";
+import { UserProvider } from "../../context/UserContext";
+import { SessionProvider } from "next-auth/react";
+
+
+
 
 const HomePage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -18,9 +23,12 @@ const HomePage = () => {
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
 
+
   useEffect(() => {
     const checkSession = async () => {
       const session = await getSession();
+      console.log("sessipon mobiel", session?.mobile); // prints mobile number
+
       setIsLoggedIn(!!session); // Set to true if session exists
     };
 
@@ -50,17 +58,20 @@ const HomePage = () => {
             Find Colleges
           </Link>
           {isLoggedIn ? (
-            // Render LogoutButton if user is logged in
-            <LogoutButton />
+            <SessionProvider>
+              <UserProvider>
+                <LogoutButton />
+              </UserProvider>
+            </SessionProvider>
           ) : (
-            // Render AuthButton if user is not logged in
-            <AuthProvider>
+            <UserProvider>
               <AuthButton
                 className={styles.alreadyRegister}
                 onClick={handleOpenModal}
               />
-            </AuthProvider>
+            </UserProvider>
           )}
+
 
           {isModalOpen && (
             <SignupOtpModal

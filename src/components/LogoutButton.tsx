@@ -1,18 +1,24 @@
-"use client";
+'use client';
 
 import React from "react";
-import { signOut } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
 
-export default function LogoutButton() {
+const LogoutButton = () => {
+  const { status } = useSession();
+
+  if (status !== "authenticated") return null;
+
   const handleLogout = async () => {
-    // Clear localStorage if needed
     localStorage.removeItem("user_mobile");
-    await signOut({ callbackUrl: process.env.NEXTAUTH_URL || "/" }); // Use environment variable or fallback to "/login"
+    await signOut({ redirect: false });
+    window.location.reload(); // optional if session doesn't reset immediately
   };
 
-  return (
+return (
     <button onClick={handleLogout} style={{ padding: "10px 20px", cursor: "pointer" }}>
       Logout
     </button>
   );
-}
+};
+
+export default LogoutButton;

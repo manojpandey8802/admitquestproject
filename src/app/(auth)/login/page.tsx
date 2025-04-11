@@ -14,6 +14,7 @@ export default function LoginPage() {
   useEffect(() => {
     const checkSession = async () => {
       const session = await getSession();
+      
       if (session) {
         setLoading(false); // Allow rendering login UI
       } else {

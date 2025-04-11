@@ -1,3 +1,4 @@
+// app/profile/layout.tsx
 "use client";
 
 import { UserProvider } from "@/context/UserContext";

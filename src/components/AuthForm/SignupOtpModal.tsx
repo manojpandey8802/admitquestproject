@@ -79,11 +79,13 @@ export default function SignupOtpModal({
 
       if (response.success) {
         setVerified(true);
+        localStorage.removeItem("user_mobile");
+
       } else {
         
         setError("Failed to complete profile. Please try again.");
       }
-    } catch (err) {
+    } catch (err: unknown) {
       console.log(err)
       setError("An unexpected error occurred.");
     } finally {
@@ -199,8 +201,11 @@ export default function SignupOtpModal({
       const result = await signIn("credentials", {
         redirect: false,
         token,
+        mobile: storedMobile,
       });
   
+   
+
       if (result?.ok) {
         const studentData = response?.data?.student;
   
@@ -282,7 +287,7 @@ export default function SignupOtpModal({
   };
 
   if (!isOpen) return null;
-
+  
   return (
     <div className={style.modalOverlay} onClick={onClose}>
       <div

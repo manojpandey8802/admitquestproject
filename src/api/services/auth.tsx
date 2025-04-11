@@ -171,14 +171,12 @@ export const getUserProfile = async (accessToken: string): Promise<{
   errorType?: "not_found" | "network";
 }> => {
   try {
-    const response = await fetchClient("/users/profile", {
+    const result = await fetchClient("/users/profile", {
       method: "GET",
       headers: {
         Authorization: `${accessToken}`,
       },
     });
-
-    const result = await response.json();
 
     if (result?.error === "User not found") {
       return { success: false, errorType: "not_found" };
@@ -186,44 +184,7 @@ export const getUserProfile = async (accessToken: string): Promise<{
 
     return { success: true, data: result };
   } catch (error) {
-
+    console.error("Failed to fetch user profile:", error);
     return { success: false, errorType: "network" };
   }
-};
-
-
-
-
-
-
-
-export const refreshAccessToken = async (): Promise<AuthResponse | null> => {
-  try {
-    const response = await fetchClient("/auth/refresh-token", {
-      method: "POST",
-      credentials: "include", // if refresh token is in HttpOnly cookie
-    });
-
-    if (!response.ok) {
-      throw new Error("Refresh token failed");
-    }
-
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error("Refresh token error:", error);
-    return null;
-  }
-};
-
-
-
-
-// Logout Function
-export const logout = (): void => {
-  // Clear token from cookies
-  document.cookie = "authToken=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-  document.cookie = "refreshToken=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-  
-  console.log('🚪 Logged out');
 };

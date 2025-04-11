@@ -5,10 +5,12 @@ import type { JWT } from "next-auth/jwt";
 interface ExtendedToken extends JWT {
   accessToken?: string;
   accessTokenExpires?: number;
+  mobile?: string;
 }
 
 interface ExtendedSession {
   accessToken?: string;
+  mobile?: string;
   expires: string;
 }
 
@@ -18,16 +20,20 @@ export const authOptions = {
       name: "Credentials",
       credentials: {
         token: { label: "Token", type: "text" },
+        mobile: { label: "Mobile", type: "number" }, // accept mobile
       },
       async authorize(credentials) {
-        const { token } = credentials ?? {};
+        const { token, mobile } = credentials ?? {};
         if (!token) return null;
-      
+
+        // You can optionally validate the mobile number format here if needed
+
         return {
           id: "custom-user-id",
           token,
+          mobile, // include mobile in returned user
         };
-      }
+      },
     }),
   ],
 
@@ -37,12 +43,13 @@ export const authOptions = {
       user,
     }: {
       token: ExtendedToken;
-      user?: { id: string; token?: string };
+      user?: { id: string; token?: string; mobile?: string };
     }) {
       const currentTime = Date.now();
 
-      if (user?.token) {
+      if (user?.mobile) {
         token.accessToken = user.token;
+        token.mobile = user.mobile; // save mobile
         token.accessTokenExpires = currentTime + 60 * 60 * 1000;
       }
 
@@ -58,7 +65,6 @@ export const authOptions = {
           const data = await res.json();
           token.accessToken = data.accessToken;
           token.accessTokenExpires = currentTime + 60 * 60 * 1000;
-          console.log(res);
         } catch (err) {
           console.error("Token refresh failed:", err);
           token.accessToken = undefined;
@@ -77,6 +83,7 @@ export const authOptions = {
       token: ExtendedToken;
     }) {
       session.accessToken = token.accessToken as string;
+      session.mobile = token.mobile as string; // ✅ add mobile
       return session;
     },
   },

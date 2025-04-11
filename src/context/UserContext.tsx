@@ -7,13 +7,14 @@ import React, {
   useEffect,
   ReactNode,
 } from "react";
-import { getSession } from "next-auth/react";
+import { getSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { getUserProfile } from "../api/services/auth";
 
 interface UserProfile {
   name?: string;
   email?: string;
+  data?: string
 }
 
 interface UserContextType {
@@ -34,8 +35,8 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         const session = await getSession();
   
         if (!session || !("accessToken" in session)) {
-          console.warn("No session or access token. Redirecting to /login.");
-          router.push("/login");
+          console.warn("No session or access token. Signing out.");
+          await signOut({ redirect: false }); // ⛔️ no redirect to login
           return;
         }
   
@@ -44,14 +45,8 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   
         if (!success || !data) {
           if (errorType === "network" || errorType === "not_found") {
-            console.error("API error or user not found. Redirecting to /login.");
-  
-            // ✅ Clear user_mobile if not_found
-            if (errorType === "not_found") {
-              localStorage.removeItem("user_mobile");
-            }
-  
-            router.push("/login");
+            console.error("User not found or API error. Signing out.");
+            await signOut({ redirect: false }); // ⛔️ again, no redirect
           }
           setUser(null);
           return;
@@ -60,7 +55,6 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         setUser(data);
       } catch (error) {
         console.error("Unexpected error fetching user:", error);
-        router.push("/login");
       } finally {
         setLoading(false);
       }
@@ -68,7 +62,6 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   
     fetchUser();
   }, [router]);
-  
 
   return (
     <UserContext.Provider value={{ user, loading }}>
