@@ -5,11 +5,27 @@ import { getInstituteList } from "@/api/services/instituteList";
 import { useEffect, useState } from "react";
 import CollegeDetailsModal from "../collegeDetailsModal/CollegeDetailsModal";
 import { instituteTypes } from "@/app/colleges/colleges";
+import nextNavigationIcon from "../../../../../public/icons/nextNavigation.svg";
+
+interface PaginationTypes {
+  currentPage: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
 
 const CollegeListing = () => {
   const [instituteList, setInstituteList] = useState<instituteTypes[]>([]);
-  const [selectedInstituteId, setSelectedInstituteId] = useState<number | null>(null);
+  const [selectedInstituteId, setSelectedInstituteId] = useState<number | null>(
+    null
+  );
   const [instituteCourseSlug, setInstituteCourseSlug] = useState("");
+  const [pagination, setPagination] = useState<PaginationTypes>({
+    currentPage: 1,
+    limit: 6,
+    total: 0,
+    totalPages: 0,
+  });
 
   useEffect(() => {
     // Get URL parameters from the current URL
@@ -18,19 +34,45 @@ const CollegeListing = () => {
 
     if (parts.length > 1) {
       const queryPart = parts[1]; // Everything after 'colleges/'
-      setInstituteCourseSlug(queryPart);
+      const [slug, pageParam] = queryPart.split("&page=");
+      setInstituteCourseSlug(slug);
+
+      if (pageParam) {
+        const pageNumber = parseInt(pageParam);
+        if (!isNaN(pageNumber)) {
+          setPagination((prev) => ({
+            ...prev,
+            currentPage: pageNumber,
+          }));
+        }
+      }
     }
   }, []);
 
   useEffect(() => {
     const fetchInstituteList = async (instituteCourseSlugString: string) => {
       try {
-        const response = await getInstituteList(instituteCourseSlugString);
+        const response = await getInstituteList(
+          instituteCourseSlugString,
+          pagination.currentPage
+        );
 
         if (Array.isArray(response.data)) {
+          console.log(response);
           setInstituteList(response.data[0].institutes);
-          localStorage.setItem("selectedCourse",JSON.stringify(response.course));
-          localStorage.setItem("selectedState",JSON.stringify(response.states[0]));
+          setPagination((prev) => ({
+            ...prev,
+            total: response.pagination.total,
+            totalPages: response.pagination.totalPages,
+          }));
+          localStorage.setItem(
+            "selectedCourse",
+            JSON.stringify(response.course)
+          );
+          localStorage.setItem(
+            "selectedState",
+            JSON.stringify(response.states[0])
+          );
         } else {
           console.error("Error: Response is not an array");
         }
@@ -42,18 +84,51 @@ const CollegeListing = () => {
     if (instituteCourseSlug) {
       fetchInstituteList(instituteCourseSlug);
     }
-  }, [instituteCourseSlug]);
+  }, [instituteCourseSlug, pagination.currentPage]);
+
+  const handleNextPage = () => {
+    if (pagination.currentPage < pagination.totalPages) {
+      const newPage = pagination.currentPage + 1;
+      setPagination((prev) => ({
+        ...prev,
+        currentPage: newPage,
+      }));
+      window.history.pushState(
+        {},
+        "",
+        `/colleges/${instituteCourseSlug}&page=${newPage}`
+      );
+    }
+  };
+
+  const handlePreviousPage = () => {
+    if (pagination.currentPage > 1) {
+      const newPage = pagination.currentPage - 1;
+      setPagination((prev) => ({
+        ...prev,
+        currentPage: newPage,
+      }));
+      window.history.pushState(
+        {},
+        "",
+        `/colleges/${instituteCourseSlug}&page=${newPage}`
+      );
+    }
+  };
 
   return (
     <>
       <div id={styles.collegeListingWrapper}>
         <div className={styles.totalCollegeCount}>
-          {/* <Image src="/images/pager.svg" alt="" width={210} height={20} /> */}
-          <span>Showing 6/28 Colleges</span>
+          <span>
+            Colleges {(pagination.currentPage - 1) * 6 + 1}-
+            {Math.min(pagination.currentPage * 6, pagination.total)} out of{" "}
+            {pagination.total}
+          </span>
         </div>
 
         <div className={styles.collegeListingParent}>
-          {instituteList.slice(0, 6).map((institute) => (
+          {instituteList.map((institute) => (
             <div
               className={`${styles.collegeListingDiv} ${
                 institute.last_date_to_apply !== null
@@ -106,6 +181,43 @@ const CollegeListing = () => {
               )}
             </div>
           ))}
+        </div>
+        <div className={styles.navigationButtonWrap}>
+          <button
+            className={`${styles.previousButton} ${
+              pagination.currentPage === 1 ? styles.hideButton : ""
+            }`}
+            onClick={handlePreviousPage}
+          >
+            <Image
+              src={nextNavigationIcon}
+              alt="Previous Navigation"
+              width={24}
+              height={24}
+            />
+          </button>
+          <button
+            className={`${styles.nextButton} ${
+              pagination.currentPage === pagination.totalPages
+                ? styles.hideButton
+                : ""
+            }`}
+            onClick={handleNextPage}
+          >
+            <span
+              className={`${
+                pagination.currentPage !== 1 ? styles.hideText : ""
+              }`}
+            >
+              More{" "}
+            </span>
+            <Image
+              src={nextNavigationIcon}
+              alt="Next Navigation"
+              width={24}
+              height={24}
+            />
+          </button>
         </div>
       </div>
 

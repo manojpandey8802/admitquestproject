@@ -14,10 +14,15 @@ export interface CollegeDetailsModalProps {
       id: number;
       name: string;
     };
+    state_name: {
+      id: number;
+      name: string;
+    };
     courseSummaries: [
       {
         id: number;
         course_id: number;
+        course_name: string;
         fees_min: number;
         fees_max: number;
         fees_avg: number;

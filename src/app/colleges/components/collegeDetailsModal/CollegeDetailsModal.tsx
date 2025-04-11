@@ -6,12 +6,10 @@ import { useEffect, useState } from "react";
 import { getCollegeCardDetails } from "@/api/services/collegeCardDetails";
 import { useCourse } from "@/context/CourseContext";
 import collegeTempLogo from "../../../../../public/images/collegeTempLogo.png";
-import {
-  CollegeDetailsModalProps,
-  collegeCardTypes,
-} from "../../colleges";
+import { CollegeDetailsModalProps, collegeCardTypes } from "../../colleges";
 import varifiedIcon from "../../../../../public/icons/varified.svg";
 import moreDetailsIcon from "../../../../../public/icons/moreDetails.svg";
+import ProgramSelector from "../programsSelector/ProgramSelector";
 
 interface localStorageCourse {
   display_name: string;
@@ -27,7 +25,10 @@ const CollegeDetailsModal = ({
   const [collegeCardData, setCollegeCardData] =
     useState<collegeCardTypes | null>(null);
   const [isFeatureModalOpen, setIsFeatureModalOpen] = useState(false);
-  const [localStoredCourse, setLocalStoredCourse] = useState<number | null>(null);
+  const [localStoredCourse, setLocalStoredCourse] = useState<number | null>(
+    null
+  );
+  const [isProgramModalOpen, setIsProgramModalOpen] = useState(false);
   const course = useCourse();
   const courseID = course.selectedCourse?.id;
 
@@ -41,10 +42,10 @@ const CollegeDetailsModal = ({
         } else {
           // If not in context, try localStorage
           const storedCourse = localStorage.getItem("selectedCourse");
-          
+
           if (storedCourse) {
             const parsedCourse = JSON.parse(storedCourse) as localStorageCourse;
-            
+
             if (parsedCourse && parsedCourse.id) {
               setLocalStoredCourse(parsedCourse.id);
             }
@@ -53,16 +54,19 @@ const CollegeDetailsModal = ({
       } catch (error) {
         console.error("Error parsing selectedCourse from localStorage:", error);
       }
-      
+
       // Use either courseID from context or localStoredCourse
       const effectiveCourseId = courseID || localStoredCourse;
-      
+
       if (!instituteId || !effectiveCourseId) {
         return;
       }
 
       try {
-        const response = await getCollegeCardDetails(effectiveCourseId, instituteId);
+        const response = await getCollegeCardDetails(
+          effectiveCourseId,
+          instituteId
+        );
         setCollegeCardData(response.data);
       } catch (error) {
         console.error("Error fetching college card details:", error);
@@ -125,28 +129,34 @@ const CollegeDetailsModal = ({
             </div>
           </div>
 
-          <div className={styles.collegeFeatureDetails}>
-            {collegeCardData.instituteFeatures.map((features) => (
-              <span
-                key={features.id}
-                className={`${styles.collegeListingDiv} ${
-                  features.certified_by === "admitquest" ? styles.varified : ""
-                }`}
-              >
-                {features.feature.name}
+          {collegeCardData.instituteFeatures.length > 0 && (
+            <div className={styles.collegeFeatureDetails}>
+              {collegeCardData.instituteFeatures.map((features) => (
+                <span
+                  key={features.id}
+                  className={`${styles.collegeListingDiv} ${
+                    features.certified_by === "admitquest"
+                      ? styles.varified
+                      : ""
+                  }`}
+                >
+                  {features.feature.name}
+                </span>
+              ))}
+              <span className={styles.varified} onClick={handleFeatureModal}>
+                More
               </span>
-            ))}
-            <span className={styles.varified} onClick={handleFeatureModal}>More</span>
-            <span onClick={handleFeatureModal}>
-              <Image
-                alt="More Details"
-                src={moreDetailsIcon}
-                width={18}
-                height={18}
-                priority
-              />
-            </span>
-          </div>
+              <span onClick={handleFeatureModal}>
+                <Image
+                  alt="More Details"
+                  src={moreDetailsIcon}
+                  width={18}
+                  height={18}
+                  priority
+                />
+              </span>
+            </div>
+          )}
 
           <div className={styles.collegeAdvanceDetails}>
             <div>
@@ -193,7 +203,7 @@ const CollegeDetailsModal = ({
                 </span>
               </p>
             </div>
-            <button>
+            <button onClick={() => setIsProgramModalOpen(true)}>
               <Image
                 alt="Application Button"
                 src={addApplicationIcon}
@@ -209,109 +219,142 @@ const CollegeDetailsModal = ({
 
       {isFeatureModalOpen && (
         <>
+          <div id={styles.collegeFeaturesDetails}>
+            <div className={styles.modalDiv}>
+              <button
+                className={styles.closeModalButton}
+                onClick={handleCloseFeatureModal}
+              >
+                <Image
+                  src={closeButtonIcon}
+                  alt="close"
+                  width={20}
+                  height={20}
+                />
+              </button>
+              <h3>College Features</h3>
 
-        <div id={styles.collegeFeaturesDetails}>
-          <div className={styles.modalDiv}>
-            <button
-              className={styles.closeModalButton}
-              onClick={handleCloseFeatureModal}
-            >
-              <Image src={closeButtonIcon} alt="close" width={20} height={20} />
-            </button>
-            <h3>College Features</h3>
-
-            <div className={styles.collegeFeatureWrapper}>
-              <div className={styles.collegeFeatureDiv}>
-                <p>
-                  <Image
-                    alt="Verified"
-                    src={varifiedIcon}
-                    width={12}
-                    height={12}
-                    priority
-                  />
-                  Verified by Admitquest
-                </p>
-
-                <div className={styles.featureTypesDiv}>
-                  {collegeCardData.features.admitquest.map(
-                    (features, index) => (
-                      <span key={index} className={styles.varifiedAdmitquest}>
-                        <Image
-                          alt="logo"
-                          src={varifiedIcon}
-                          width={12}
-                          height={12}
-                          priority
-                        />
-                        {features}
-                      </span>
-                    )
-                  )}
-                </div>
-              </div>
-              <div className={styles.collegeFeatureDiv}>
-                <p>
-                  <Image
-                    alt="Verified"
-                    src={varifiedIcon}
-                    width={12}
-                    height={12}
-                    priority
-                  />
-                  Verified by Portals
-                </p>
-
-                <div className={styles.featureTypesDiv}>
-                  {collegeCardData.features.portals.map((features, index) => (
-                    <span key={index} className={styles.varifiedPortals}>
+              <div className={styles.collegeFeatureWrapper}>
+                {collegeCardData.instituteFeatures.length > 0 && (
+                  <div className={styles.collegeFeatureDiv}>
+                    <p>
                       <Image
-                        alt="logo"
+                        alt="Verified"
                         src={varifiedIcon}
                         width={12}
                         height={12}
                         priority
                       />
-                      {features}
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <div className={styles.collegeFeatureDiv}>
-                <p>
-                  <Image
-                    alt="Verified"
-                    src={varifiedIcon}
-                    width={12}
-                    height={12}
-                    priority
-                  />
-                  Verified by College
-                </p>
+                      Verified by Admitquest
+                    </p>
 
-                <div className={styles.featureTypesDiv}>
-                  {collegeCardData.features.college.map((features, index) => (
-                    <span key={index} className={styles.varifiedPortals}>
+                    <div className={styles.featureTypesDiv}>
+                      {collegeCardData.features.admitquest.map(
+                        (features, index) => (
+                          <span
+                            key={index}
+                            className={styles.varifiedAdmitquest}
+                          >
+                            <Image
+                              alt="logo"
+                              src={varifiedIcon}
+                              width={12}
+                              height={12}
+                              priority
+                            />
+                            {features}
+                          </span>
+                        )
+                      )}
+                    </div>
+                  </div>
+                )}
+                {collegeCardData.features.portals.length > 0 && (
+                  <div className={styles.collegeFeatureDiv}>
+                    <p>
                       <Image
-                        alt="logo"
+                        alt="Verified"
                         src={varifiedIcon}
                         width={12}
                         height={12}
                         priority
                       />
-                      {features}
-                    </span>
-                  ))}
-                </div>
+                      Verified by Portals
+                    </p>
+
+                    <div className={styles.featureTypesDiv}>
+                      {collegeCardData.features.portals.map(
+                        (features, index) => (
+                          <span key={index} className={styles.varifiedPortals}>
+                            <Image
+                              alt="logo"
+                              src={varifiedIcon}
+                              width={12}
+                              height={12}
+                              priority
+                            />
+                            {features}
+                          </span>
+                        )
+                      )}
+                    </div>
+                  </div>
+                )}
+                {collegeCardData.features.college.length > 0 && (
+                  <div className={styles.collegeFeatureDiv}>
+                    <p>
+                      <Image
+                        alt="Verified"
+                        src={varifiedIcon}
+                        width={12}
+                        height={12}
+                        priority
+                      />
+                      Verified by College
+                    </p>
+
+                    <div className={styles.featureTypesDiv}>
+                      {collegeCardData.features.college.map(
+                        (features, index) => (
+                          <span key={index} className={styles.varifiedPortals}>
+                            <Image
+                              alt="logo"
+                              src={varifiedIcon}
+                              width={12}
+                              height={12}
+                              priority
+                            />
+                            {features}
+                          </span>
+                        )
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
-        </div>
-      <div className={`${styles.fadeLayer} ${styles.collegeDetailsModalFadeLayer}`}></div>
-
+          <div
+            className={`${styles.fadeLayer} ${styles.collegeDetailsModalFadeLayer}`}
+          ></div>
         </>
       )}
       <div className={styles.fadeLayer}></div>
+
+      <ProgramSelector
+        isOpen={isProgramModalOpen}
+        onClose={() => setIsProgramModalOpen(false)}
+        selectedCourse={collegeCardData.courseSummaries[0].course_name}
+        courses={collegeCardData.programs}
+        instituteName={collegeCardData.name}
+        instituteLogo={
+          collegeCardData.logo === "string"
+            ? collegeCardData.logo
+            : collegeTempLogo.src
+        }
+        instituteCity={collegeCardData.city_name.name}
+        instituteState={collegeCardData.state_name.name}
+      />
     </>
   );
 };
