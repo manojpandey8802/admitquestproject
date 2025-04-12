@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import SignupOtpModal from "../../../components/AuthForm/SignupOtpModal";
 import { usePathname } from "next/navigation";
-import { useUser } from "@/context/UserContext";
+
 
 export default function CompleteProfile() {
   const [isModalOpen, setIsModalOpen] = useState(false);

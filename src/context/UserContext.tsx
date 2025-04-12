@@ -1,15 +1,9 @@
 "use client";
 
-import React, {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  ReactNode,
-} from "react";
+import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { getUserProfile } from "../api/services/auth";
+import { getUserProfile } from "@/api/services/auth";
 
 interface UserProfile {
   name?: string;
@@ -29,11 +23,11 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState<boolean>(true);
   const router = useRouter();
 
-  const { data: session, status } = useSession(); // 👈 use this instead of getSession
+  const { data: session, status } = useSession();
 
   useEffect(() => {
     const fetchUser = async () => {
-      if (status === "loading") return; // ⏳ wait for session to finish loading
+      if (status === "loading") return;
 
       if (!session || !("accessToken" in session)) {
         console.warn("No session or access token. Signing out.");
@@ -43,7 +37,12 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       }
 
       try {
-        const accessToken = (session as any).accessToken as string;
+        const accessToken = (session as { accessToken?: string }).accessToken;
+
+        if (!accessToken) {
+          throw new Error("Access token is undefined");
+        }
+
         const { success, data, errorType } = await getUserProfile(accessToken);
 
         if (!success || !data) {

@@ -1,7 +1,5 @@
 import fetchClient from '../utils/fetchClient';
 
-
-
 // Define payload and response structures
 interface SignupPayload {
   mobile: string;
@@ -20,16 +18,13 @@ interface AuthResponse {
       name: string | null;
       mobile: string;
       email: string | null;
-      is_email_verified?: boolean; 
+      is_email_verified?: boolean;
       course_id: number;
     };
   };
   message?: string;
   error?: string | undefined;
 }
-
-
-
 
 // Signup Function
 export const signup = async ({ mobile }: SignupPayload): Promise<AuthResponse> => {
@@ -40,7 +35,7 @@ export const signup = async ({ mobile }: SignupPayload): Promise<AuthResponse> =
       body: JSON.stringify({ mobile }),
     });
 
-    return response; // Return response if signup is successful
+    return response as AuthResponse; // Assert the response type to AuthResponse
   } catch (error: unknown) {
     console.error("Signup failed:", error);
     const errorMessage = error instanceof Error ? error.message : "An unknown error occurred";
@@ -51,27 +46,21 @@ export const signup = async ({ mobile }: SignupPayload): Promise<AuthResponse> =
   }
 };
 
-
-
-
 // Signin Function
 export const signin = async ({ mobile }: SigninPayload): Promise<AuthResponse> => {
   try {
     const response = await fetchClient('/auth/signin', {
       method: 'POST',
-      headers: { "Content-Type": "application/json" }, // Ensure headers are included
-      body: JSON.stringify({ mobile }), // Send mobile for sign-in
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mobile }),
     });
 
-    // Return the response without handling tokens
-    return response;
+    return response as AuthResponse;
   } catch (error) {
     console.error('Signin failed:', error);
     throw error;
   }
 };
-
-
 
 export const verifyOtp = async ({ otp, mobile }: { otp: string; mobile: string }): Promise<AuthResponse> => {
   try {
@@ -81,7 +70,7 @@ export const verifyOtp = async ({ otp, mobile }: { otp: string; mobile: string }
       body: JSON.stringify({ otp, mobile }),
     });
 
-    return response;
+    return response as AuthResponse;
   } catch (error) {
     throw error
   }
@@ -95,7 +84,7 @@ export const resendOtp = async ({ mobile }: { mobile: string }): Promise<AuthRes
       body: JSON.stringify({ mobile }),
     });
 
-    return response;
+    return response as AuthResponse;
   } catch (error) {
     throw error;
   }
@@ -153,7 +142,7 @@ export const completeProfile = async (
 
     console.log("Profile update response:", response);
 
-    return { success: true, data: response };
+    return { success: true, data: response as ProfileData };
   } catch (error: unknown) {
     if (error instanceof Error) {
       console.error("Error in completeProfile:", error.message);
@@ -176,13 +165,17 @@ export const getUserProfile = async (accessToken: string): Promise<{
       headers: {
         Authorization: `${accessToken}`,
       },
-    });
+    }) as { error?: string; name?: string; email?: string };
 
-    if (result?.error === "User not found") {
+    if (result.error === "User not found") {
       return { success: false, errorType: "not_found" };
     }
 
-    return { success: true, data: result };
+    if (result.name && result.email) {
+      return { success: true, data: { name: result.name, email: result.email } };
+    } else {
+      return { success: false, errorType: "not_found" };
+    }
   } catch (error) {
     console.error("Failed to fetch user profile:", error);
     return { success: false, errorType: "network" };
