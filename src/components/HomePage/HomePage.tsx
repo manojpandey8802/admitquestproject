@@ -22,18 +22,6 @@ const HomePage = () => {
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
 
-
-  useEffect(() => {
-    const checkSession = async () => {
-      const session = await getSession();
-      console.log("sessipon mobiel", session?.mobile); // prints mobile number
-
-      setIsLoggedIn(!!session); // Set to true if session exists
-    };
-
-    checkSession();
-  }, []);
-
   return (
     <>
       <div className={styles.HomePage}>
