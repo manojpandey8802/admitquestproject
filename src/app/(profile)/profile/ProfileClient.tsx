@@ -1,25 +1,27 @@
 "use client";
 
-import { useUser } from "@/context/UserContext";
+import { useUser } from "@/context/UserContext"; // Import the useUser hook
 
 export default function ProfileClient() {
-  interface UserProfile {
-    data?: {
-      name?: string;
-      email?: string;
-    };
+  const { user, loading } = useUser(); // Get user and loading state from UserContext
+
+  if (loading) {
+    return <p>Loading profile...</p>; // Show a loading state while fetching user data
   }
 
-  const { user, loading } = useUser() as { user: UserProfile; loading: boolean };
-  
-  console.log("usedata", user)
-  if (loading) return <p>Loading...</p>;
-  if (!user) return <p>User not found</p>;
+  if (!user) {
+    return <p>No profile data available. Please log in.</p>; // Handle case where user data is not available
+  }
 
   return (
     <div>
-      <h1>Welcome, {user.data?.name || "Guest"}</h1>
-
+      <h1>User Profile</h1>
+      <div>
+        <p>Name: {user.name || "N/A"}</p> {/* Display user's name */}
+        <p>Email: {user.email || "N/A"}</p> {/* Display user's email */}
+        <p>Mobile: {user.mobile || "N/A"}</p> {/* Display user's mobile */}
+        {/* Render other profile details if available */}
+      </div>
     </div>
   );
 }

@@ -1,4 +1,6 @@
 import fetchClient from '../utils/fetchClient';
+import { signOut } from "next-auth/react"; // Add this at the top if not already imported
+
 
 // Define payload and response structures
 interface SignupPayload {
@@ -104,6 +106,7 @@ type CompleteProfileResponse = {
   success: boolean;
   data?: ProfileData; // Use the ProfileData type here
   message?: string;
+  error?: string; // Add the error property
 };
 
 export const completeProfile = async (
@@ -156,28 +159,48 @@ export const completeProfile = async (
 
 export const getUserProfile = async (accessToken: string): Promise<{
   success: boolean;
-  data?: { name: string; email: string };
-  errorType?: "not_found" | "network";
+  data?: {
+    id: string;
+    name: string | null;
+    mobile?: string; // Make mobile optional
+    email: string | null;
+    is_email_verified?: boolean;
+    course_id: number;
+  };
+  message?: string;
 }> => {
+  
+
   try {
-    const result = await fetchClient("/users/profile", {
+    const response = await fetchClient("/users/profile", {
       method: "GET",
       headers: {
         Authorization: `${accessToken}`,
       },
-    }) as { error?: string; name?: string; email?: string };
+    });
 
-    if (result.error === "User not found") {
-      return { success: false, errorType: "not_found" };
+    // Log the response for debugging
+    console.log("User profile response:", response);
+
+    // Return success even if mobile is missing
+    return { success: true, data: response };
+  } catch (error: any) {
+    console.error("Error fetching user profile:", error.message || error);
+
+    // Handle specific error cases
+    if (error.message === "Network Error") {
+      return { success: false, message: "network" };
     }
 
-    if (result.name && result.email) {
-      return { success: true, data: { name: result.name, email: result.email } };
-    } else {
-      return { success: false, errorType: "not_found" };
+    if (error.message === "User not found") {
+      console.error("User not found. Signing out...");
+      await signOut({ redirect: false }); // Sign out without redirecting
+      return { success: false, message: "not_found" };
     }
-  } catch (error) {
-    console.error("Failed to fetch user profile:", error);
-    return { success: false, errorType: "network" };
+
+    // Handle unknown errors
+    console.error("An unknown error occurred. Signing out...");
+    await signOut({ redirect: false }); // Sign out without redirecting
+    return { success: false, message: "An unknown error occurred" };
   }
 };

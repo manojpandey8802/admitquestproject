@@ -2,13 +2,14 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { useSession, signOut } from "next-auth/react";
-import { useRouter } from "next/navigation";
 import { getUserProfile } from "@/api/services/auth";
 
 interface UserProfile {
-  name?: string;
-  email?: string;
-  data?: string;
+  name?: string | null;
+  email?: string | null;
+  mobile?: string | null;
+  status?: string | null;
+  course_id?: number | null;
 }
 
 interface UserContextType {
@@ -21,15 +22,13 @@ const UserContext = createContext<UserContextType | undefined>(undefined);
 export const UserProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
-  const router = useRouter();
-
   const { data: session, status } = useSession();
 
   useEffect(() => {
     const fetchUser = async () => {
-      if (status === "loading") return;
+      if (status === "loading") return; // Wait for session to load
 
-      if (!session || !("accessToken" in session)) {
+      if (!session || !session.accessToken) {
         console.warn("No session or access token. Signing out.");
         await signOut({ redirect: false });
         setLoading(false);
@@ -37,32 +36,25 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       }
 
       try {
-        const accessToken = (session as { accessToken?: string }).accessToken;
+        const accessToken = session.accessToken;
+        const response = await getUserProfile(accessToken);
 
-        if (!accessToken) {
-          throw new Error("Access token is undefined");
-        }
-
-        const { success, data, errorType } = await getUserProfile(accessToken);
-
-        if (!success || !data) {
-          if (errorType === "network" || errorType === "not_found") {
-            console.error("User not found or API error. Signing out.");
-            await signOut({ redirect: false });
-          }
-          setUser(null);
+        if (response.success && response.data) {
+          console.log("Fetched user data:", response.data); // Debugging user data
+          setUser(response.data); // Set user data in context
         } else {
-          setUser(data);
+          setUser(null);
         }
       } catch (error) {
-        console.error("Unexpected error fetching user:", error);
+        console.error("Error fetching user profile:", error);
+        setUser(null);
       } finally {
         setLoading(false);
       }
     };
 
     fetchUser();
-  }, [status, session, router]);
+  }, [status, session]);
 
   return (
     <UserContext.Provider value={{ user, loading }}>

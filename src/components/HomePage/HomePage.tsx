@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import booksImage from "../../../public/images/books.png";
 import SignupOtpModal from "../AuthForm/SignupOtpModal";
@@ -8,16 +8,54 @@ import LogoutButton from "../LogoutButton";
 import styles from "./homePage.module.scss";
 import Link from "next/link";
 import AuthButton from "../authbutton/AuthButton";
-import { UserProvider } from "../../context/UserContext";
-import { SessionProvider } from "next-auth/react";
-
-
-
+import { useSession } from "next-auth/react";
+import { getUserProfile } from "@/api/services/auth";
 
 const HomePage = () => {
+  const { data: session, status } = useSession();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [userExists, setUserExists] = useState<boolean | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
+
+  useEffect(() => {
+    const checkUser = async () => {
+      if (status === "loading") return; // Wait for session to load
+
+      if (!session || !session.accessToken) {
+        console.warn("No session or access token. User is not logged in.");
+        setUserExists(false);
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const accessToken = session.accessToken;
+        const response = await getUserProfile(accessToken);
+
+        console.log("User profile response:", response);
+
+        if (response.success && response.data) {
+          setUserExists(true); // User exists
+        } else {
+          setUserExists(false); // User does not exist
+        }
+      } catch (error) {
+        console.error("Error checking user existence:", error);
+        setUserExists(false);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    checkUser();
+  }, [session, status]);
+
+  if (loading) {
+    return <p>Loading...</p>; // Show a loading state while checking
+  }
 
   return (
     <>
@@ -41,23 +79,14 @@ const HomePage = () => {
           <Link href="/onboarding" className={styles.findButton}>
             Find Colleges
           </Link>
-          {isLoggedIn ? (
-            <SessionProvider>
-              <UserProvider>
-                <LogoutButton />
-              </UserProvider>
-            </SessionProvider>
+          {userExists ? (
+            <LogoutButton />
           ) : (
-            <SessionProvider>
-            <UserProvider>
-              <AuthButton
-                className={styles.alreadyRegister}
-                onClick={handleOpenModal}
-              />
-            </UserProvider>
-            </SessionProvider>
+            <AuthButton
+              className={styles.alreadyRegister}
+              onClick={handleOpenModal}
+            />
           )}
-
 
           {isModalOpen && (
             <SignupOtpModal
