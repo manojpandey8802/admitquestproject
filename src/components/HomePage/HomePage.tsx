@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { getSession } from "next-auth/react";
+import { useState } from "react";
 import Image from "next/image";
 import booksImage from "../../../public/images/books.png";
 import SignupOtpModal from "../AuthForm/SignupOtpModal";
@@ -17,8 +16,6 @@ import { SessionProvider } from "next-auth/react";
 
 const HomePage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
 
