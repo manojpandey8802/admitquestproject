@@ -33,7 +33,7 @@ export default function CompleteProfile() {
         }
       }
     }
-  }, [pathname, user, loading]);
+  }, [pathname, user, loading, router]); // Added 'router' to the dependency array
 
   return (
     <SignupOtpModal

@@ -14,64 +14,59 @@ import { signOut } from "next-auth/react";
 const HomePage = () => {
   const { user } = useUser();
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [loading, setLoading] = useState(true);
 
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
 
   useEffect(() => {
+    // Sign out if the user doesn't have a mobile number
     if (user && !user.mobile) {
       signOut(); 
-    }
-    if (user) {
-      setLoading(true); 
     }
   }, [user]);
 
   return (
-    <>
-      <div className={styles.HomePage}>
+    <div className={styles.HomePage}>
+      <Image
+        className={styles.booksImage}
+        src={booksImage}
+        alt="Books Images"
+        height={398}
+        priority
+      />
+      <div className={styles.BottomWrapper}>
         <Image
-          className={styles.booksImage}
-          src={booksImage}
-          alt="Books Images"
-          height={398}
+          src="./icons/admitQuestLogoWithText.svg"
+          alt="Admit Quest Logo"
+          width={108}
+          height={80}
           priority
         />
-        <div className={styles.BottomWrapper}>
-          <Image
-            src="./icons/admitQuestLogoWithText.svg"
-            alt="Admit Quest Logo"
-            width={108}
-            height={80}
-            priority
+        <p>Apply. Earn. Get Admitted.</p>
+        <Link href="/onboarding" className={styles.findButton}>
+          Find Colleges
+        </Link>
+
+        {/* If mobile exists, show logout button, else show auth button */}
+        {user?.mobile ? (
+          <LogoutButton />
+        ) : (
+          <AuthButton
+            className={styles.alreadyRegister}
+            onClick={handleOpenModal}
           />
-          <p>Apply. Earn. Get Admitted.</p>
-          <Link href="/onboarding" className={styles.findButton}>
-            Find Colleges
-          </Link>
+        )}
 
-          {/* ✅ If mobile exists show logout, else show auth */}
-          {user?.mobile ? (
-            <LogoutButton />
-          ) : (
-            <AuthButton
-              className={styles.alreadyRegister}
-              onClick={handleOpenModal}
-            />
-          )}
-
-          {isModalOpen && (
-            <SignupOtpModal
-              mobile=""
-              step={1}
-              isOpen={isModalOpen}
-              onClose={handleCloseModal}
-            />
-          )}
-        </div>
+        {isModalOpen && (
+          <SignupOtpModal
+            mobile=""
+            step={1}
+            isOpen={isModalOpen}
+            onClose={handleCloseModal}
+          />
+        )}
       </div>
-    </>
+    </div>
   );
 };
 
