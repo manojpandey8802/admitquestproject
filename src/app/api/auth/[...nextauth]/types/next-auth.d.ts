@@ -1,8 +1,6 @@
-import NextAuth from "next-auth";
-
 declare module "next-auth" {
   interface Session {
-    accessToken?: string;
+    accessToken?: string; // Add accessToken to the Session type
     user?: {
       name?: string;
       email?: string;

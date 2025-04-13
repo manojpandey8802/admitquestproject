@@ -28,7 +28,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     const fetchUser = async () => {
       if (status === "loading") return; // Wait for session to load
 
-      if (!session || !session.accessToken) {
+      if (!session || !("accessToken" in session)) {
         console.warn("No session or access token. Signing out.");
         await signOut({ redirect: false });
         setLoading(false);
@@ -36,11 +36,10 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       }
 
       try {
-        const accessToken = session.accessToken;
+        const accessToken = session.accessToken as string; // Explicitly cast accessToken
         const response = await getUserProfile(accessToken);
 
         if (response.success && response.data) {
-          console.log("Fetched user data:", response.data); // Debugging user data
           setUser(response.data); // Set user data in context
         } else {
           setUser(null);

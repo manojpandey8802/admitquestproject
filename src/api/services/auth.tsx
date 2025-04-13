@@ -162,15 +162,13 @@ export const getUserProfile = async (accessToken: string): Promise<{
   data?: {
     id: string;
     name: string | null;
-    mobile?: string; // Make mobile optional
+    mobile?: string;
     email: string | null;
     is_email_verified?: boolean;
     course_id: number;
   };
   message?: string;
 }> => {
-  
-
   try {
     const response = await fetchClient("/users/profile", {
       method: "GET",
@@ -179,28 +177,27 @@ export const getUserProfile = async (accessToken: string): Promise<{
       },
     });
 
-    // Log the response for debugging
     console.log("User profile response:", response);
 
-    // Return success even if mobile is missing
     return { success: true, data: response };
-  } catch (error: any) {
-    console.error("Error fetching user profile:", error.message || error);
+  } catch (error: unknown) {
+    console.error("Error fetching user profile:", error);
 
-    // Handle specific error cases
-    if (error.message === "Network Error") {
-      return { success: false, message: "network" };
+    // Narrow down the error type
+    if (error instanceof Error) {
+      if (error.message === "Network Error") {
+        return { success: false, message: "network" };
+      }
+
+      if (error.message === "User not found") {
+        await signOut({ redirect: false });
+        return { success: false, message: "not_found" };
+      }
+
+      return { success: false, message: error.message };
     }
 
-    if (error.message === "User not found") {
-      console.error("User not found. Signing out...");
-      await signOut({ redirect: false }); // Sign out without redirecting
-      return { success: false, message: "not_found" };
-    }
-
-    // Handle unknown errors
-    console.error("An unknown error occurred. Signing out...");
-    await signOut({ redirect: false }); // Sign out without redirecting
+    // Fallback for non-Error objects
     return { success: false, message: "An unknown error occurred" };
   }
 };

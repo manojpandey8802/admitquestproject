@@ -16,6 +16,7 @@ const HomePage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [userExists, setUserExists] = useState<boolean | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
 
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
@@ -24,7 +25,7 @@ const HomePage = () => {
     const checkUser = async () => {
       if (status === "loading") return; // Wait for session to load
 
-      if (!session || !session.accessToken) {
+      if (!session || !("accessToken" in session)) {
         console.warn("No session or access token. User is not logged in.");
         setUserExists(false);
         setLoading(false);
@@ -32,7 +33,7 @@ const HomePage = () => {
       }
 
       try {
-        const accessToken = session.accessToken;
+        const accessToken = session.accessToken as string; // Explicitly cast accessToken
         const response = await getUserProfile(accessToken);
 
         console.log("User profile response:", response);
@@ -41,9 +42,14 @@ const HomePage = () => {
           setUserExists(true); // User exists
         } else {
           setUserExists(false); // User does not exist
+          setError(response.message || "An unknown error occurred");
         }
       } catch (error) {
-        console.error("Error checking user existence:", error);
+        if (error instanceof Error) {
+          setError(error.message);
+        } else {
+          setError("An unknown error occurred");
+        }
         setUserExists(false);
       } finally {
         setLoading(false);
@@ -96,6 +102,7 @@ const HomePage = () => {
               onClose={handleCloseModal}
             />
           )}
+          {error && <p>Error: {error}</p>}
         </div>
       </div>
     </>
