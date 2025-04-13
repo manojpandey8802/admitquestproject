@@ -177,9 +177,13 @@ export const getUserProfile = async (accessToken: string): Promise<{
       },
     });
 
-    console.log("User profile response:", response);
+    console.log("Full API Response:", response); // Debugging log
 
-    return { success: true, data: response };
+    // Extract the `data` field from the response
+    const { data, message } = response;
+
+
+    return { success: true, data, message };
   } catch (error: unknown) {
     console.error("Error fetching user profile:", error);
 
@@ -191,7 +195,7 @@ export const getUserProfile = async (accessToken: string): Promise<{
 
       if (error.message === "User not found") {
         await signOut({ redirect: false });
-        return { success: false, message: "not_found" };
+
       }
 
       return { success: false, message: error.message };

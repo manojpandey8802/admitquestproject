@@ -80,7 +80,7 @@ export default function SignupOtpModal({
       if (response.success) {
         setVerified(true);
         localStorage.removeItem("user_mobile");
-
+        router.push("/profile");
       } else {
         
         setError("Failed to complete profile. Please try again.");
@@ -160,6 +160,7 @@ export default function SignupOtpModal({
         try {
           await signin({ mobile });
           localStorage.setItem("user_mobile", mobile);
+       
           router.push("/verification");
         } catch {
           setError("Failed to sign in. Please try again.");
@@ -214,11 +215,10 @@ export default function SignupOtpModal({
         const courseMissing = !studentData?.course_id;
   
         if (emailMissing || nameMissing || courseMissing) {
-          // Missing info: show next step for completing profile
           setStep(3);
           Step?.(3);
+       
         } else {
-          // ✅ All info available, redirect to completeprofile
           router.push("/completeprofile");
         }
       } else {

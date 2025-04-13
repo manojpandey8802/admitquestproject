@@ -2,14 +2,16 @@
 
 import React, { useEffect, useState } from "react";
 import SignupOtpModal from "../../../components/AuthForm/SignupOtpModal";
-import { usePathname } from "next/navigation";
-
+import { usePathname, useRouter } from "next/navigation";
+import { useUser } from "@/context/UserContext"; // Import UserContext to check user data
 
 export default function CompleteProfile() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [step, setStep] = useState(1);
+  const { user, loading } = useUser(); // Access user context
   const [mobile, setMobile] = useState("");
   const pathname = usePathname();
+  const router = useRouter();
 
   useEffect(() => {
     const storedMobile = localStorage.getItem("user_mobile") || "";
@@ -17,12 +19,21 @@ export default function CompleteProfile() {
   }, []);
 
   useEffect(() => {
-    // Show modal if user is on /completeprofile route
-    if (pathname === "/completeprofile") {
-      setStep(3);
-      setIsModalOpen(true);
+    if (!loading) {
+      const isIncomplete =
+        !user?.name || !user?.email || !user?.course_id;
+
+      if (pathname === "/completeprofile") {
+        if (isIncomplete) {
+          setStep(3);
+          setIsModalOpen(true);
+        } else {
+          // If user already has name, email, and course, redirect to /profile or home
+          router.push("/profile"); // or "/" based on your flow
+        }
+      }
     }
-  }, [pathname]);
+  }, [pathname, user, loading]);
 
   return (
     <SignupOtpModal
