@@ -21,15 +21,16 @@ interface ProgramSelectorProps {
   instituteName: string;
   instituteCity: string;
   instituteState: string;
+  courseName: string;
 }
 
 const ProgramSelector = ({
   isOpen,
   onClose,
-  selectedCourse,
   courses,
   instituteLogo,
   instituteName,
+  courseName,
   instituteCity,
   instituteState,
 }: ProgramSelectorProps) => {
@@ -64,7 +65,7 @@ const ProgramSelector = ({
           <div className={styles.choosenCourseNameWrapper}>
             <div className={styles.choosenCourseName}>
               <p>Applying for Course</p>
-              <span>{selectedCourse} <Image src={arrowDownIcon} alt="downArrow" width={24} height={24} priority /></span>
+              <span>{courseName} <Image src={arrowDownIcon} alt="downArrow" width={24} height={24} priority /></span>
             </div>
           </div>
 

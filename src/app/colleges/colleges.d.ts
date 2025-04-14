@@ -63,6 +63,13 @@ export interface CollegeDetailsModalProps {
         };
       }
     ];
+    course: {
+      id: number;
+      name: string;
+      display_name: string;
+      short_name: string;
+      slug: string;
+  },
     programs: {
       count: number;
       list: [

@@ -12,6 +12,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import removeSatteIcon from "../../../public/icons/removeState.svg";
 import { useStates } from '@/context/StateContext';
+import nextArrowIcon from "../../../public/icons/collegeCardArrow.svg";
 
 interface State {
   state_id: number;
@@ -283,7 +284,9 @@ const MapPageContent: React.FC = () => {
 
       {isAddingState && (
         <div className={styles.showAnotherStateColleges}>
-          <Link href={`/colleges/${courseAndStateSlug}`}>Show Colleges</Link>
+          <Link href={`/colleges/${courseAndStateSlug}`}>Show Colleges 
+          <Image src={nextArrowIcon} alt="Next Arrow" width={24} height={24} priority />
+          </Link>
         </div>
       )}
     </>
