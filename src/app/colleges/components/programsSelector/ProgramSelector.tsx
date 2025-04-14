@@ -27,7 +27,6 @@ interface ProgramSelectorProps {
 const ProgramSelector = ({
   isOpen,
   onClose,
-  selectedCourse,
   courses,
   instituteLogo,
   instituteName,
