@@ -11,6 +11,7 @@ import { getCourseWiseInstituteCount } from "@/api/services/coursewiseinstitutes
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import removeSatteIcon from "../../../public/icons/removeState.svg";
+import { useStates } from '@/context/StateContext';
 
 interface State {
   state_id: number;
@@ -19,29 +20,67 @@ interface State {
   institute_count: number;
 }
 
+interface localStorageCourse {
+  display_name: string;
+  id: number;
+  name: string;
+  short_name: string;
+}
+
 const MapPageContent: React.FC = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const isAddingState = searchParams.get("addState") === "true";
   const courseSlug = searchParams.get("course"); // Get course slug from URL
   const { selectedCourse, setSelectedCourse, courses } = useCourse(); // Use context
-  const [selectedState, setSelectedState] = useState(""); // Initialize with an empty string
+  const [selectedState, setSelectedState] = useState(""); // Current state being selected
+  const [selectedStates, setSelectedStates] = useState<State[]>([]); // Array of all selected states
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [totalCourseWiseStates, setTotalCourseWiseStates] = useState<State[]>([]); // State to store course-wise states
+  const [courseAndStateSlug, setCourseAndStateSlug] = useState("");
+  const [canAddMoreStates, setCanAddMoreStates] = useState(true);
+  const { states } = useStates();
+
 
   useEffect(() => {
     if (typeof window !== "undefined") {
       // Ensure this runs only on the client side
+      const storedCourseAndStateSlug = localStorage.getItem("selectedCourseAndStateSlug");
+      if (storedCourseAndStateSlug && isAddingState) {
+        setCourseAndStateSlug(JSON.parse(storedCourseAndStateSlug));
+      }
+      
+      // Load selected states from localStorage
+      const storedSelectedStates = localStorage.getItem("selectedStates");
+      if (storedSelectedStates) {
+        setSelectedStates(JSON.parse(storedSelectedStates));
+      }
+      
+
       const storedState = localStorage.getItem("selectedState");
       const localStoredState = JSON.parse(storedState || "{}") as State;
       if (storedState) {
         setSelectedState(localStoredState.state_name);
       }
     }
-  }, []);
+  }, [isAddingState]);
+
+  // Update canAddMoreStates whenever selectedStates changes
+  useEffect(() => {
+    setCanAddMoreStates(selectedStates.length < 3);
+  }, [selectedStates]);
 
   // Function to get course ID from localStorage or URL
-  const getCourseIdFromUrl = useCallback((): number | null => {    
+  const getCourseIdFromUrl = useCallback((): number | null => {  
+    
+    const storedCourse = localStorage.getItem("selectedCourse");
+    if (storedCourse) {
+      const parsedCourse = JSON.parse(storedCourse) as localStorageCourse;
+      if (parsedCourse.id) {
+        return parsedCourse.id;
+      }
+    }
+
     // If not in localStorage, get from URL
     if (courseSlug && courses.length > 0) {
       // Extract course ID from the slug (assuming format like "engineering-2")
@@ -111,6 +150,45 @@ const MapPageContent: React.FC = () => {
     }
   };
 
+  const handleAddState = () => {
+    if (!selectedState || !canAddMoreStates) return;
+    
+    // Find the state object from the selected state name
+    const stateToAdd = totalCourseWiseStates.find(
+      (state) => state.state_name === selectedState
+    );
+    
+    if (stateToAdd && !selectedStates.some(state => state.state_id === stateToAdd.state_id)) {
+      const newSelectedStates = [...selectedStates, stateToAdd];
+      setSelectedStates(newSelectedStates);
+      // Save to localStorage
+      localStorage.setItem("selectedStates", JSON.stringify(newSelectedStates));
+      
+      // Update the courseAndStateSlug for the URL
+      const stateSlugs = newSelectedStates.map(state => state.state_slug).join("-");
+      const newSlug = `${selectedCourse?.slug}-${stateSlugs}`;
+      setCourseAndStateSlug(newSlug);
+      // localStorage.setItem("selectedCourseAndStateSlug", newSlug);
+      
+      // Reset the selected state
+      setSelectedState("");
+    }
+  };
+
+  const handleRemoveState = (stateId: number) => {
+    const newSelectedStates = selectedStates.filter(state => state.state_id !== stateId);
+    setSelectedStates(newSelectedStates);
+    
+    // Save to localStorage
+    localStorage.setItem("selectedStates", JSON.stringify(newSelectedStates));
+    
+    // Update the courseAndStateSlug for the URL
+    const stateSlugs = newSelectedStates.map(state => state.state_slug).join("-");
+    const newSlug = `${selectedCourse?.slug}-${stateSlugs}`;
+    setCourseAndStateSlug(newSlug);
+    // localStorage.setItem("selectedCourseAndStateSlug", newSlug);
+  };
+
   return (
     <>
       <div className={styles.topHeader}>
@@ -141,27 +219,42 @@ const MapPageContent: React.FC = () => {
         </div>
       </div>
       <p className={styles.choosedState}>Select preferred State/UT</p>
-      {isAddingState && (
-        <p className={styles.stateSelected}>
-          <span>{selectedState}</span>
-          <span id={styles.removeState}>
-            <Image
-              alt="remove state"
-              src={removeSatteIcon}
-              width={12}
-              height={12}
-            />
-          </span>
-        </p>
-      )}
+      
+      {/* Display all selected states */}
+      <div className={styles.selectedStatesContainer}>
+        {selectedStates.map((state) => (
+          <p key={state.state_id} className={styles.stateSelected}>
+            <span>{state.state_name}</span>
+            <span id={styles.removeState} onClick={() => handleRemoveState(state.state_id)}>
+              <Image
+                alt="remove state"
+                src={removeSatteIcon}
+                width={12}
+                height={12}
+              />
+            </span>
+          </p>
+        ))}
+      </div>
+      
       <div className={styles.mapContainer}>
         <div className={styles.topFade}></div>
+        {!isAddingState ? (
         <MapChart
-          selectedStates={selectedState}
+          selectedStates={states}
           onStateClick={handleStateSelect}
           stateData={totalCourseWiseStates}
           isAddingState={isAddingState}
         />
+        ) : (
+          <MapChart
+            selectedStates={selectedStates}
+            onStateClick={handleStateSelect}
+            stateData={totalCourseWiseStates}
+          isAddingState={isAddingState}
+
+          />
+        )}
         <div className={styles.bottomFade}></div>
       </div>
       <div>
@@ -174,6 +267,9 @@ const MapPageContent: React.FC = () => {
             selectedCourse?.id ? selectedCourse.id.toString() : ""
           }
           isAddingState={isAddingState}
+          onAddState={handleAddState}
+          canAddMoreStates={canAddMoreStates}
+          selectedStates={selectedStates}
         />
       </div>
 
@@ -187,7 +283,7 @@ const MapPageContent: React.FC = () => {
 
       {isAddingState && (
         <div className={styles.showAnotherStateColleges}>
-          <button>Show Colleges</button>
+          <Link href={`/colleges/${courseAndStateSlug}`}>Show Colleges</Link>
         </div>
       )}
     </>

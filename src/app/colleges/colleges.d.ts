@@ -104,11 +104,12 @@ export interface CollegeDetailsModalProps {
     institute_count: number;
     state_id: number;
     state_name: string;
+    state_slug: string;
   }
 
 
   export interface IndiaMapProps {
-    selectedStates: string;
+    selectedStates: StateData[];
     onStateClick: (state: string) => void;
     stateData: Array<{
       state_name: string;

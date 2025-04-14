@@ -245,3 +245,34 @@
   @include font(13px,500);
 }
 
+
+@mixin stateItem{
+  .selectedStatesContainer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-left: 16px;
+  
+  }
+  
+  .stateSelected {
+    @include font(14px, 600);
+    width: fit-content;
+    display: flex;
+    align-items: center;
+    padding: 4px 12px;
+    align-items: center;
+    gap: 8px;
+    border-radius: 8px;
+    border: 1px solid #FB283D;
+    background: #422629;
+  
+    #removeState {
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+  
+}
