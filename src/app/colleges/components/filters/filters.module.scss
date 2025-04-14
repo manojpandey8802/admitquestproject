@@ -13,6 +13,7 @@
     right: 0;
     border-top: 1px solid rgba(255, 255, 255, 0.20);
     border-bottom: 1px solid rgba(255, 255, 255, 0.20);
+    display: none;
 
     .filtersDiv {
         @include mixins.font(14px, 600);

@@ -7,6 +7,7 @@
 }
 
 @include mixins.FadeLayer();
+@include mixins.stateItem();
 
 .closeButton {
     cursor: pointer;
@@ -28,6 +29,15 @@
 .addStateWrap {
     display: flex;
     justify-content: right;
+
+    &.editStateWrap {
+        justify-content: space-between;
+        align-items: center;
+
+        .selectedStatesContainer{
+            margin-left: 0;
+        }
+    }
 }
 
 .addStateButton {
@@ -37,6 +47,7 @@
     border-radius: 8px;
     background: #2A2A2A;
     cursor: pointer;
+    height: max-content;
 }
 
 #collegeListingWrapper {
@@ -72,6 +83,11 @@
             box-shadow: 0px 4px 16px 0px rgba(17, 17, 17, 0.04);
             cursor: pointer;
 
+            .collegeDetails {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
 
             .collegeLogo {
                 border-radius: 50%;
@@ -341,6 +357,7 @@
         gap: 12px;
         align-self: stretch;
         background: #1C1C1C;
+        display: none;
     }
 
     .totalApplicationInfo {

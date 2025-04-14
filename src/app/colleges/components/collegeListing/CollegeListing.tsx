@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import CollegeDetailsModal from "../collegeDetailsModal/CollegeDetailsModal";
 import { instituteTypes } from "@/app/colleges/colleges";
 import nextNavigationIcon from "../../../../../public/icons/nextNavigation.svg";
+import collegeDefaultLogo from "../../../../../public/images/collegeDefaultLogo.svg";
 
 interface PaginationTypes {
   currentPage: number;
@@ -58,7 +59,6 @@ const CollegeListing = () => {
         );
 
         if (Array.isArray(response.data)) {
-          console.log(response);
           setInstituteList(response.data[0].institutes);
           setPagination((prev) => ({
             ...prev,
@@ -70,8 +70,12 @@ const CollegeListing = () => {
             JSON.stringify(response.course)
           );
           localStorage.setItem(
-            "selectedState",
-            JSON.stringify(response.states[0])
+            "selectedStates",
+            JSON.stringify(response.states)
+          );
+          localStorage.setItem(
+            "selectedCourseAndStateSlug",
+            JSON.stringify(instituteCourseSlugString)
           );
         } else {
           console.error("Error: Response is not an array");
@@ -138,14 +142,15 @@ const CollegeListing = () => {
               key={institute.id}
               onClick={() => setSelectedInstituteId(institute.id)}
             >
-              {/* <Image
+              <div className={styles.collegeDetails}>
+              <Image
             className={styles.collegeLogo}
-            src={institute.logo}
+            src={collegeDefaultLogo}
             alt={institute.name}
             width={32}
             height={32}
-          /> */}
-              <div className={styles.collegeDetails}>
+          />
+              <div>
                 <h3 className={styles.collegeName}>{institute.name}</h3>
                 <p className={styles.collegeLocation}>{institute.city_name}</p>
                 <div className={styles.collegeRatingandNirf}>
@@ -170,6 +175,7 @@ const CollegeListing = () => {
                     )}
                 </div>
               </div>
+            </div>
               <Image
                 src="/icons/collegeCardArrow.svg"
                 alt=""
