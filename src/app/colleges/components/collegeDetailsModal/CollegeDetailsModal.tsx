@@ -160,7 +160,7 @@ const CollegeDetailsModal = ({
 
           <div className={styles.collegeAdvanceDetails}>
             <div>
-              <span>BTech Programs</span>
+              <span>{collegeCardData.course.display_name} Programs</span>
               <p>{collegeCardData.programs.count} Programs</p>
             </div>
             <div>
@@ -172,13 +172,13 @@ const CollegeDetailsModal = ({
             <div>
               <span>Fees Range</span>
               <p>
-                ₹{collegeCardData.courseSummaries[0].fees_min} Lakhs - ₹
-                {collegeCardData.courseSummaries[0].fees_max} Lakhs
+                {collegeCardData.courseSummaries[0].fees_min} - 
+                {collegeCardData.courseSummaries[0].fees_max}
               </p>
             </div>
             <div>
               <span>Highest Package</span>
-              <p>{collegeCardData.courseSummaries[0].highest_package}</p>
+              <p>₹{collegeCardData.courseSummaries[0].highest_package} LPA</p>
             </div>
             <div>
               <span>ROI</span>
@@ -347,6 +347,7 @@ const CollegeDetailsModal = ({
         selectedCourse={collegeCardData.courseSummaries[0].course_name}
         courses={collegeCardData.programs}
         instituteName={collegeCardData.name}
+        courseName={collegeCardData.course.display_name}
         instituteLogo={
           collegeCardData.logo === "string"
             ? collegeCardData.logo

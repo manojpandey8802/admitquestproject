@@ -55,6 +55,13 @@
                     border: 1px solid #FB283D;
                     background: #4F3639;
                     color: #FFF;
+
+                    p{
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 8px;
+                    }
                 }
             }
         }

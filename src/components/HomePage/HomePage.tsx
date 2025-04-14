@@ -10,6 +10,7 @@ import styles from "./homePage.module.scss";
 import Link from "next/link";
 import AuthProvider from "../authprovider/AuthProvider";
 import AuthButton from "../authbutton/AuthButton";
+import nextArrowIcon from "../../../public/icons/collegeCardArrow.svg";
 
 const HomePage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -45,9 +46,10 @@ const HomePage = () => {
             height={80}
             priority
           />
-          <p>Apply. Earn. Get Admitted.</p>
+          <p>One Platform. Every College. Zero Stress.</p>
           <Link href="/onboarding" className={styles.findButton}>
             Find Colleges
+            <Image src={nextArrowIcon} alt="Next Arrow" width={24} height={24} />
           </Link>
           {isLoggedIn ? (
             // Render LogoutButton if user is logged in

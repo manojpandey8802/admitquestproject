@@ -72,9 +72,15 @@ const MapChart = ({ selectedStates, onStateClick, stateData, isAddingState = fal
         })
         .attr('width', 20)
         .attr('height', 20)
+        .style('pointer-events', 'all')
+        .on('click', (event: MouseEvent, d: GeoFeature) => {
+          event.stopPropagation();
+          onStateClick(d.properties.name);
+        })
         .append('xhtml:div')
         .attr('class', styles.stateCount)
         .style('text-align', 'center')
+        .style('cursor', 'pointer')
         .html((d: GeoFeature) => {
           const stateInfo = stateData.find(s => s.state_name === d.properties.name);
           return `<span>${stateInfo ? stateInfo.institute_count : '0'}</span>`;
