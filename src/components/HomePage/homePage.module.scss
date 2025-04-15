@@ -45,6 +45,7 @@
 
     p {
         @include mixins.font();
+        color: #fff;
         margin-top: 5px;
     }
 
