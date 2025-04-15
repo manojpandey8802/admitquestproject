@@ -10,6 +10,8 @@ import whiteCheckIcon from "../../../../public/icons/whiteCheck.svg";
 import Filters from "../components/filters/Filters";
 import Link from "next/link";
 import removeStateIcon from "../../../../public/icons/removeState.svg";
+import useAuthSession from "@/hooks/useAuthSession";
+
 
 interface State {
   state_id: number;
@@ -21,6 +23,8 @@ interface State {
 const CollegesPage = () => {
   const [selectedStates, setSelectedStates] = useState<State[]>([]);
   const router = useRouter();
+  const { isLoggedIn } = useAuthSession();
+
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -49,7 +53,10 @@ const CollegesPage = () => {
       <div id={styles.collegesPageWrapper}>
         <div className="courseAndUser">
           <BackButton />
-          <Link className={styles.userLogin} href="/login">
+          <Link 
+            className={styles.userLogin}
+            href={isLoggedIn ? "/profile" : "/login"}
+          >
             <Image
               src={userIcon}
               alt="user Icon"

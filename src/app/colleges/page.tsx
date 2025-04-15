@@ -13,6 +13,7 @@ import Link from "next/link";
 import removeSatteIcon from "../../../public/icons/removeState.svg";
 import { useStates } from '@/context/StateContext';
 import nextArrowIcon from "../../../public/icons/collegeCardArrow.svg";
+import useAuthSession from "@/hooks/useAuthSession";
 
 interface State {
   state_id: number;
@@ -41,6 +42,7 @@ const MapPageContent: React.FC = () => {
   const [courseAndStateSlug, setCourseAndStateSlug] = useState("");
   const [canAddMoreStates, setCanAddMoreStates] = useState(true);
   const { states } = useStates();
+  const { isLoggedIn } =useAuthSession();
 
 
   useEffect(() => {
@@ -206,8 +208,8 @@ const MapPageContent: React.FC = () => {
             {selectedCourse?.name || "Select a Course"}
           </span>
           <Link 
-          className={styles.userLogin}
-          href="/login"
+            className={styles.userLogin}
+            href={isLoggedIn ? "/profile" : "/login"}
           >
             <Image
               src="./icons/userIcon.svg"
