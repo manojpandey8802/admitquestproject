@@ -274,7 +274,7 @@
             }
         }
 
-        button {
+        button , a{
             @include mixins.button(#fff, 8px 16px, variables.$gradientRed);
 
             img {

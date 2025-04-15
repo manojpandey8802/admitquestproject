@@ -4,6 +4,7 @@ import closeButtonIcon from "../../../../../public/icons/closeButton.svg";
 import collegeTempLogo from "../../../../../public/images/collegeTempLogo.png";
 import arrowDownIcon from "../../../../../public/icons/arrow.svg";
 import plusIcon from "../../../../../public/icons/plusIcon.svg";
+import { useState } from "react";
 
 interface ProgramSelectorProps {
   isOpen: boolean;
@@ -21,6 +22,7 @@ interface ProgramSelectorProps {
   instituteName: string;
   instituteCity: string;
   instituteState: string;
+  instituteCourseSummaryId: number;
   courseName: string;
 }
 
@@ -33,9 +35,26 @@ const ProgramSelector = ({
   courseName,
   instituteCity,
   instituteState,
+  instituteCourseSummaryId,
 }: ProgramSelectorProps) => {
+  const [selectedProgram, setSelectedProgram] = useState<number | null>(null);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
 
   if (!isOpen) return null;
+
+  const handleProgramSelect = (programId: number) => {
+    setSelectedProgram(programId);
+  };
+
+  const handleConfirm = () => {
+    if (selectedProgram) {
+      localStorage.setItem('instituteProgramId', selectedProgram.toString());
+      localStorage.setItem('instituteCourseSummaryId', instituteCourseSummaryId.toString());
+
+      setShowSuccessModal(true);
+      // You can add additional logic here like API calls or other actions
+    }
+  };
 
   return (
     <>
@@ -54,53 +73,81 @@ const ProgramSelector = ({
               priority
             />
             <div>
-              <p>
-                {instituteName}
-              </p>
-              <span>{instituteCity}, {instituteState}</span>
+              <p>{instituteName}</p>
+              <span>
+                {instituteCity}, {instituteState}
+              </span>
             </div>
           </div>
 
           <div className={styles.programAndCourseWrap}>
-          <div className={styles.choosenCourseNameWrapper}>
-            <div className={styles.choosenCourseName}>
-              <p>Applying for Course</p>
-              <span>{courseName} <Image src={arrowDownIcon} alt="downArrow" width={24} height={24} priority /></span>
+            <div className={styles.choosenCourseNameWrapper}>
+              <div className={styles.choosenCourseName}>
+                <p>Applying for Course</p>
+                <span>
+                  {courseName}{" "}
+                  <Image
+                    src={arrowDownIcon}
+                    alt="downArrow"
+                    width={24}
+                    height={24}
+                    priority
+                  />
+                </span>
+              </div>
+            </div>
+
+            <h3>Select a Program</h3>
+
+            <div className={styles.programsList}>
+              {courses.list.map((course, index) => (
+                <div className={styles.programItem} key={index}>
+                  <label htmlFor={`programName-${index}`}>{course.name}</label>
+                  <input
+                    type="radio"
+                    name="programName"
+                    id={`programName-${index}`}
+                    value={course.institute_program_id}
+                    onChange={() => handleProgramSelect(course.institute_program_id)}
+                  />
+                </div>
+              ))}
             </div>
           </div>
 
-          <h3>Select a Program</h3>
-
-          <div className={styles.programsList}>
-            {courses.list.map((course, index) => (
-              <div className={styles.programItem} key={index}>
-                <label htmlFor={`programName-${index}`}>
-                  {course.name}
-                </label>
-                <input
-                  type="radio"
-                  name="programName"
-                  id={`programName-${index}`}
-                  value={course.program_id}
-                />
-              </div>
-            ))}
+          <div className={styles.nextButtonWrapper}>
+            <button 
+              className={styles.nextButton}
+              disabled={selectedProgram === null}
+              onClick={handleConfirm}
+            >
+              <Image
+                src={plusIcon}
+                alt="arrowRight"
+                width={24}
+                height={24}
+                priority
+              />
+              <p>Choose and Confirm</p>
+            </button>
           </div>
         </div>
-
-        <div className={styles.nextButtonWrapper}>
-        <button className={styles.nextButton}>
-          <Image src={plusIcon} alt="arrowRight" width={24} height={24} priority />
-          <p>Choose and Confirm</p>
-        </button>
-        </div>
-        </div>
-
-
       </div>
       <div
         className={`${styles.fadeLayer} ${styles.collegeDetailsModalFadeLayer}`}
       ></div>
+
+      {showSuccessModal && (
+        <div id={styles.programSucessModal}>
+          <div className={styles.modalDiv}>
+            <p>Added to Application Form</p>
+            <span>
+              Congratulations! You just saved ₹750 in <b>{instituteName}</b>{" "}
+              application form.
+            </span>
+          </div>
+        </div>
+      )}
     </>
   );
 };

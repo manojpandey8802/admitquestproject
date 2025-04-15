@@ -10,7 +10,8 @@ import { CollegeDetailsModalProps, collegeCardTypes } from "../../colleges";
 import varifiedIcon from "../../../../../public/icons/varified.svg";
 import moreDetailsIcon from "../../../../../public/icons/moreDetails.svg";
 import ProgramSelector from "../programsSelector/ProgramSelector";
-
+import useAuthSession from "@/hooks/useAuthSession";
+import Link from "next/link";
 interface localStorageCourse {
   display_name: string;
   id: number;
@@ -28,9 +29,12 @@ const CollegeDetailsModal = ({
   const [localStoredCourse, setLocalStoredCourse] = useState<number | null>(
     null
   );
+  const { isLoggedIn } =useAuthSession();
   const [isProgramModalOpen, setIsProgramModalOpen] = useState(false);
   const course = useCourse();
   const courseID = course.selectedCourse?.id;
+
+  console.log(collegeCardData)
 
   // Fetch College DATA from API
   useEffect(() => {
@@ -203,8 +207,9 @@ const CollegeDetailsModal = ({
                 </span>
               </p>
             </div>
-            <button onClick={() => setIsProgramModalOpen(true)}>
-              <Image
+            {isLoggedIn ? (
+              <button onClick={() => setIsProgramModalOpen(true)}>
+                <Image
                 alt="Application Button"
                 src={addApplicationIcon}
                 width={16}
@@ -213,6 +218,18 @@ const CollegeDetailsModal = ({
               />
               Application Form
             </button>
+            ): (
+              <Link href="/login">
+                <Image
+                alt="Application Button"
+                src={addApplicationIcon}
+                width={16}
+                height={16}
+                priority
+              />
+              Application Form
+            </Link>
+            )}
           </div>
         </div>
       </div>
@@ -355,6 +372,7 @@ const CollegeDetailsModal = ({
         }
         instituteCity={collegeCardData.city_name.name}
         instituteState={collegeCardData.state_name.name}
+        instituteCourseSummaryId={collegeCardData.courseSummaries[0].id}
       />
     </>
   );
