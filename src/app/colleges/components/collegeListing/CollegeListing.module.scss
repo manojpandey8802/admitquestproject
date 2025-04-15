@@ -59,6 +59,7 @@
 
         span {
             @include mixins.font(12px, 400);
+            color: #fff;
         }
     }
 
@@ -95,6 +96,7 @@
 
             .collegeName {
                 @include mixins.font(12px, 600);
+                color: #fff;
             }
 
             .collegeLocation {
@@ -178,6 +180,7 @@
 
             p {
                 @include mixins.font(24px, 500);
+                color: #fff;
             }
 
             span {
@@ -246,6 +249,7 @@
 
         p {
             @include mixins.font(14px, 500);
+            color: #fff;
         }
     }
 
@@ -262,6 +266,7 @@
 
             p {
                 @include mixins.font(18px, 600);
+                color: #fff;
 
                 span {
                     color: #50CA43;
@@ -292,6 +297,7 @@
     h3 {
         @include mixins.font(24px, 500);
         margin-bottom: 16px;
+        color: #fff;
     }
 
     .collegeFeatureWrapper {
@@ -306,6 +312,7 @@
                 align-items: center;
                 gap: 4px;
                 margin-bottom: 16px;
+                color: #fff;
             }
 
             .featureTypesDiv {

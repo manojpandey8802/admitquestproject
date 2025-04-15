@@ -24,10 +24,12 @@
 
         p{
             @include mixins.font(16px, 600);
+            color: #fff;
         }
 
         span{
             @include mixins.font(12px, 400);
+            color: #C7C7C7;
         }
 
         img{

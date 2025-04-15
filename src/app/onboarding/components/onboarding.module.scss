@@ -29,6 +29,7 @@
         p {
             @include mixins.font(14px, 400);
             width: 350px;
+            color: #F8E7E7;
         }
     }
 
