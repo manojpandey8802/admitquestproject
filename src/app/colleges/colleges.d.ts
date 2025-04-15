@@ -14,10 +14,15 @@ export interface CollegeDetailsModalProps {
       id: number;
       name: string;
     };
+    state_name: {
+      id: number;
+      name: string;
+    };
     courseSummaries: [
       {
         id: number;
         course_id: number;
+        course_name: string;
         fees_min: number;
         fees_max: number;
         fees_avg: number;
@@ -58,6 +63,13 @@ export interface CollegeDetailsModalProps {
         };
       }
     ];
+    course: {
+      id: number;
+      name: string;
+      display_name: string;
+      short_name: string;
+      slug: string;
+  },
     programs: {
       count: number;
       list: [
@@ -99,11 +111,12 @@ export interface CollegeDetailsModalProps {
     institute_count: number;
     state_id: number;
     state_name: string;
+    state_slug: string;
   }
 
 
   export interface IndiaMapProps {
-    selectedStates: string;
+    selectedStates: StateData[];
     onStateClick: (state: string) => void;
     stateData: Array<{
       state_name: string;

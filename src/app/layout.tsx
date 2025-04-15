@@ -7,7 +7,9 @@ import Image from "next/image";
 import horizontalLogo from "../../public/icons/horizontalLogo.svg";
 import styles from "../styles/base/desktopMode.module.scss";
 import { QRCodeSVG } from "qrcode.react";
+import { StateProvider } from "@/context/StateContext";
 import { Providers } from "../app/providers";
+
 
 export const metadata: Metadata = {
   title: "Admit Quest",
@@ -53,9 +55,11 @@ export default function RootLayout({
           {/* Wrapping Providers and CourseProvider separately to avoid conflicts */}
           <div className={styles.desktopModeBorder}>
             <Providers>
+            <StateProvider>
               <CourseProvider>
                 {children}
               </CourseProvider>
+            </StateProvider>
             </Providers>
           </div>
         </div>

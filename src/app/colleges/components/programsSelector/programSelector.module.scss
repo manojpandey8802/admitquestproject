@@ -1,0 +1,118 @@
+@use "../../../../styles/utils/mixins";
+@use "../../../../styles/utils/variables";
+
+@include mixins.FadeLayer();
+
+#courseProgramWrapper{
+    @include mixins.modalDesign();
+    &{
+    z-index: 11;
+}
+
+    .modalDiv{
+        padding: 0;
+    }
+
+    .collegeNameLocation{
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px;
+        background-color: #1C1C1C;
+        border-radius: 24px 24px 0 0;
+
+
+        p{
+            @include mixins.font(16px, 600);
+            color: #fff;
+        }
+
+        span{
+            @include mixins.font(12px, 400);
+            color: #C7C7C7;
+        }
+
+        img{
+            border-radius: 50%;
+        }
+    }
+
+    .programAndCourseWrap{
+        max-height: 400px;
+        overflow-y: scroll;
+        padding: 16px;
+        background: #111;
+        box-shadow: 0px -4px 16px 0px rgba(17, 17, 17, 0.30);
+    }
+
+    .choosenCourseName{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+        // margin-top: 24px;
+
+        p{
+            @include mixins.font(16px, 500);
+            color: #fff;
+        }
+
+        span{
+            display: flex;
+            align-items: center;
+            gap: 4px;
+
+            @include mixins.font(14px, 500);
+            color: #B6B6B6;
+            
+        }
+    }
+
+    h3{
+        @include mixins.font(16px, 500);
+        margin-bottom: 16px;
+        color: #fff;
+    }
+
+    .programsList{
+        display: flex;  
+        flex-direction: column;
+        gap: 12px;
+
+        .programItem{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            label{
+                @include mixins.font(14px, 500);
+                color: #D0D0D0;
+                cursor: pointer;
+            }
+
+            input{
+                filter: hue-rotate(175deg);
+                cursor: pointer;
+            }
+            
+        }
+    }
+
+    .nextButtonWrapper {
+        @include mixins.border();
+        &{
+            padding: 16px 16px 24px 16px;
+        }
+        
+        .nextButton {
+            @include mixins.button(#F3F5F6, 16px 40px, variables.$gradientRed);
+            width: -webkit-fill-available;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+    }
+
+}

@@ -3,10 +3,13 @@
 
 
 #collegesPageWrapper {
-    padding: 16px
+    padding: 16px;
 }
 
-.closeButton{
+@include mixins.FadeLayer();
+@include mixins.stateItem();
+
+.closeButton {
     cursor: pointer;
     position: absolute;
     right: 0;
@@ -23,10 +26,20 @@
     }
 }
 
-.addStateWrap{
+.addStateWrap {
     display: flex;
     justify-content: right;
+
+    &.editStateWrap {
+        justify-content: space-between;
+        align-items: center;
+
+        .selectedStatesContainer{
+            margin-left: 0;
+        }
+    }
 }
+
 .addStateButton {
     @include mixins.font(13px, 600);
     color: #FB283D;
@@ -34,6 +47,7 @@
     border-radius: 8px;
     background: #2A2A2A;
     cursor: pointer;
+    height: max-content;
 }
 
 #collegeListingWrapper {
@@ -45,6 +59,7 @@
 
         span {
             @include mixins.font(12px, 400);
+            color: #fff;
         }
     }
 
@@ -69,6 +84,11 @@
             box-shadow: 0px 4px 16px 0px rgba(17, 17, 17, 0.04);
             cursor: pointer;
 
+            .collegeDetails {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
 
             .collegeLogo {
                 border-radius: 50%;
@@ -76,6 +96,7 @@
 
             .collegeName {
                 @include mixins.font(12px, 600);
+                color: #fff;
             }
 
             .collegeLocation {
@@ -126,15 +147,19 @@
 // College Details Modal Scss
 
 #collegeDetailsModalWrapper {
-    padding: 16px;
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    border-radius: 16px 16px 0 0;
-    border: 2px solid #3B3B3B;
-    background: #2A2A2A;
-    z-index: 10;
+    @include mixins.border();
+
+    & {
+        padding: 16px;
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        border-radius: 16px 16px 0 0;
+        border: 2px solid #3B3B3B;
+        background: #2A2A2A;
+        z-index: 10;
+    }
 }
 
 .collegeDetailsModalDiv {
@@ -155,6 +180,7 @@
 
             p {
                 @include mixins.font(24px, 500);
+                color: #fff;
             }
 
             span {
@@ -201,89 +227,101 @@
             align-items: center;
             gap: 4px;
 
-            &.varified{
-            color: #FB283D;
+            &.varified {
+                color: #FB283D;
             }
 
-            &:last-child{
+            &:last-child {
                 cursor: pointer;
             }
         }
     }
 
-    .collegeAdvanceDetails{
+    .collegeAdvanceDetails {
         display: grid;
         grid-template-columns: auto auto;
         gap: 16px 20px;
 
-        span{
+        span {
             @include mixins.font(12px, 400);
             color: #ddd;
         }
-        p{
+
+        p {
             @include mixins.font(14px, 500);
+            color: #fff;
         }
     }
 
-    .collegeApplicationFeeWrap{
+    .collegeApplicationFeeWrap {
         display: flex;
         align-items: center;
         justify-content: space-between;
 
-        .collegeApplicationFee{
-            .spanText{
+        .collegeApplicationFee {
+            .spanText {
                 @include mixins.font(12px, 400);
-            color: #ddd;
+                color: #ddd;
             }
 
-            p{
+            p {
                 @include mixins.font(18px, 600);
-                span{
+                color: #fff;
+
+                span {
                     color: #50CA43;
                 }
             }
         }
 
-        button{
-            @include mixins.button(#fff,8px 16px,variables.$gradientRed);
-             img{
+        button {
+            @include mixins.button(#fff, 8px 16px, variables.$gradientRed);
+
+            img {
                 margin-right: 8px;
-             }
+            }
         }
     }
 }
 
 
-#collegeFeaturesDetails{
+#collegeFeaturesDetails {
     @include mixins.modalDesign();
-    z-index: 11;
-    max-height: 480px;
-    h3{
-        @include mixins.font(24px,500);
-        margin-bottom: 16px;
+    @include mixins.border();
+
+    & {
+        z-index: 11;
+        max-height: 480px;
     }
 
-    .collegeFeatureWrapper{
+    h3 {
+        @include mixins.font(24px, 500);
+        margin-bottom: 16px;
+        color: #fff;
+    }
+
+    .collegeFeatureWrapper {
         display: flex;
         gap: 24px;
         flex-direction: column;
 
-        .collegeFeatureDiv{
-            p{
-                @include mixins.font(11px,600);
+        .collegeFeatureDiv {
+            p {
+                @include mixins.font(11px, 600);
                 display: flex;
                 align-items: center;
                 gap: 4px;
                 margin-bottom: 16px;
+                color: #fff;
             }
 
-            .featureTypesDiv{
+            .featureTypesDiv {
                 display: flex;
                 flex-wrap: wrap;
                 gap: 8px;
 
-                span{
-                    @include mixins.font(12px,600);
+                span {
+                    @include mixins.font(12px, 600);
                     display: flex;
                     align-items: center;
                     gap: 4px;
@@ -291,13 +329,15 @@
                     border-radius: 8px;
                     background: #FFEAEC;
 
-                    &.varifiedAdmitquest{
+                    &.varifiedAdmitquest {
                         color: #FB283D;
                     }
-                    &.varifiedPortals{
+
+                    &.varifiedPortals {
                         color: #075983;
                     }
-                    &.varifiedCollege{
+
+                    &.varifiedCollege {
                         color: #7D1D38;
                     }
                 }
@@ -307,17 +347,77 @@
 }
 
 
-.fadeLayer{
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.5);
-    z-index: 9;
-    border-radius: 16px;
 
-    &.collegeDetailsModalFadeLayer{
-        z-index: 10;
+#applicationFormDiv {
+    @include mixins.border();
+
+    & {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        padding: 16px;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        align-self: stretch;
+        background: #1C1C1C;
+        display: none;
+    }
+
+    .totalApplicationInfo {
+        span {
+            @include mixins.font(14px, 600);
+            color: #ddd;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            justify-content: space-between;
+        }
+
+        p {
+            @include mixins.font(12px, 400);
+        }
+    }
+
+    button {
+        @include mixins.button(#fff, 8px 20px, variables.$gradientRed);
+    }
+}
+
+
+.navigationButtonWrap {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 16px;
+
+    button{
+        @include mixins.font(12px, 600);
+        color: #fe2a3f;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 3px 12px;
+        border-radius: 8px;
+        border: 2px solid #3b3b3b;
+        background: #2a2a2a;
+
+        &.hideButton {
+            display: none;
+        }
+    }
+
+    .previousButton {
+        img {
+            transform: rotate(180deg);
+        }
+    }
+
+    .hideText {
+        display: none;
     }
 }

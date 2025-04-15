@@ -11,7 +11,7 @@
     border-radius: 5px;
     margin: 10px auto;
     position: fixed;
-    bottom: 30px;
+    bottom: 58px;
     left: 50%;
     transform: translateX(-50%);
     width: 208px;
@@ -35,6 +35,12 @@
   .stateNextButton{
     @include mixins.button(variables.$accent,8px 16px,#292929);
     width: 140px;
+    
+    &.active {
+      cursor: pointer;
+      @include mixins.button(variables.$accent,8px 16px,variables.$gradientRed);
+      width: 140px;
+    }
   }
 
   .nextStep{

@@ -6,7 +6,7 @@ import { IndiaMapProps, GeoFeature } from '@/app/colleges/colleges';
 
 const MapChart = ({ selectedStates, onStateClick, stateData, isAddingState = false }: IndiaMapProps) => {
   const svgRef = useRef<SVGSVGElement>(null);
-
+  
   useEffect(() => {
     if (!svgRef.current) return;
 
@@ -48,13 +48,13 @@ const MapChart = ({ selectedStates, onStateClick, stateData, isAddingState = fal
           return (path as unknown as (d: GeoFeature) => string)(d);
         })
         .attr('class', (d: GeoFeature) => 
-          `${styles.mapPath} ${selectedStates.includes(d.properties.name) ? styles.selectedPath : ''}`
+          `${styles.mapPath} ${selectedStates.some(state => state.state_name === d.properties.name) ? styles.selectedPat : ''}`
         )
         .attr('fill', (d: GeoFeature) => {
-          if (isAddingState && selectedStates.includes(d.properties.name)) {
+          if (isAddingState && selectedStates.some(state => state.state_name === d.properties.name)) {
             return 'rgba(251, 40, 61, 0.50)';
           }
-          return selectedStates.includes(d.properties.name) ? 'rgba(47, 47, 47, 0.90)' : 'rgba(47, 47, 47, 0.30)';
+          return selectedStates.some(state => state.state_name === d.properties.name) ? 'rgba(47, 47, 47, 0.90)' : 'rgba(47, 47, 47, 0.30)';
         })
         .attr('stroke', '#fff')
         .attr('stroke-width', 1)
@@ -62,6 +62,7 @@ const MapChart = ({ selectedStates, onStateClick, stateData, isAddingState = fal
           onStateClick(d.properties.name);
         });
         
+      if(!isAddingState){
       stateGroups.append('foreignObject')
         .attr('x', (d: GeoFeature) => {
           return ((path.centroid as unknown as (d: GeoFeature) => [number, number])(d))[0] - 10;
@@ -71,18 +72,25 @@ const MapChart = ({ selectedStates, onStateClick, stateData, isAddingState = fal
         })
         .attr('width', 20)
         .attr('height', 20)
+        .style('pointer-events', 'all')
+        .on('click', (event: MouseEvent, d: GeoFeature) => {
+          event.stopPropagation();
+          onStateClick(d.properties.name);
+        })
         .append('xhtml:div')
         .attr('class', styles.stateCount)
         .style('text-align', 'center')
+        .style('cursor', 'pointer')
         .html((d: GeoFeature) => {
           const stateInfo = stateData.find(s => s.state_name === d.properties.name);
           return `<span>${stateInfo ? stateInfo.institute_count : '0'}</span>`;
         });
+      }
 
       // Handle zoom behavior for selected states
       if (selectedStates.length > 0 && !isAddingState) {
         const selectedFeatures = geoData.features.filter(
-          (d: GeoFeature) => selectedStates.includes(d.properties.name)
+          (d: GeoFeature) => selectedStates.some(state => state.state_name === d.properties.name)
         );
 
         if (selectedFeatures.length > 0) {
@@ -102,8 +110,8 @@ const MapChart = ({ selectedStates, onStateClick, stateData, isAddingState = fal
           const dy = y1 - y0;
           const scale = Math.min(9, 0.9 / Math.max(dx / 300, dy / 600));
           const translate = [
-            300 - (centerX * scale),
-            200 - (centerY * scale)
+            500 - (centerX * scale),
+            300 - (centerY * scale)
           ];
 
           svg.transition()

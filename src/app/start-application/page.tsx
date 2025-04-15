@@ -8,6 +8,7 @@ import BackButton from "@/components/BackButton/BackButton";
 import { useRouter } from "next/navigation";
 import { useCourse } from "@/context/CourseContext";
 import Link from "next/link";
+import nextArrowIcon from "../../../public/icons/arrow.svg";
 
 const StartApplication = () => {
   const { selectedCourse, setSelectedCourse, courses } = useCourse(); // Use courses from context
@@ -101,7 +102,9 @@ const StartApplication = () => {
                 className={modalSelectedCourse ? styles.choosen : ""}
               >
                 {modalSelectedCourse ? (
-                  modalSelectedCourse.name
+                  <p>{modalSelectedCourse.name}
+                  <Image src={nextArrowIcon} alt="Next Arrow" width={24} height={24} />
+                  </p>
                 ) : (
                   <Image
                     src="./images/moreCourse.svg"

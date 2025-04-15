@@ -3,10 +3,13 @@ import React, { useState, useEffect } from "react";
 import styles from "./StateSelector.module.scss";
 import Image from "next/image";
 import Link from "next/link";
+import { useStates } from '@/context/StateContext';
+
 
 interface State {
   state_id: number;
   state_name: string;
+  state_slug: string;
   institute_count: number;
 }
 
@@ -17,6 +20,9 @@ interface StateSelectorProps {
   selectedCourseSlug: string;
   selectedCourseId: string;
   isAddingState?: boolean;
+  onAddState?: () => void;
+  canAddMoreStates?: boolean;
+  selectedStates?: State[];
 }
 
 const StateSelector: React.FC<StateSelectorProps> = ({
@@ -24,13 +30,16 @@ const StateSelector: React.FC<StateSelectorProps> = ({
   onStateSelect,
   totalCourseWiseStates,
   selectedCourseSlug,
-  selectedCourseId,
   isAddingState,
+  onAddState,
+  canAddMoreStates = true,
+  selectedStates = [],
 }) => {
   const [indianStates, setIndianStates] = useState<State[]>([]);
   const [currentIndex, setCurrentIndex] = useState<number>(-1);
+  const [isAddButtonEnabled, setIsAddButtonEnabled] = useState(false);
+  const { setStates } = useStates();
 
-  const stateSlug = selectedStateName.toLowerCase().replace(/\s+/g, "");
 
   // Update indianStates whenever totalCourseWiseStates changes
   useEffect(() => {
@@ -50,12 +59,21 @@ const StateSelector: React.FC<StateSelectorProps> = ({
   // Update local storage whenever currentIndex changes
   useEffect(() => {
     if (currentIndex >= 0 && indianStates[currentIndex]) {
-      localStorage.setItem(
-        "selectedState",
-        JSON.stringify(indianStates[currentIndex])
-      );
+      setStates([indianStates[currentIndex]]);
     }
   }, [currentIndex, indianStates]);
+
+  // Check if the current state is already selected
+  useEffect(() => {
+    if (currentIndex >= 0 && indianStates[currentIndex]) {
+      const isAlreadySelected = selectedStates.some(
+        (state) => state.state_id === indianStates[currentIndex].state_id
+      );
+      setIsAddButtonEnabled(!isAlreadySelected && canAddMoreStates);
+    } else {
+      setIsAddButtonEnabled(false);
+    }
+  }, [currentIndex, indianStates, selectedStates, canAddMoreStates]);
 
   const handleNext = () => {
     const nextIndex = (currentIndex + 1) % indianStates.length;
@@ -70,6 +88,16 @@ const StateSelector: React.FC<StateSelectorProps> = ({
     onStateSelect(indianStates[prevIndex].state_name);
   };
 
+  const handleAddState = () => {
+    if (onAddState && isAddButtonEnabled) {
+      onAddState();
+    }
+  };
+
+  if(isAddingState && !canAddMoreStates) {
+    return false;
+  }
+
   return (
     <div className={styles.stateSelector}>
       <button onClick={handlePrevious} className={styles.arrowButton}>
@@ -82,7 +110,16 @@ const StateSelector: React.FC<StateSelectorProps> = ({
         />
       </button>
       <div className={styles.selectedState}>
-        {indianStates[currentIndex]?.state_name || "Select State/UT"}
+        {/* { canAddMoreStates ? (
+          <button onClick={handleAddState} className={styles.addStateButton}>
+            Add State
+          </button>
+        ) : (
+          <span>{indianStates[currentIndex]?.state_name || "Select State/UT"}</span>
+        )} */}
+         
+          <span>{indianStates[currentIndex]?.state_name || "Select State/UT"}</span>
+        
       </div>
       <button onClick={handleNext} className={styles.arrowButton}>
         <Image
@@ -95,10 +132,16 @@ const StateSelector: React.FC<StateSelectorProps> = ({
       </button>
 
       {isAddingState ? (
-        <button className={styles.stateNextButton}>Add</button>
+        <button 
+          className={`${styles.stateNextButton} ${isAddButtonEnabled ? styles.active : ''}`}
+          onClick={handleAddState}
+          disabled={!isAddButtonEnabled}
+        >
+          Add
+        </button>
       ) : (
         <Link
-          href={`/colleges/${selectedCourseSlug}-${stateSlug}?${selectedCourseId}-${indianStates[currentIndex]?.state_id}`}
+          href={`/colleges/${selectedCourseSlug}-${indianStates[currentIndex]?.state_slug}`}
           className={`${styles.stateNextButton} ${
             indianStates[currentIndex]?.state_name ? styles.nextStep : ""
           }`}

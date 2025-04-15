@@ -6,70 +6,134 @@ import Image from "next/image";
 import BackButton from "@/components/BackButton/BackButton";
 import userIcon from "../../../../public/icons/userIcon.svg";
 import { useRouter } from "next/navigation";
+import whiteCheckIcon from "../../../../public/icons/whiteCheck.svg";
+import Filters from "../components/filters/Filters";
+import Link from "next/link";
+import removeStateIcon from "../../../../public/icons/removeState.svg";
+import useAuthSession from "@/hooks/useAuthSession";
+
+
+interface State {
+  state_id: number;
+  state_name: string;
+  state_slug: string;
+  institute_count: number;
+}
 
 const CollegesPage = () => {
-  const [stateName, setStateName] = useState("");
+  const [selectedStates, setSelectedStates] = useState<State[]>([]);
   const router = useRouter();
+  const { isLoggedIn } = useAuthSession();
 
-  // Recursive function to get state name from localStorage
-  const getStateNameFromStorage = (attempts = 0, maxAttempts = 10, delay = 100) => {
-    try {
-      const storedState = localStorage.getItem("selectedState");
-      if (storedState) {
-        const localStoredState = JSON.parse(storedState);
-        if (localStoredState && localStoredState.state_name) {
-          setStateName(localStoredState.state_name);
-          return true; // Success
-        }
-      }
-      
-      // If we haven't found the state name yet and haven't exceeded max attempts
-      if (attempts < maxAttempts) {
-        setTimeout(() => {
-          getStateNameFromStorage(attempts + 1, maxAttempts, delay);
-        }, delay);
-        return false; // Still trying
-      } else {
-        console.log(`Failed to get state name after ${maxAttempts} attempts`);
-        return false; // Failed after max attempts
-      }
-    } catch (error) {
-      console.error("Error in getStateNameFromStorage:", error);
-      return false; // Error occurred
-    }
-  };
 
   useEffect(() => {
-    // Start the recursive function to get state name
-    getStateNameFromStorage();
+    if (typeof window !== "undefined") {
+      // Load selected states from localStorage
+      const storedSelectedStates = localStorage.getItem("selectedStates");
+      if (storedSelectedStates) {
+        setSelectedStates(JSON.parse(storedSelectedStates));
+      }
+    }
   }, []);
+
+  const handleRemoveState = (stateId: number) => {
+    const newSelectedStates = selectedStates.filter(
+      (state) => state.state_id !== stateId
+    );
+    setSelectedStates(newSelectedStates);
+    localStorage.setItem("selectedStates", JSON.stringify(newSelectedStates));
+  };
 
   const handleAddState = () => {
     router.push(`/colleges?addState=true`);
   };
 
   return (
-    <div id={styles.collegesPageWrapper}>
-      <div className="courseAndUser">
-        <BackButton />
-        <div className={styles.userLogin}>
-          <Image
-            src={userIcon}
-            alt="user Icon"
-            width={32}
-            height={32}
-            priority
-          />
+    <>
+      <div id={styles.collegesPageWrapper}>
+        <div className="courseAndUser">
+          <BackButton />
+          <Link 
+            className={styles.userLogin}
+            href={isLoggedIn ? "/profile" : "/login"}
+          >
+            <Image
+              src={userIcon}
+              alt="user Icon"
+              width={32}
+              height={32}
+              priority
+            />
+          </Link>
+        </div>
+
+        {selectedStates.length > 1 ? (
+          <>
+            <h1 className={styles.selectedStateName}>Showing Colleges</h1>
+            <div className={`${styles.addStateWrap} ${styles.editStateWrap}`}>
+              <div className={styles.selectedStatesContainer}>
+                {selectedStates.map((state) => (
+                  <p key={state.state_id} className={styles.stateSelected}>
+                    <span>{state.state_name}</span>
+                    <span
+                      id={styles.removeState}
+                      onClick={() => handleRemoveState(state.state_id)}
+                    >
+                      <Image
+                        alt="remove state"
+                        src={removeStateIcon}
+                        width={12}
+                        height={12}
+                      />
+                    </span>
+                  </p>
+                ))}
+              </div>
+              <button
+                className={styles.addStateButton}
+                onClick={handleAddState}
+              >
+                Edit
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <h1 className={styles.selectedStateName}>
+              {selectedStates.map((state) => state.state_name).join(", ")}
+              &apos;s <span>Best Colleges</span> for you
+            </h1>
+            <div className={styles.addStateWrap}>
+              <button
+                className={styles.addStateButton}
+                onClick={handleAddState}
+              >
+                + Another State/UT
+              </button>
+            </div>
+          </>
+        )}
+
+        <CollegeListing />
+
+        <div id={styles.applicationFormDiv}>
+          <div className={styles.totalApplicationInfo}>
+            <span>
+              2 Colleges Added
+              <Image
+                src={whiteCheckIcon}
+                alt="Application Form"
+                width={14}
+                height={14}
+              />
+            </span>
+            <p>Saved ₹1250 in Total</p>
+          </div>
+          <button>Application Form</button>
         </div>
       </div>
-      <h1 className={styles.selectedStateName}>
-        {stateName}&apos;s <span>Best Colleges</span> for you
-      </h1>
-      <div className={styles.addStateWrap}>
-        <button className={styles.addStateButton} onClick={handleAddState}>+ Another State/UT</button>
-      </div>
-      <CollegeListing />
-    </div>
+      <Filters />
+    </>
   );
 };
 
