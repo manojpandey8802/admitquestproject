@@ -5,7 +5,9 @@
 
 #programSucessModal{
     @include mixins.modalDesign();
+    &{
     z-index: 11;
+    }
 
     .modalDiv{
         text-align: center;
