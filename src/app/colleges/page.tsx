@@ -13,7 +13,8 @@ import Link from "next/link";
 import removeSatteIcon from "../../../public/icons/removeState.svg";
 import { useStates } from '@/context/StateContext';
 import nextArrowIcon from "../../../public/icons/collegeCardArrow.svg";
-import { useUser } from "@/context/UserContext"; 
+import {useSession } from "next-auth/react"; 
+
 
 interface State {
   state_id: number;
@@ -42,7 +43,7 @@ const MapPageContent: React.FC = () => {
   const [courseAndStateSlug, setCourseAndStateSlug] = useState("");
   const [canAddMoreStates, setCanAddMoreStates] = useState(true);
   const { states } = useStates();
-  const { user } = useUser();
+  const {status} = useSession();
 
 
 
@@ -210,7 +211,7 @@ const MapPageContent: React.FC = () => {
           </span>
           <Link 
             className={styles.userLogin}
-            href={user?.mobile ? "/profile" : "/login"}
+            href={status === "authenticated" ? "/profile" : "/login"}
           >
             <Image
               src="./icons/userIcon.svg"
