@@ -146,9 +146,7 @@ export default function CompleteProfileModal({
         <label className={style.label}>Which course are you interested in?*</label>
         <ul
           className={`${style.selectcourse} ${errors.course ? style.errorBorder : ""}`}
-          onClick={() => {
-            setIsModalOpen(true);
-          }}
+          onClick={handleOpenModal}
         >
           <li>{selectedCourse ? selectedCourse.name : "Select course"}</li>
         </ul>

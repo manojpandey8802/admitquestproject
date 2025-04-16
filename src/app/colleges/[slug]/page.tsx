@@ -10,8 +10,10 @@ import whiteCheckIcon from "../../../../public/icons/whiteCheck.svg";
 import Filters from "../components/filters/Filters";
 import Link from "next/link";
 import removeStateIcon from "../../../../public/icons/removeState.svg";
+import { getInstituteList } from "@/api/services/instituteList";
+import { instituteTypes } from "../colleges";
+import nextNavigationIcon from "../../../../public/icons/nextNavigation.svg";
 import { useUser } from "@/context/UserContext"; 
-
 
 interface State {
   state_id: number;
@@ -20,21 +22,121 @@ interface State {
   institute_count: number;
 }
 
+interface PaginationTypes {
+  currentPage: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
 const CollegesPage = () => {
   const [selectedStates, setSelectedStates] = useState<State[]>([]);
   const router = useRouter();
   const { user } = useUser();
-
+  const [instituteCourseSlug, setInstituteCourseSlug] = useState("");
+  const [instituteList, setInstituteList] = useState<instituteTypes[]>([]);
+  const [pagination, setPagination] = useState<PaginationTypes>({
+    currentPage: 1,
+    limit: 6,
+    total: 0,
+    totalPages: 0,
+  });
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      // Load selected states from localStorage
-      const storedSelectedStates = localStorage.getItem("selectedStates");
-      if (storedSelectedStates) {
-        setSelectedStates(JSON.parse(storedSelectedStates));
+    // Get URL parameters from the current URL
+    const pathname = window.location.pathname;
+    const parts = pathname.split("/colleges/");
+
+    if (parts.length > 1) {
+      const queryPart = parts[1]; // Everything after 'colleges/'
+      const [slug, pageParam] = queryPart.split("&page=");
+      setInstituteCourseSlug(slug);
+
+      if (pageParam) {
+        const pageNumber = parseInt(pageParam);
+        if (!isNaN(pageNumber)) {
+          setPagination((prev) => ({
+            ...prev,
+            currentPage: pageNumber,
+          }));
+        }
       }
     }
   }, []);
+
+  useEffect(() => {
+    const fetchInstituteList = async (instituteCourseSlugString: string) => {
+      try {
+        const response = await getInstituteList(
+          instituteCourseSlugString,
+          pagination.currentPage
+        );
+
+        if (Array.isArray(response.data)) {
+          console.log(response);
+          setInstituteList(response.data[0].institutes);
+          setSelectedStates(response.states);
+
+          setPagination((prev) => ({
+            ...prev,
+            total: response.pagination.total,
+            totalPages: response.pagination.totalPages,
+          }));
+
+          localStorage.setItem(
+            "selectedCourse",
+            JSON.stringify(response.course)
+          );
+          localStorage.setItem(
+            "selectedStates",
+            JSON.stringify(response.states)
+          );
+          localStorage.setItem(
+            "selectedCourseAndStateSlug",
+            JSON.stringify(instituteCourseSlugString)
+          );
+        } else {
+          console.error("Error: Response is not an array");
+        }
+      } catch (error) {
+        console.error("Error fetching courses:", error);
+      }
+    };
+
+    if (instituteCourseSlug) {
+      fetchInstituteList(instituteCourseSlug);
+    }
+  }, [instituteCourseSlug, pagination.currentPage]);
+
+  const handleNextPage = () => {
+    if (pagination.currentPage < pagination.totalPages) {
+      const newPage = pagination.currentPage + 1;
+      setPagination((prev) => ({
+        ...prev,
+        currentPage: newPage,
+      }));
+      window.history.pushState(
+        {},
+        "",
+        `/colleges/${instituteCourseSlug}&page=${newPage}`
+      );
+    }
+  };
+
+  const handlePreviousPage = () => {
+    if (pagination.currentPage > 1) {
+      const newPage = pagination.currentPage - 1;
+      setPagination((prev) => ({
+        ...prev,
+        currentPage: newPage,
+      }));
+      window.history.pushState(
+        {},
+        "",
+        `/colleges/${instituteCourseSlug}&page=${newPage}`
+      );
+    }
+  };
 
   const handleRemoveState = (stateId: number) => {
     const newSelectedStates = selectedStates.filter(
@@ -42,6 +144,21 @@ const CollegesPage = () => {
     );
     setSelectedStates(newSelectedStates);
     localStorage.setItem("selectedStates", JSON.stringify(newSelectedStates));
+    
+    // Update the URL with new state slugs
+    const stateSlugs = newSelectedStates.map(state => state.state_slug).join("-");
+    const newSlug = `${instituteCourseSlug.split("-")[0]}-${stateSlugs}`;
+    setInstituteCourseSlug(newSlug);
+    localStorage.setItem("selectedCourseAndStateSlug", JSON.stringify(newSlug));
+    
+    // Reset pagination to first page when states change
+    setPagination(prev => ({
+      ...prev,
+      currentPage: 1
+    }));
+
+    // Update the browser URL
+    window.history.pushState({},"",`/colleges/${newSlug}&page=1`);
   };
 
   const handleAddState = () => {
@@ -53,7 +170,7 @@ const CollegesPage = () => {
       <div id={styles.collegesPageWrapper}>
         <div className="courseAndUser">
           <BackButton />
-          <Link 
+          <Link
             className={styles.userLogin}
             href={user?.mobile ? "/profile" : "/login"}
           >
@@ -117,7 +234,45 @@ const CollegesPage = () => {
           </>
         )}
 
-        <CollegeListing />
+        <CollegeListing instituteList={instituteList} pagination={pagination} />
+        <div className={styles.navigationButtonWrap}>
+          <button
+            className={`${styles.previousButton} ${
+              pagination.currentPage === 1 ? styles.hideButton : ""
+            }`}
+            onClick={handlePreviousPage}
+          >
+            <Image
+              src={nextNavigationIcon}
+              alt="Previous Navigation"
+              width={24}
+              height={24}
+            />
+          </button>
+          <button
+            className={`${styles.nextButton} ${
+              pagination.currentPage === pagination.totalPages
+                ? styles.hideButton
+                : ""
+            }`}
+            onClick={handleNextPage}
+          >
+            
+            <span
+              className={`${
+                pagination.currentPage !== 1 ? styles.hideText : ""
+              }`}
+            >
+              More{" "}
+            </span>
+            <Image
+              src={nextNavigationIcon}
+              alt="Next Navigation"
+              width={24}
+              height={24}
+            />
+          </button>
+        </div>
 
         <div id={styles.applicationFormDiv}>
           <div className={styles.totalApplicationInfo}>

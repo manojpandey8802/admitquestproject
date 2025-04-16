@@ -89,6 +89,7 @@
                 @include mixins.font(14px, 500);
                 color: #D0D0D0;
                 cursor: pointer;
+                width: -webkit-fill-available;
             }
 
             input{
