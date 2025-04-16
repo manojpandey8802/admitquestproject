@@ -5,6 +5,9 @@ import collegeTempLogo from "../../../../../public/images/collegeTempLogo.png";
 import arrowDownIcon from "../../../../../public/icons/arrow.svg";
 import plusIcon from "../../../../../public/icons/plusIcon.svg";
 import { useState } from "react";
+import dynamic from "next/dynamic";
+const DynamicLottie = dynamic(() => import("lottie-react"), { ssr: false });
+import applicationSubmitted from "../../../../../public/images/applicationSubmitted.json";
 
 interface ProgramSelectorProps {
   isOpen: boolean;
@@ -142,6 +145,7 @@ const ProgramSelector = ({
       {showSuccessModal && (
         <div id={styles.programSucessModal}>
           <div className={styles.modalDiv}>
+          <DynamicLottie animationData={applicationSubmitted} loop={false} />
             <p>Added to Application Form</p>
             <span>
               Congratulations! You just saved ₹{savedMoney} in <b>{instituteName}</b>{" "}

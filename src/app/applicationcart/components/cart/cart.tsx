@@ -7,9 +7,9 @@ import infoIcon from "../../../../../public/icons/infoIcon.svg";
 import lastDateArrow from "../../../../../public/icons/lastDateArrow.svg";
 import lastDateArrow2 from "../../../../../public/icons/lastDateArrow2.svg";
 
-
 const Cart = () => {
   return (
+    <>
     <div id={styles.cartWrapper}>
       <div className={styles.cartDiv}>
         <div className={styles.imageWrapper}>
@@ -84,6 +84,7 @@ const Cart = () => {
         </span>
       </div>
     </div>
+    </>
   );
 };
 

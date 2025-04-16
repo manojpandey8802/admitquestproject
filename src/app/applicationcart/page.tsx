@@ -3,6 +3,9 @@ import Image from "next/image";
 import styles from "./applicationCart.module.scss";
 import helpIcon from "../../../public/images/helpImage.svg";
 import Cart from "./components/cart/cart";
+import Coupon from "./components/coupon/Coupon";
+import arrowRightIcon from "../../../public/icons/collegeCardArrow.svg";
+import Summary from "./components/summary/Summary"
 const ApplicationCart = () => {
   return (
     <>
@@ -32,7 +35,11 @@ const ApplicationCart = () => {
       <div id={styles.applicationCartWrapper}>
       <Cart />
      </div>
-      
+     <Coupon />
+     <Summary />
+     <div className={styles.previewCartButton}>
+      <Link href="/application-cart/preview">Preview my Application <Image src={arrowRightIcon} alt="arrow right" width={20} height={20} /></Link>
+     </div>
     </>
   );
 };
