@@ -21,9 +21,9 @@ const HomePage = () => {
 
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
-  const { data: session} = useSession();
+  const { data: session, status} = useSession();
   const token = session?.accessToken;
-  console.log("Access Token:", token); // Access the accessToken
+  console.log("Access Token:", status); // Access the accessToken
 
   
   useEffect(() => {
