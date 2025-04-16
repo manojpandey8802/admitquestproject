@@ -1,0 +1,231 @@
+@use "../../../../styles/utils//mixins";
+
+
+
+.editmodal {
+  transform: translateY(-100%)!important;
+border-radius: 0px!important;
+opacity: 1!important;
+
+margin: 0;
+position: absolute;
+right: 0;
+left: 0;
+bottom: 0;
+height: auto;
+box-shadow: 0 -4px 16px #000c;
+border-radius: 24px 24px 0 0;
+background: #111;
+padding: 16px;
+text-align: center;
+opacity: 1!important;
+transform: translateY(-100%)!important;
+animation-fill-mode: forwards;
+max-width: inherit !important;
+}
+
+.topHeader{
+    @include mixins.topHeader();
+
+    img{
+      z-index: 1;
+    }
+  }
+
+
+  .profilewrapper {
+    padding: 16px;
+    position: relative;
+    height: 600px;
+    border-bottom: 5px solid #7d1d38;
+
+    @include mixins.mobile{
+        height: 100vh;
+      
+     }
+  
+    &::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 152.999px;
+      height: 152.998px;
+      background-image: url('../../../../../public/images/profilebottom.svg');
+      background-repeat: no-repeat;
+      background-size: cover;
+      background-position: bottom;
+      z-index: 1;
+    }
+
+    > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    h2{
+      @include mixins.font(24px);
+      padding-top: 12px;
+    }
+
+    .profilename{
+      @include mixins.font(14px);
+    }
+
+
+    .profileLink{
+      p{
+        @include mixins.font(12px);
+        padding-top: 12px;
+      }
+  
+    }
+
+
+    .addwrapper{
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      flex-direction: column;
+      .newapplication_wrap{
+        .newapplication {
+          @include mixins.button();
+         }
+      }
+  
+
+    }
+  
+ 
+
+  
+  }
+
+
+
+  .profileedit_wrap{
+    position: relative;
+    &::before{
+    content: '';
+    background-image: url('../../../../../public/images/profileedit.png');
+    width: 100%;
+    height: 246px;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: bottom;
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    border-radius: 10px;
+    top:0px
+    }
+
+
+  }
+
+  .useEditIcon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    position: absolute;
+    top: 23%;
+    left: 0px;
+    right: 0px;
+  
+    .imageWrap {
+      position: relative;
+      width: 110px;
+      height: 110px;
+      img {
+        border-radius: 50%; // optional round profile image
+      }
+
+      .imageuploadicon{
+        position: absolute;
+        bottom: 0;
+        right: -13px;
+        cursor: pointer;
+     
+      }
+    }
+  }
+  
+
+  .profileText {
+    display: flex;
+        justify-content: center;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 100px;
+        z-index: 99;
+        position: absolute;
+        top: 26%;
+        left: 0px;
+        right: 0px;
+    
+
+    h3{
+      @include mixins.font(22px);
+     
+    }
+
+    p{
+      @include mixins.font(14px);
+      padding-top: 4px;
+    }
+
+}
+
+.applicationprocesswrapper{
+  padding: 16px;
+  position: absolute;
+  top: 62%;
+  left: 0px;
+  right: 0px;
+
+  .applicationprocesswrapper_heading{
+    display: flex;
+    gap: 12px;
+    h4{
+      @include mixins.font(18px);
+      color: #fff;
+      padding-bottom: 12px;
+    }
+    .Progress{
+      border-radius: 12px;
+      background: #fff3;
+      @include mixins.font(12px);
+      padding: 10px;
+      height: 28px;
+      display: flex
+  ;
+      align-items: center;
+
+    }
+  }
+ 
+  .applicationprocesswrapper_mid{
+    border-radius: 16px;
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+  
+
+    p{
+      border-radius: 12px;
+      @include mixins.font(12px);
+    padding: 8px;
+
+    }
+  }
+}
+
+
+
+
+  

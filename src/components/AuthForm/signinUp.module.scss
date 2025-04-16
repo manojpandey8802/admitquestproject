@@ -47,6 +47,36 @@
 
 }
 
+  
+.editModalContent {
+  max-width: inherit !important;
+  margin: 0;
+  position: absolute;
+  right: 0;
+  left: 0;
+  bottom: 0;
+  height: 100%;
+  box-shadow: 0px -4px 16px 0px rgba(0, 0, 0, 0.8);
+  border-radius: 24px 24px 0px 0px;
+  background: #111;
+  padding: 16px;
+  text-align: center;
+  animation-fill-mode: forwards;
+
+ 
+
+  &.active {
+    animation: slideUp 0.4s ease-out forwards;
+  }
+
+  &.closing {
+    animation: slideDown 0.4s ease-out forwards;
+  }
+
+    
+
+}
+
 .loginmodal{
   height: 100%;
 }
@@ -106,6 +136,27 @@
       margin-top: 0px!important;
     }
   }
+
+  .EdittopHeader{
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    
+    h3{
+        color: #fff;
+      @include mixins.font(22);
+    }
+  
+  }
+
+  .updatepara{
+  @include mixins.font(14);
+  text-align: left;
+  padding: 16px 0px 24px 0px;
+  color: #FFF;
+  }
+
   
   .inputWrapper {
     display: flex;
@@ -172,7 +223,8 @@
   .inputmidWrapper{
     position: relative;
     width: 100%;
-    .inputField {
+    display: block;
+     .inputField {
       @include mixins.input();
       width: 100%;
       &:focus{
@@ -224,8 +276,24 @@
   .submitButton {
     @include mixins.button();
     display: block;
-    width: auto;
+    width: 100%;
+    box-sizing: border-box;
 
+
+
+  }
+
+  .EditFormwrapper{
+    width: 100%;
+  }
+
+  .EditsubmitButton{
+    @include mixins.button();
+    display: block;
+    margin-top: 24px;
+    width: 100%;
+    box-sizing: border-box;
+ 
   }
 
   .resendOtp{
@@ -300,5 +368,6 @@
   color: red;
   font-size: 14px;
   margin-top: 8px;
+  text-align: left;
 }
 

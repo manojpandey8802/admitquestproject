@@ -10,15 +10,28 @@ import Link from "next/link";
 import AuthButton from "../authbutton/AuthButton";
 import nextArrowIcon from "../../../public/icons/collegeCardArrow.svg";
 import { useUser } from "@/context/UserContext"; 
-import { signOut } from "next-auth/react"; 
+import { signOut, getSession } from "next-auth/react"; 
 
 const HomePage = () => {
   const { user } = useUser();
+
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
 
+
+    useEffect(() => {
+      const checkSession = async () => {
+        const session = await getSession();
+  
+        console.log('logintokr', session)
+        
+      };
+  
+      checkSession();
+    });
+  
   useEffect(() => {
     // Sign out if the user doesn't have a mobile number
     if (user && !user.mobile) {

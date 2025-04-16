@@ -117,7 +117,7 @@ export const completeProfile = async (
 ): Promise<CompleteProfileResponse> => {
   try {
     console.log("Calling completeProfile with:", { name, email, courseId });
-
+alert("dskljdsl")
     if (
       !accessToken ||
       typeof accessToken !== "string" ||

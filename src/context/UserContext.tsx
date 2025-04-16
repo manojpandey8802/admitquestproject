@@ -7,6 +7,7 @@ import { getUserProfile } from "@/api/services/auth";
 interface UserProfileData {
   admitted_institute_id?: number | null;
   course_id?: number | null;
+  course_name?:string | null
   created_at?: string;
   deleted_at?: string | null;
   email: string | null;
@@ -25,10 +26,11 @@ interface UserProfileData {
   status?: string;
   updated_at?: string;
 }
-
 interface UserContextType {
-  user: UserProfileData | null; // Directly assign UserProfileData, no 'data' field
+  user: UserProfileData | null; // Direct user object
+  value?: string;
   loading: boolean;
+  setUser?: (user: UserProfileData | null) => void;
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);

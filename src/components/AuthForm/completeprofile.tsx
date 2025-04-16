@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect } from "react";
-import style from "../AuthForm/signinUp.module.scss";
 import SelectCoursePopup from "../../components/selectCoursePopup/SelectCoursePopup";
 import { Course } from "../../components/selectCoursePopup/selectCourse";
 import { useCourse } from "@/context/CourseContext";
@@ -9,6 +8,7 @@ import { getAllCourses } from "@/api/services/courses";
 import { Errorcross } from "@/constants/images";
 import Image from "next/image";
 import { ProfileData } from "../../ types/type";
+import style from "../AuthForm/signinUp.module.scss";
 
 interface CompleteProfileModalProps {
   profileData: ProfileData;
@@ -17,12 +17,18 @@ interface CompleteProfileModalProps {
   error: string;
   setError: React.Dispatch<React.SetStateAction<string>>;
   loading: boolean;
+  onClose?: () => void;
 }
 
 export default function CompleteProfileModal({
+
+  profileData,
   setProfileData,
   setIsSubmitting,
+  error,
+  setError,
   loading,
+  onClose,
 }: CompleteProfileModalProps) {
   const { setSelectedCourse } = useCourse();
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -31,7 +37,6 @@ export default function CompleteProfileModal({
   const [email, setEmail] = useState("");
   const [modalSelectedCourse, setModalSelectedCourse] = useState<Course | null>(null);
   const [errors, setErrors] = useState<{ fullName?: string; email?: string; course?: string }>({});
-
   useEffect(() => {
     const fetchCourses = async () => {
       try {

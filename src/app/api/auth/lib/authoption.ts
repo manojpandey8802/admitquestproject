@@ -44,6 +44,8 @@ export const authOptions = {
       if (user?.token) {
         token.accessToken = user.token;
         token.accessTokenExpires = currentTime + 60 * 60 * 1000;
+        // token.accessToken = user.token;
+        // token.accessTokenExpires = currentTime + 60 * 1000;
       }
 
       if (token.accessTokenExpires && currentTime > token.accessTokenExpires) {
@@ -57,8 +59,10 @@ export const authOptions = {
 
           const data = await res.json();
           token.accessToken = data.accessToken;
-          token.accessTokenExpires = currentTime + 60 * 60 * 1000;
+           token.accessTokenExpires = currentTime + 60 * 60 * 1000;
+         
           console.log(res);
+          
         } catch (err) {
           console.error("Token refresh failed:", err);
           token.accessToken = undefined;

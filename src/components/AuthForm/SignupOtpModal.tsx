@@ -16,6 +16,7 @@ import { signIn } from "next-auth/react";
 import { getSession } from "next-auth/react"; // Import getSession
 import { ProfileData } from "../../ types/type"; // or just "@/types" if you have index.ts
 
+
 const DynamicLottie = dynamic(() => import("lottie-react"), { ssr: false });
 
 interface SignupOtpProps {
@@ -24,6 +25,7 @@ interface SignupOtpProps {
   mobile: string;
   step?: number;
   Step?: React.Dispatch<React.SetStateAction<number>>;
+
 }
 
 interface ExtendedSession {
@@ -399,6 +401,7 @@ export default function SignupOtpModal({
                     error={error} // Pass error prop
                     setError={setError} // Pass setError prop
                     loading={loading}
+                    
                   />
                 )}
               </div>
