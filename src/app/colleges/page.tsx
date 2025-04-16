@@ -13,18 +13,13 @@ import Link from "next/link";
 import removeSatteIcon from "../../../public/icons/removeState.svg";
 import { useStates } from '@/context/StateContext';
 import nextArrowIcon from "../../../public/icons/collegeCardArrow.svg";
-import { useUser } from "@/context/UserContext"; 
-import {getSession } from "next-auth/react";
+import { useSession } from "next-auth/react";  
 
 interface State {
   state_id: number;
   state_name: string;
   state_slug: string;
   institute_count: number;
-}
-interface ExtendedSession {
-  accessToken?: string;
-  expires: string;
 }
 interface localStorageCourse {
   display_name: string;
@@ -46,19 +41,16 @@ const MapPageContent: React.FC = () => {
   const [courseAndStateSlug, setCourseAndStateSlug] = useState("");
   const [canAddMoreStates, setCanAddMoreStates] = useState(true);
   const { states } = useStates();
-  const { user } = useUser();
+  const { data: session, status} = useSession();
 
+  const token = session?.accessToken;
+  console.log("Access Token:", status);
+  console.log("Token:", token);
 
-  const checkSession = async () => {
-    const session = await getSession();
-    const token = (session as ExtendedSession)?.accessToken || null;
-    console.log('logintokr', token)
-  };
 
 
   useEffect(() => {
     if (typeof window !== "undefined") {
-      checkSession();
       // Ensure this runs only on the client side
       const storedCourseAndStateSlug = localStorage.getItem("selectedCourseAndStateSlug");
       if (storedCourseAndStateSlug && isAddingState) {
@@ -221,7 +213,7 @@ const MapPageContent: React.FC = () => {
           </span>
           <Link 
             className={styles.userLogin}
-            href={user?.mobile ? "/profile" : "/login"}
+            href={status === "authenticated" ? "/profile" : "/login"}
           >
             <Image
               src="./icons/userIcon.svg"

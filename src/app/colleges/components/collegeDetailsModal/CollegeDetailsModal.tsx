@@ -11,7 +11,7 @@ import varifiedIcon from "../../../../../public/icons/varified.svg";
 import moreDetailsIcon from "../../../../../public/icons/moreDetails.svg";
 import ProgramSelector from "../programsSelector/ProgramSelector";
 import Link from "next/link";
-import { useUser } from "@/context/UserContext"; 
+import { useSession } from "next-auth/react";
 
 interface localStorageCourse {
   display_name: string;
@@ -30,7 +30,7 @@ const CollegeDetailsModal = ({
   const [isProgramModalOpen, setIsProgramModalOpen] = useState(false);
   const course = useCourse();
   const courseID = course.selectedCourse?.id;
-  const { user } = useUser();
+  const { data: session, status} = useSession();
 
 
 
@@ -207,7 +207,7 @@ const CollegeDetailsModal = ({
                 </span>
               </p>
             </div>
-            {user ? (
+            {status === "authenticated" ? (
               <button onClick={() => setIsProgramModalOpen(true)}>
                 <Image
                 alt="Application Button"

@@ -13,7 +13,7 @@ import removeStateIcon from "../../../../public/icons/removeState.svg";
 import { getInstituteList } from "@/api/services/instituteList";
 import { instituteTypes } from "../colleges";
 import nextNavigationIcon from "../../../../public/icons/nextNavigation.svg";
-import { useUser } from "@/context/UserContext"; 
+import { useSession } from "next-auth/react";  
 
 interface State {
   state_id: number;
@@ -32,9 +32,9 @@ interface PaginationTypes {
 const CollegesPage = () => {
   const [selectedStates, setSelectedStates] = useState<State[]>([]);
   const router = useRouter();
-  const { user } = useUser();
   const [instituteCourseSlug, setInstituteCourseSlug] = useState("");
   const [instituteList, setInstituteList] = useState<instituteTypes[]>([]);
+  const { data: session, status} = useSession();
   const [pagination, setPagination] = useState<PaginationTypes>({
     currentPage: 1,
     limit: 6,
@@ -172,7 +172,7 @@ const CollegesPage = () => {
           <BackButton />
           <Link
             className={styles.userLogin}
-            href={user?.mobile ? "/profile" : "/login"}
+            href={status === "authenticated" ? "/profile" : "/login"}
           >
             <Image
               src={userIcon}
