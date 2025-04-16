@@ -14,6 +14,7 @@ import removeSatteIcon from "../../../public/icons/removeState.svg";
 import { useStates } from '@/context/StateContext';
 import nextArrowIcon from "../../../public/icons/collegeCardArrow.svg";
 import { useUser } from "@/context/UserContext"; 
+import {getSession } from "next-auth/react";
 
 interface State {
   state_id: number;
@@ -21,7 +22,10 @@ interface State {
   state_slug: string;
   institute_count: number;
 }
-
+interface ExtendedSession {
+  accessToken?: string;
+  expires: string;
+}
 interface localStorageCourse {
   display_name: string;
   id: number;
@@ -45,9 +49,16 @@ const MapPageContent: React.FC = () => {
   const { user } = useUser();
 
 
+  const checkSession = async () => {
+    const session = await getSession();
+    const token = (session as ExtendedSession)?.accessToken || null;
+    console.log('logintokr', token)
+  };
+
 
   useEffect(() => {
     if (typeof window !== "undefined") {
+      checkSession();
       // Ensure this runs only on the client side
       const storedCourseAndStateSlug = localStorage.getItem("selectedCourseAndStateSlug");
       if (storedCourseAndStateSlug && isAddingState) {

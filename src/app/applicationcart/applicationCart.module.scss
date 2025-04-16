@@ -1,34 +1,34 @@
 @use "../../styles/utils/mixins";
 
-.topHeader{
+.topHeader {
     @include mixins.topHeader();
 }
 
-.applicationCartHeader{
+.applicationCartHeader {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
 
-    span{
+    span {
         @include mixins.font(22px, 500);
         color: #fff;
     }
 }
 
 
-#cartWrapper{
-    .cartDiv{
-       border-bottom: 1px solid #2A2A2A;
-       padding: 16px;
+#cartWrapper {
+    .cartDiv {
+        border-bottom: 1px solid #2A2A2A;
+        padding: 16px;
 
-        .imageWrapper{
+        .imageWrapper {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 16px;
 
-            span{
+            span {
                 cursor: pointer;
                 padding: 6px 8px;
                 border: 1px solid #7D1D38;
@@ -40,26 +40,26 @@
             }
         }
 
-        .collegeNameAndFee{
+        .collegeNameAndFee {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 16px;
             margin: 16px 0;
 
-            p{
+            p {
                 @include mixins.font(14px, 500);
                 color: #fff;
             }
 
-            span{
+            span {
                 @include mixins.font(14px, 600);
                 color: #fff;
             }
-                
+
         }
 
-        .choosedProgram{
+        .choosedProgram {
             @include mixins.font(12px, 500);
             display: flex;
             align-items: center;
@@ -68,7 +68,7 @@
             cursor: pointer;
         }
 
-        .lastDateToApply{
+        .lastDateToApply {
             @include mixins.font(12px, 400);
             margin-top: 12px;
             // margin-bottom: 16px;
@@ -81,29 +81,29 @@
             border-radius: 12px;
             background: #426AA5;
 
-            .lastDateArrow{
+            .lastDateArrow {
                 position: absolute;
                 left: 12px;
                 top: -8px;
             }
         }
 
-        &.removed{
+        &.removed {
             background-color: rgba(255, 13, 37, 0.20);
 
-            .lastDateToApply{
+            .lastDateToApply {
                 background-color: #7D1D38;
             }
 
-            .lastDateArrow{
-                fill:#7D1D38;
+            .lastDateArrow {
+                fill: #7D1D38;
             }
         }
     }
 }
 
 
-#couponContainer{
+#couponContainer {
     &.modalOverlay {
         position: fixed;
         top: 0;
@@ -114,32 +114,33 @@
         display: flex;
         justify-content: center;
         align-items: center;
-      
+
         @include mixins.desktop {
-          border-radius: 16px;
-          position: absolute;
-        }
-      }
-    
-    .modalContent {
-        @include mixins.desktop{
             border-radius: 16px;
+            position: absolute;
         }
+    }
+
+    .modalContent {
         background: #131313;
         padding: 20px;
         width: 100%;
         height: 100%;
         overflow-y: auto;
         z-index: 9;
+        
+        @include mixins.desktop {
+            border-radius: 16px;
+        }
     }
 
-    .couponInputBox{
+    .couponInputBox {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 24px;
 
-        input{
+        input {
             padding: 16px;
             border-radius: 8px;
             background: #262626;
@@ -147,66 +148,67 @@
             width: 100%;
         }
 
-        button{
+        button {
             @include mixins.button(#fff, 12px 20px, #FB283D);
             width: auto;
         }
     }
 
-    .couponListParent{
-        .couponListTitle{
+    .couponListParent {
+        .couponListTitle {
             @include mixins.font(14px, 400);
             color: #fff;
             margin: 24px 0;
         }
 
-        .couponListDiv{
+        .couponListDiv {
             display: flex;
             flex-direction: column;
             gap: 12px;
-            
-            .couponItem{
+
+            .couponItem {
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
                 gap: 16px;
             }
 
-            .couponNameText{
+            .couponNameText {
                 @include mixins.font(16px, 500);
                 display: flex;
                 align-items: center;
                 gap: 8px;
                 color: #fff;
 
-                img{
+                img {
                     cursor: pointer;
                 }
             }
 
-            .couponDescription{
+            .couponDescription {
                 @include mixins.font(14px, 500);
                 color: #fff;
             }
-        } 
+        }
     }
 
-    .couponApplyButton{
+    .couponApplyButton {
         padding: 16px 16px 24px;
-    background: #222227;
-    border-radius: 16px 16px 0 0;
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-        button{
+        background: #222227;
+        border-radius: 16px 16px 0 0;
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+
+        button {
             @include mixins.button(#fff, 12px 20px, #FB283D);
             width: -webkit-fill-available;
         }
     }
 }
 
-#couponWrapper{
+#couponWrapper {
     margin: 32px 16px;
     padding: 0 16px;
     display: flex;
@@ -217,16 +219,16 @@
     border: 1px solid rgba(12, 12, 12, 0.10);
     background: #2B2B2B;
 
-    .couponNameAndMoney{
+    .couponNameAndMoney {
         display: flex;
         flex-direction: column;
 
-        p{
+        p {
             @include mixins.font(12px, 400);
             color: #fff;
         }
 
-        button{
+        button {
             @include mixins.font(12px, 600);
             display: flex;
             align-items: center;
@@ -236,14 +238,14 @@
         }
     }
 
-    .couponCodeSelector{
+    .couponCodeSelector {
         @include mixins.font(14px, 600);
         color: #FB283D;
         cursor: pointer;
     }
 }
 
-.previewCartButton{
+.previewCartButton {
     padding: 16px 16px 24px 16px;
     background: #222227;
     border-radius: 16px 16px 0px 0px;
@@ -252,33 +254,59 @@
     left: 0;
     right: 0;
 
-    a{
+    a {
         @include mixins.button();
         width: auto;
     }
 }
 
-#summaryWrapper{
+#summaryWrapper {
     padding: 16px;
-    .summaryItemDiv{
+
+    .summaryTitle {
+        @include mixins.font(18px, 500);
+        color: #fff;
+        margin-bottom: 16px;
+    }
+
+    .summaryItemDiv {
         display: flex;
         flex-direction: column;
+        gap: 4px;
 
-        .summaryItem{
+        .summaryItem {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 16px;
 
-            p{
+            p {
                 @include mixins.font(14px, 400);
                 color: #fff;
             }
 
-            span{
+            span {
                 @include mixins.font(14px, 600);
                 color: #fff;
             }
+
+            &.summaryItemToPay {
+                * {
+                    @include mixins.font(16px, 700);
+                    color: #fff;
+                }
+            }
+        }
+    }
+
+    .summaryTerms{
+        @include mixins.font(12px, 400);
+        color: #fff;
+        margin-top: 16px;
+
+        a{
+            @include mixins.font(12px, 700);
+            color: #FB283D;
         }
     }
 

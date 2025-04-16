@@ -42,7 +42,7 @@
     .desktopModeBorder{
         @include mixins.desktop{
         position: relative;
-
+        overflow-x: scroll;
         width: 400px;
         border-radius: 16px;
         border: 4px solid #353535;

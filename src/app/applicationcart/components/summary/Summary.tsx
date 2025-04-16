@@ -1,10 +1,11 @@
 import styles from "../../applicationCart.module.scss";
+import Link from "next/link";
 
 const Summary = () => {
     return (
         <>
         <div id={styles.summaryWrapper}>
-            <p>Summary</p>
+            <p className={styles.summaryTitle}>Summary</p>
             <div className={styles.summaryItemDiv}>
                 <div className={styles.summaryItem}>
                     <p>Forms Total</p>
@@ -23,11 +24,12 @@ const Summary = () => {
                     <p>Platform Fees</p>
                     <span>₹1000 Fee</span>
                 </div>
-                <div className={styles.summaryItem}>
+                <div className={`${styles.summaryItem} ${styles.summaryItemToPay}`}>
                     <p>To Pay</p>
                     <span>₹1000 Fee</span>
                 </div>
             </div>
+            <p className={styles.summaryTerms}>By proceeding, you agree to our <Link href="/terms">Terms & Conditions</Link></p>
         </div>
         </>
     )

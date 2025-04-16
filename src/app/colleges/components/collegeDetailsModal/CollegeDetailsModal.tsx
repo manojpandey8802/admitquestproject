@@ -10,8 +10,9 @@ import { CollegeDetailsModalProps, collegeCardTypes } from "../../colleges";
 import varifiedIcon from "../../../../../public/icons/varified.svg";
 import moreDetailsIcon from "../../../../../public/icons/moreDetails.svg";
 import ProgramSelector from "../programsSelector/ProgramSelector";
-import useAuthSession from "@/hooks/useAuthSession";
 import Link from "next/link";
+import { useUser } from "@/context/UserContext"; 
+
 interface localStorageCourse {
   display_name: string;
   id: number;
@@ -26,10 +27,11 @@ const CollegeDetailsModal = ({
   const [collegeCardData, setCollegeCardData] = useState<collegeCardTypes | null>(null);
   const [isFeatureModalOpen, setIsFeatureModalOpen] = useState(false);
   const [localStoredCourse, setLocalStoredCourse] = useState<number | null>(null);
-  const { isLoggedIn } =useAuthSession();
   const [isProgramModalOpen, setIsProgramModalOpen] = useState(false);
   const course = useCourse();
   const courseID = course.selectedCourse?.id;
+  const { user } = useUser();
+
 
 
   console.log(collegeCardData)
@@ -205,7 +207,7 @@ const CollegeDetailsModal = ({
                 </span>
               </p>
             </div>
-            {isLoggedIn ? (
+            {user ? (
               <button onClick={() => setIsProgramModalOpen(true)}>
                 <Image
                 alt="Application Button"

@@ -174,9 +174,6 @@ const CollegesPage = () => {
             className={styles.userLogin}
             href={user?.mobile ? "/profile" : "/login"}
           >
-            Login / Profile
-
-
             <Image
               src={userIcon}
               alt="user Icon"
