@@ -63,7 +63,11 @@ const MapChart = ({ selectedStates, onStateClick, stateData, isAddingState = fal
         });
         
       if(!isAddingState){
-      stateGroups.append('foreignObject')
+      stateGroups.filter((d: GeoFeature) => {
+        const stateInfo = stateData.find(s => s.state_name === d.properties.name);
+        return Boolean(stateInfo && stateInfo.institute_count > 0);
+      })
+      .append('foreignObject')
         .attr('x', (d: GeoFeature) => {
           return ((path.centroid as unknown as (d: GeoFeature) => [number, number])(d))[0] - 10;
         })
@@ -83,7 +87,7 @@ const MapChart = ({ selectedStates, onStateClick, stateData, isAddingState = fal
         .style('cursor', 'pointer')
         .html((d: GeoFeature) => {
           const stateInfo = stateData.find(s => s.state_name === d.properties.name);
-          return `<span>${stateInfo ? stateInfo.institute_count : '0'}</span>`;
+          return `<span>${stateInfo?.institute_count}</span>`;
         });
       }
 
