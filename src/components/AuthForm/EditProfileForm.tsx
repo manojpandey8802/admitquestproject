@@ -26,7 +26,7 @@ export default function EditProfileForm({
   const [email, setEmail] = useState(profileData.email || user?.email || "");
 
 
-  console.log("userdata",user)
+  
   const [errors, setErrors] = useState<{
     fullName?: string;
     email?: string;
@@ -115,7 +115,7 @@ export default function EditProfileForm({
 
 
       if (response.success) {
-        console.log("Profile updated successfully:", response);
+        
       } else {
         setError(response.message || "Profile update failed.");
       }

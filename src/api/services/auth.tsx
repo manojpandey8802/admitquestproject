@@ -116,8 +116,6 @@ export const completeProfile = async (
   accessToken: string
 ): Promise<CompleteProfileResponse> => {
   try {
-    console.log("Calling completeProfile with:", { name, email, courseId });
-alert("dskljdsl")
     if (
       !accessToken ||
       typeof accessToken !== "string" ||
@@ -143,7 +141,7 @@ alert("dskljdsl")
       }),
     });
 
-    console.log("Profile update response:", response);
+    
 
     return { success: true, data: response as ProfileData };
   } catch (error: unknown) {
@@ -177,7 +175,7 @@ export const getUserProfile = async (accessToken: string): Promise<{
       },
     });
 
-    console.log("Full API Response:", response); // Debugging log
+    
 
     // Extract the `data` field from the response
     const { data, message } = response;
