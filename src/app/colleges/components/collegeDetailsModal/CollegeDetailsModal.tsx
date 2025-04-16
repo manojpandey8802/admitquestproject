@@ -23,16 +23,14 @@ const CollegeDetailsModal = ({
   instituteId,
   onClose,
 }: CollegeDetailsModalProps) => {
-  const [collegeCardData, setCollegeCardData] =
-    useState<collegeCardTypes | null>(null);
+  const [collegeCardData, setCollegeCardData] = useState<collegeCardTypes | null>(null);
   const [isFeatureModalOpen, setIsFeatureModalOpen] = useState(false);
-  const [localStoredCourse, setLocalStoredCourse] = useState<number | null>(
-    null
-  );
+  const [localStoredCourse, setLocalStoredCourse] = useState<number | null>(null);
   const { isLoggedIn } =useAuthSession();
   const [isProgramModalOpen, setIsProgramModalOpen] = useState(false);
   const course = useCourse();
   const courseID = course.selectedCourse?.id;
+
 
   console.log(collegeCardData)
 
@@ -373,6 +371,7 @@ const CollegeDetailsModal = ({
         instituteCity={collegeCardData.city_name.name}
         instituteState={collegeCardData.state_name.name}
         instituteCourseSummaryId={collegeCardData.courseSummaries[0].id}
+        savedMoney={collegeCardData.courseSummaries[0].total_amount - collegeCardData.courseSummaries[0].final_amount}
       />
     </>
   );

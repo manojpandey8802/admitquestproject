@@ -24,6 +24,7 @@ interface ProgramSelectorProps {
   instituteState: string;
   instituteCourseSummaryId: number;
   courseName: string;
+  savedMoney: number | null;
 }
 
 const ProgramSelector = ({
@@ -36,6 +37,7 @@ const ProgramSelector = ({
   instituteCity,
   instituteState,
   instituteCourseSummaryId,
+  savedMoney,
 }: ProgramSelectorProps) => {
   const [selectedProgram, setSelectedProgram] = useState<number | null>(null);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
@@ -142,7 +144,7 @@ const ProgramSelector = ({
           <div className={styles.modalDiv}>
             <p>Added to Application Form</p>
             <span>
-              Congratulations! You just saved ₹750 in <b>{instituteName}</b>{" "}
+              Congratulations! You just saved ₹{savedMoney} in <b>{instituteName}</b>{" "}
               application form.
             </span>
           </div>
