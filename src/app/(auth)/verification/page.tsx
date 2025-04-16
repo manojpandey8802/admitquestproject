@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { getSession } from "next-auth/react";
+
 import SignupOtpModal from "../../../components/AuthForm/SignupOtpModal";
 
 export default function VerificationPage() {
@@ -12,11 +12,8 @@ export default function VerificationPage() {
 
   useEffect(() => {
     const checkSessionAndMobile = async () => {
-      const session = await getSession();
-      if (session) {
-        router.replace("/completeprofile");
-        return;
-      }
+
+   
       const storedMobile = localStorage.getItem("user_mobile");
       if (!storedMobile) {
         router.replace("/login");

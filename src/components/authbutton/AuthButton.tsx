@@ -1,5 +1,6 @@
 'use client';
-import { useSession } from 'next-auth/react';
+
+import React from 'react';
 
 interface Props {
   onClick: () => void;
@@ -7,12 +8,7 @@ interface Props {
 }
 
 const AuthButton = ({ onClick, className }: Props) => {
-  const { status } = useSession();
-  console.log(status)
 
-  if (status === 'loading') return null;
-
-  if (status === 'unauthenticated') {
     return (
       <button className={className} onClick={onClick}>
         Already Registered?
@@ -20,7 +16,6 @@ const AuthButton = ({ onClick, className }: Props) => {
     );
   }
 
-  return null;
-};
+
 
 export default AuthButton;

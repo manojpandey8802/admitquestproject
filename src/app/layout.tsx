@@ -4,10 +4,11 @@ import "../styles/base/_reset.scss";
 import "../styles/utils/_mixins.scss";
 import { CourseProvider } from "@/context/CourseContext";
 import Image from "next/image";
-import  horizontalLogo  from "../../public/icons/horizontalLogo.svg"
+import horizontalLogo from "../../public/icons/horizontalLogo.svg";
 import styles from "../styles/base/desktopMode.module.scss";
 import { QRCodeSVG } from "qrcode.react";
 import { StateProvider } from "@/context/StateContext";
+import { Providers } from "../app/providers";
 
 
 export const metadata: Metadata = {
@@ -33,7 +34,9 @@ export default function RootLayout({
                 height={50}
                 priority
               />
-              <p className={styles.homePara}>Navigate your college <br /> application journey with ease</p>
+              <p className={styles.homePara}>
+                Navigate your college <br /> application journey with ease
+              </p>
             </div>
 
             <div className="bottomScanner">
@@ -43,17 +46,21 @@ export default function RootLayout({
                 level="H"
                 includeMargin={true}
               />
-              <span className={styles.homeSpan}>Scan this QR with your mobile device
-                for better experience</span>
+              <span className={styles.homeSpan}>
+                Scan this QR with your mobile device for better experience
+              </span>
             </div>
           </div>
 
+          {/* Wrapping Providers and CourseProvider separately to avoid conflicts */}
           <div className={styles.desktopModeBorder}>
+            <Providers>
             <StateProvider>
               <CourseProvider>
                 {children}
               </CourseProvider>
             </StateProvider>
+            </Providers>
           </div>
         </div>
       </body>

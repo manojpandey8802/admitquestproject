@@ -1,7 +1,30 @@
-
+// src/types/type.ts
 
 export interface ProfileData {
-    fullName: string;
-    email: string;
-    selectedCourse: { id: number };
-  }
+  fullName: string;
+  email: string;
+  selectedCourse: { id: number };
+  selectedCourseName?: string;
+
+}
+
+export interface EditProfileFormProps {
+  profileData: ProfileData;
+  setProfileData: React.Dispatch<React.SetStateAction<ProfileData>>;
+  setIsSubmitting: React.Dispatch<React.SetStateAction<boolean>>;
+  error: string;
+  setError: React.Dispatch<React.SetStateAction<string>>;
+  loading: boolean;
+  onClose?: () => void;
+  isOpen?: boolean;
+
+}
+
+
+export interface CourseData {
+  id: number;
+  name: string;
+  slug?: string;
+  display_name?: string;
+  short_name?: string;
+}

@@ -1,0 +1,234 @@
+'use client';
+
+import { useState } from "react";
+import style from "../AuthForm/signinUp.module.scss";
+import SelectCoursePopup from "../../components/selectCoursePopup/SelectCoursePopup";
+import { Course } from "../../components/selectCoursePopup/selectCourse";
+import { useCourse } from "@/context/CourseContext";
+import { useUser } from "@/context/UserContext";
+import { Errorcross } from "@/constants/images";
+import Image from "next/image";
+import {EditProfileFormProps } from "../../ types/type";
+import BackButton from "@/components/BackButton/BackButton";
+import { completeProfile } from "@/api/services/auth";
+import { getSession } from "next-auth/react";
+
+export default function EditProfileForm({
+  profileData,
+  setIsSubmitting,
+  setError,
+  loading,
+}: EditProfileFormProps) {
+  const { user } = useUser();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const { selectedCourse, setSelectedCourse, courses } = useCourse();
+  const [fullName, setFullName] = useState(profileData.fullName || user?.name || "");
+  const [email, setEmail] = useState(profileData.email || user?.email || "");
+
+
+  
+  const [errors, setErrors] = useState<{
+    fullName?: string;
+    email?: string;
+    course?: string;
+  }>({});
+
+  interface ExtendedSession {
+    accessToken?: string;
+    expires: string;
+  }
+
+  const handleOpenModal = () => setIsModalOpen(true);
+  const handleCloseModal = () => setIsModalOpen(false);
+
+  const handleCourseSelect = (course: Course) => {
+    setSelectedCourse(course);
+    setErrors((prev) => ({ ...prev, course: "" }));
+    handleCloseModal();
+  };
+
+  const validateField = (field: keyof typeof errors, value: string) => {
+    let error = "";
+
+    if (field === "fullName" && /\d/.test(value)) {
+      error = "Full name must not contain numbers.";
+    }
+
+    if (field === "email") {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(value)) {
+        error = "Email format is invalid";
+      } else if (value.length > 255) {
+        error = "Email should not exceed 255 characters";
+      }
+    }
+
+    setErrors((prev) => ({ ...prev, [field]: error }));
+  };
+
+  const validateForm = () => {
+    const newErrors: typeof errors = {};
+
+    if (/\d/.test(fullName)) newErrors.fullName = "Full name must not contain numbers.";
+
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    if (!emailRegex.test(email)) {
+      newErrors.email = "Email format is invalid";
+    } else if (email.length > 255) {
+      newErrors.email = "Email should not exceed 255 characters";
+    }
+
+    if (!selectedCourse?.id) {
+      newErrors.course = "Please select a course.";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setIsSubmitting(true);
+
+    if (!validateForm()) {
+      setIsSubmitting(false);
+      return;
+    }
+
+    try {
+      const session = await getSession();
+      const token = (session as ExtendedSession)?.accessToken || null;
+
+      if (!token) {
+        setError("Please sign in to continue.");
+        setIsSubmitting(false);
+        return;
+      }
+  
+      const courseId = selectedCourse?.id;
+      if (!courseId) {
+        setError("Please select a course.");
+        setIsSubmitting(false);
+        return;
+      }
+      const response = await completeProfile(fullName, email, courseId, token);
+
+
+      if (response.success) {
+        
+      } else {
+        setError(response.message || "Profile update failed.");
+      }
+    } catch (err) {
+      console.log(err);
+      setError("An unexpected error occurred.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className={style.modalOverlay}>
+      <div className={style.editModalContent}>
+        <div className={style.EdittopHeader}>
+          <BackButton />
+          <h3>Edit Profile Information</h3>
+        </div>
+        <p className={style.updatepara}>
+          Update your details to keep your profile accurate and up to date.
+        </p>
+
+        <form className={style.EditFormwrapper}>
+          <div className={style.inputmidWrapper}>
+            <label className={style.label}>Your full name*</label>
+            <input
+              type="text"
+              placeholder="Full Name"
+              value={fullName}
+              onChange={(e) => {
+                setFullName(e.target.value);
+                validateField("fullName", e.target.value);
+              }}
+              className={`${style.inputField} ${errors.fullName ? style.errorBorder : ""}`}
+            />
+            {errors.fullName && (
+              <>
+                <span className={style.errorprofileIcon}>
+                  <Image src={Errorcross} alt="ErrorIcon" priority />
+                </span>
+                <p className={style.errorMessage}>{errors.fullName}</p>
+              </>
+            )}
+          </div>
+
+          <div className={style.inputmidWrapper}>
+            <label className={style.label}>Your email address*</label>
+            <input
+              type="email"
+              placeholder="Email Address"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                validateField("email", e.target.value);
+              }}
+              className={`${style.inputField} ${errors.email ? style.errorBorder : ""}`}
+            />
+            {errors.email && (
+              <>
+                <span className={style.errorprofileIcon}>
+                  <Image src={Errorcross} alt="ErrorIcon" priority />
+                </span>
+                <p className={style.errorMessage}>{errors.email}</p>
+              </>
+            )}
+          </div>
+
+          <div className={style.inputmidWrapper}>
+            <label className={style.label}>Your mobile number</label>
+            <input
+              type="text"
+              placeholder="Mobile Number"
+              value={user?.mobile || ""}
+              readOnly
+              className={`${style.inputField} ${style.readOnlyField}`}
+            />
+          </div>
+
+          <div className={style.inputmidWrapper}>
+            <label className={style.label}>Which course are you interested in?*</label>
+            <ul
+              className={`${style.selectcourse} ${errors.course ? style.errorBorder : ""}`}
+              onClick={handleOpenModal}
+            >
+              <li>{selectedCourse?.name || "Select course"}</li>
+            </ul>
+            {errors.course && (
+              <>
+                <span className={style.errorprofileIcon}>
+                  <Image src={Errorcross} alt="ErrorIcon" priority />
+                </span>
+                <p className={style.errorMessage}>{errors.course}</p>
+              </>
+            )}
+            <SelectCoursePopup
+              isOpen={isModalOpen}
+              onClose={handleCloseModal}
+              onCourseSelect={handleCourseSelect}
+              selectedCourse={selectedCourse}
+              courses={courses}
+            />
+          </div>
+
+          <button
+            type="submit"
+            className={style.EditsubmitButton}
+            onClick={handleSubmit}
+            disabled={loading || !fullName.trim() || !email.trim()}
+          >
+            Done
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}

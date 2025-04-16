@@ -10,10 +10,10 @@ import whiteCheckIcon from "../../../../public/icons/whiteCheck.svg";
 import Filters from "../components/filters/Filters";
 import Link from "next/link";
 import removeStateIcon from "../../../../public/icons/removeState.svg";
-import useAuthSession from "@/hooks/useAuthSession";
 import { getInstituteList } from "@/api/services/instituteList";
 import { instituteTypes } from "../colleges";
 import nextNavigationIcon from "../../../../public/icons/nextNavigation.svg";
+import { useUser } from "@/context/UserContext"; 
 
 interface State {
   state_id: number;
@@ -32,7 +32,7 @@ interface PaginationTypes {
 const CollegesPage = () => {
   const [selectedStates, setSelectedStates] = useState<State[]>([]);
   const router = useRouter();
-  const { isLoggedIn } = useAuthSession();
+  const { user } = useUser();
   const [instituteCourseSlug, setInstituteCourseSlug] = useState("");
   const [instituteList, setInstituteList] = useState<instituteTypes[]>([]);
   const [pagination, setPagination] = useState<PaginationTypes>({
@@ -172,8 +172,11 @@ const CollegesPage = () => {
           <BackButton />
           <Link
             className={styles.userLogin}
-            href={isLoggedIn ? "/profile" : "/login"}
+            href={user?.mobile ? "/profile" : "/login"}
           >
+            Login / Profile
+
+
             <Image
               src={userIcon}
               alt="user Icon"
@@ -254,6 +257,7 @@ const CollegesPage = () => {
             }`}
             onClick={handleNextPage}
           >
+            
             <span
               className={`${
                 pagination.currentPage !== 1 ? styles.hideText : ""

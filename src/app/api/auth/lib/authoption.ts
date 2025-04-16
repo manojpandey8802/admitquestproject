@@ -22,7 +22,7 @@ export const authOptions = {
       async authorize(credentials) {
         const { token } = credentials ?? {};
         if (!token) return null;
-      
+
         return {
           id: "custom-user-id",
           token,
@@ -41,31 +41,33 @@ export const authOptions = {
     }) {
       const currentTime = Date.now();
 
+      // Set the token and expiration time when the user logs in
       if (user?.token) {
         token.accessToken = user.token;
-        token.accessTokenExpires = currentTime + 60 * 60 * 1000;
+        token.accessTokenExpires = currentTime + 24 * 60 * 60 * 1000;  // 1 day expiration
       }
 
+      // If token is expired or about to expire, refresh the token
       if (token.accessTokenExpires && currentTime > token.accessTokenExpires) {
         try {
           const res = await fetchClient("/auth/refresh-token", {
             method: "POST",
             credentials: "include",
           });
-
+      
           if (!res.ok) throw new Error("Refresh token request failed");
-
+      
           const data = await res.json();
           token.accessToken = data.accessToken;
-          token.accessTokenExpires = currentTime + 60 * 60 * 1000;
-          console.log(res);
+          token.accessTokenExpires = currentTime + 24 * 60 * 60 * 1000;  // Reset expiration to 1 day
+      
         } catch (err) {
           console.error("Token refresh failed:", err);
           token.accessToken = undefined;
           token.accessTokenExpires = undefined;
         }
       }
-
+    
       return token;
     },
 
