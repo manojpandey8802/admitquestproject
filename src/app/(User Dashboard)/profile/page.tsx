@@ -82,11 +82,11 @@ export default function ProfilePage() {
          <Link href="/applications" className={style.profileLink}>
             <p style={{ cursor: "pointer" }}>View my Applications &gt;</p>
           </Link>
-
+          <DynamicLottie animationData={animationadd} loop={false} />
 
           <div className={style.addwrapper}>
             <div className={style.addbutton}>
-              <DynamicLottie animationData={animationadd} loop={false} />
+             
             </div>
 
             <div className={style.newapplication_wrap}>
