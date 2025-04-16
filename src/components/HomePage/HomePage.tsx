@@ -9,29 +9,23 @@ import styles from "./homePage.module.scss";
 import Link from "next/link";
 import AuthButton from "../authbutton/AuthButton";
 import nextArrowIcon from "../../../public/icons/collegeCardArrow.svg";
-import { useUser } from "@/context/UserContext"; 
+
 import { signOut, useSession } from "next-auth/react"; 
 
 
 
 const HomePage = () => {
-  const { user } = useUser();
-
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
   const { data: session, status} = useSession();
   const token = session?.accessToken;
-  console.log("Access Token:", status); // Access the accessToken
-
-  
   useEffect(() => {
-    // Sign out if the user doesn't have a mobile number
-    if (user && !user.mobile) {
-      signOut(); 
+    if (status === "authenticated" && !token) {
+      signOut({ redirect: false }); // Use redirect: false to prevent page refresh
     }
-  }, [user]);
+  }, [status, token]);
 
   return (
     <div className={styles.HomePage}>
@@ -57,14 +51,14 @@ const HomePage = () => {
         </Link>
 
         {/* If mobile exists, show logout button, else show auth button */}
-        {user?.mobile ? (
-          <LogoutButton />
-        ) : (
-          <AuthButton
-            className={styles.alreadyRegister}
-            onClick={handleOpenModal}
-          />
-        )}
+        {status === "authenticated" ? (
+            <LogoutButton />
+          ) : (
+            <AuthButton
+              className={styles.alreadyRegister}
+              onClick={handleOpenModal}
+            />
+          )}
 
         {isModalOpen && (
           <SignupOtpModal
