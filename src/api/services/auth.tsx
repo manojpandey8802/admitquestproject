@@ -1,5 +1,5 @@
 import fetchClient from '../utils/fetchClient';
-
+import { signOut } from "next-auth/react"; // Add this at the top if not already imported
 
 
 // Define payload and response structures
@@ -20,16 +20,13 @@ interface AuthResponse {
       name: string | null;
       mobile: string;
       email: string | null;
-      is_email_verified?: boolean; 
+      is_email_verified?: boolean;
       course_id: number;
     };
   };
   message?: string;
   error?: string | undefined;
 }
-
-
-
 
 // Signup Function
 export const signup = async ({ mobile }: SignupPayload): Promise<AuthResponse> => {
@@ -40,7 +37,7 @@ export const signup = async ({ mobile }: SignupPayload): Promise<AuthResponse> =
       body: JSON.stringify({ mobile }),
     });
 
-    return response; // Return response if signup is successful
+    return response as AuthResponse; // Assert the response type to AuthResponse
   } catch (error: unknown) {
     console.error("Signup failed:", error);
     const errorMessage = error instanceof Error ? error.message : "An unknown error occurred";
@@ -51,27 +48,21 @@ export const signup = async ({ mobile }: SignupPayload): Promise<AuthResponse> =
   }
 };
 
-
-
-
 // Signin Function
 export const signin = async ({ mobile }: SigninPayload): Promise<AuthResponse> => {
   try {
     const response = await fetchClient('/auth/signin', {
       method: 'POST',
-      headers: { "Content-Type": "application/json" }, // Ensure headers are included
-      body: JSON.stringify({ mobile }), // Send mobile for sign-in
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mobile }),
     });
 
-    // Return the response without handling tokens
-    return response;
+    return response as AuthResponse;
   } catch (error) {
     console.error('Signin failed:', error);
     throw error;
   }
 };
-
-
 
 export const verifyOtp = async ({ otp, mobile }: { otp: string; mobile: string }): Promise<AuthResponse> => {
   try {
@@ -81,7 +72,7 @@ export const verifyOtp = async ({ otp, mobile }: { otp: string; mobile: string }
       body: JSON.stringify({ otp, mobile }),
     });
 
-    return response;
+    return response as AuthResponse;
   } catch (error) {
     throw error
   }
@@ -95,7 +86,7 @@ export const resendOtp = async ({ mobile }: { mobile: string }): Promise<AuthRes
       body: JSON.stringify({ mobile }),
     });
 
-    return response;
+    return response as AuthResponse;
   } catch (error) {
     throw error;
   }
@@ -115,6 +106,7 @@ type CompleteProfileResponse = {
   success: boolean;
   data?: ProfileData; // Use the ProfileData type here
   message?: string;
+  error?: string; // Add the error property
 };
 
 export const completeProfile = async (
@@ -124,8 +116,6 @@ export const completeProfile = async (
   accessToken: string
 ): Promise<CompleteProfileResponse> => {
   try {
-    console.log("Calling completeProfile with:", { name, email, courseId });
-
     if (
       !accessToken ||
       typeof accessToken !== "string" ||
@@ -151,9 +141,9 @@ export const completeProfile = async (
       }),
     });
 
-    console.log("Profile update response:", response);
+    
 
-    return { success: true, data: response };
+    return { success: true, data: response as ProfileData };
   } catch (error: unknown) {
     if (error instanceof Error) {
       console.error("Error in completeProfile:", error.message);
@@ -165,35 +155,51 @@ export const completeProfile = async (
   }
 };
 
-
-
-export const refreshAccessToken = async (): Promise<AuthResponse | null> => {
+export const getUserProfile = async (accessToken: string): Promise<{
+  success: boolean;
+  data?: {
+    id: string;
+    name: string | null;
+    mobile?: string;
+    email: string | null;
+    is_email_verified?: boolean;
+    course_id: number;
+  };
+  message?: string;
+}> => {
   try {
-    const response = await fetchClient("/auth/refresh-token", {
-      method: "POST",
-      credentials: "include", // if refresh token is in HttpOnly cookie
+    const response = await fetchClient("/users/profile", {
+      method: "GET",
+      headers: {
+        Authorization: `${accessToken}`,
+      },
     });
 
-    if (!response.ok) {
-      throw new Error("Refresh token failed");
+    
+
+    // Extract the `data` field from the response
+    const { data, message } = response;
+
+
+    return { success: true, data, message };
+  } catch (error: unknown) {
+    console.error("Error fetching user profile:", error);
+
+    // Narrow down the error type
+    if (error instanceof Error) {
+      if (error.message === "Network Error") {
+        return { success: false, message: "network" };
+      }
+
+      if (error.message === "User not found") {
+        await signOut({ redirect: false });
+
+      }
+
+      return { success: false, message: error.message };
     }
 
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error("Refresh token error:", error);
-    return null;
+    // Fallback for non-Error objects
+    return { success: false, message: "An unknown error occurred" };
   }
-};
-
-
-
-
-// Logout Function
-export const logout = (): void => {
-  // Clear token from cookies
-  document.cookie = "authToken=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-  document.cookie = "refreshToken=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-  
-  console.log('🚪 Logged out');
 };

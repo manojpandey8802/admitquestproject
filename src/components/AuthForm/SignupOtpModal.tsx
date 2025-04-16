@@ -16,6 +16,7 @@ import { signIn } from "next-auth/react";
 import { getSession } from "next-auth/react"; // Import getSession
 import { ProfileData } from "../../ types/type"; // or just "@/types" if you have index.ts
 
+
 const DynamicLottie = dynamic(() => import("lottie-react"), { ssr: false });
 
 interface SignupOtpProps {
@@ -24,6 +25,7 @@ interface SignupOtpProps {
   mobile: string;
   step?: number;
   Step?: React.Dispatch<React.SetStateAction<number>>;
+
 }
 
 interface ExtendedSession {
@@ -79,18 +81,20 @@ export default function SignupOtpModal({
 
       if (response.success) {
         setVerified(true);
+        localStorage.removeItem("user_mobile");
+        router.push("/profile");
       } else {
         
         setError("Failed to complete profile. Please try again.");
       }
-    } catch (err) {
+    } catch (err: unknown) {
       console.log(err)
       setError("An unexpected error occurred.");
     } finally {
       setLoading(false);
       setIsSubmitting(false); // reset submission flag
     }
-  }, [profileData]);
+  }, [profileData, router]);
 
   useEffect(() => {
     if (isSubmitting) {
@@ -158,6 +162,7 @@ export default function SignupOtpModal({
         try {
           await signin({ mobile });
           localStorage.setItem("user_mobile", mobile);
+       
           router.push("/verification");
         } catch {
           setError("Failed to sign in. Please try again.");
@@ -188,46 +193,48 @@ export default function SignupOtpModal({
     setError("");
   
     try {
-      const response = await verifyOtp({ otp: otp.join(""), mobile: storedMobile });
-      const token = response?.data?.accessToken;
+      const response = await verifyOtp({
+        otp: otp.join(""),
+        mobile: storedMobile,
+      });
   
+      const token = response?.data?.accessToken;
       if (!token) throw new Error("Token not found");
   
-      // Sign in with token
       const result = await signIn("credentials", {
         redirect: false,
         token,
-        callbackUrl: "/completeprofile",
+        mobile: storedMobile,
       });
   
+   
+
       if (result?.ok) {
         const studentData = response?.data?.student;
   
-        
         const emailMissing = !studentData?.email?.trim();
         const nameMissing = !studentData?.name?.trim();
         const courseMissing = !studentData?.course_id;
   
-        // If any one of the fields is missing
         if (emailMissing || nameMissing || courseMissing) {
           setStep(3);
           Step?.(3);
+       
         } else {
-          setVerified(true);
+          router.push("/completeprofile");
         }
-  
       } else {
-        router.push("/");
         throw new Error("SignIn failed");
       }
   
     } catch (err) {
-      console.log(err)
+      console.log(err);
       setError("Invalid OTP<br> Please retry with correct OTP");
     } finally {
       setLoading(false);
     }
   };
+  
 // Handle Resend verification
   const handleResendOtp = async () => {
     if (isResendDisabled) {
@@ -282,7 +289,7 @@ export default function SignupOtpModal({
   };
 
   if (!isOpen) return null;
-
+  
   return (
     <div className={style.modalOverlay} onClick={onClose}>
       <div
@@ -394,6 +401,7 @@ export default function SignupOtpModal({
                     error={error} // Pass error prop
                     setError={setError} // Pass setError prop
                     loading={loading}
+                    
                   />
                 )}
               </div>

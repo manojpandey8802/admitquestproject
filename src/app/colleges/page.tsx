@@ -13,7 +13,7 @@ import Link from "next/link";
 import removeSatteIcon from "../../../public/icons/removeState.svg";
 import { useStates } from '@/context/StateContext';
 import nextArrowIcon from "../../../public/icons/collegeCardArrow.svg";
-import useAuthSession from "@/hooks/useAuthSession";
+import { useUser } from "@/context/UserContext"; 
 
 interface State {
   state_id: number;
@@ -32,8 +32,8 @@ interface localStorageCourse {
 const MapPageContent: React.FC = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const isAddingState = searchParams.get("addState") === "true";
-  const courseSlug = searchParams.get("course"); // Get course slug from URL
+  const isAddingState = searchParams?.get("addState") === "true";
+  const courseSlug = searchParams?.get("course"); // Get course slug from URL
   const { selectedCourse, setSelectedCourse, courses } = useCourse(); // Use context
   const [selectedState, setSelectedState] = useState(""); // Current state being selected
   const [selectedStates, setSelectedStates] = useState<State[]>([]); // Array of all selected states
@@ -42,7 +42,8 @@ const MapPageContent: React.FC = () => {
   const [courseAndStateSlug, setCourseAndStateSlug] = useState("");
   const [canAddMoreStates, setCanAddMoreStates] = useState(true);
   const { states } = useStates();
-  const { isLoggedIn } =useAuthSession();
+  const { user } = useUser();
+
 
 
   useEffect(() => {
@@ -209,7 +210,7 @@ const MapPageContent: React.FC = () => {
           </span>
           <Link 
             className={styles.userLogin}
-            href={isLoggedIn ? "/profile" : "/login"}
+            href={user?.mobile ? "/profile" : "/login"}
           >
             <Image
               src="./icons/userIcon.svg"

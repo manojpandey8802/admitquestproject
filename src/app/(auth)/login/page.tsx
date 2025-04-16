@@ -14,8 +14,11 @@ export default function LoginPage() {
   useEffect(() => {
     const checkSession = async () => {
       const session = await getSession();
+
+      console.log('logintokr', session)
+      
       if (session) {
-        router.replace("/completeprofile"); // Avoid showing login UI
+        setLoading(false); // Allow rendering login UI
       } else {
         setLoading(false); // Allow rendering login UI
       }
