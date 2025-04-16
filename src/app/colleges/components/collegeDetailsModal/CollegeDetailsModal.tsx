@@ -12,7 +12,7 @@ import moreDetailsIcon from "../../../../../public/icons/moreDetails.svg";
 import ProgramSelector from "../programsSelector/ProgramSelector";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-
+import rightCheckIcon from "../../../../../public/icons/rightCheck.svg";
 interface localStorageCourse {
   display_name: string;
   id: number;
@@ -28,13 +28,18 @@ const CollegeDetailsModal = ({
   const [isFeatureModalOpen, setIsFeatureModalOpen] = useState(false);
   const [localStoredCourse, setLocalStoredCourse] = useState<number | null>(null);
   const [isProgramModalOpen, setIsProgramModalOpen] = useState(false);
+  const [isApplicationAdded, setIsApplicationAdded] = useState(false);
   const course = useCourse();
   const courseID = course.selectedCourse?.id;
   const { data: session, status} = useSession();
 
-
-
-  console.log(collegeCardData)
+  // Check if college is already added to application form
+  useEffect(() => {
+    if (instituteId) {
+      const addedColleges = JSON.parse(localStorage.getItem('addedColleges') || '[]');
+      setIsApplicationAdded(addedColleges.includes(instituteId));
+    }
+  }, [instituteId]);
 
   // Fetch College DATA from API
   useEffect(() => {
@@ -86,6 +91,18 @@ const CollegeDetailsModal = ({
 
   const handleCloseFeatureModal = () => {
     setIsFeatureModalOpen(false);
+  };
+
+  const handleProgramModalClose = (wasSuccessful: boolean = false) => {
+    setIsProgramModalOpen(false);
+    if (wasSuccessful && instituteId) {
+      const addedColleges = JSON.parse(localStorage.getItem('addedColleges') || '[]');
+      if (!addedColleges.includes(instituteId)) {
+        addedColleges.push(instituteId);
+        localStorage.setItem('addedColleges', JSON.stringify(addedColleges));
+      }
+      setIsApplicationAdded(true);
+    }
   };
 
   if (!instituteId || !collegeCardData) return null;
@@ -208,27 +225,42 @@ const CollegeDetailsModal = ({
               </p>
             </div>
             {status === "authenticated" ? (
-              <button onClick={() => setIsProgramModalOpen(true)}>
-                <Image
-                alt="Application Button"
-                src={addApplicationIcon}
-                width={16}
-                height={16}
-                priority
-              />
-              Application Form
-            </button>
-            ): (
+              <>
+                {!isApplicationAdded ? (
+                  <button onClick={() => setIsProgramModalOpen(true)}>
+                    <Image
+                      alt="Application Button"
+                      src={addApplicationIcon}
+                      width={16}
+                      height={16}
+                      priority
+                    />
+                    Application Form
+                  </button>
+                ) : (
+                  <button className={styles.addedSuccessfully}>
+                    <Image
+                      alt="Application Button"
+                      src={rightCheckIcon}
+                      width={16}
+                      height={16}
+                      priority
+                    />
+                    Added to Form
+                  </button>
+                )}
+              </>
+            ) : (
               <Link href="/login">
                 <Image
-                alt="Application Button"
-                src={addApplicationIcon}
-                width={16}
-                height={16}
-                priority
-              />
-              Application Form
-            </Link>
+                  alt="Application Button"
+                  src={addApplicationIcon}
+                  width={16}
+                  height={16}
+                  priority
+                />
+                Application Form
+              </Link>
             )}
           </div>
         </div>
@@ -360,7 +392,7 @@ const CollegeDetailsModal = ({
 
       <ProgramSelector
         isOpen={isProgramModalOpen}
-        onClose={() => setIsProgramModalOpen(false)}
+        onClose={(success) => handleProgramModalClose(success)}
         selectedCourse={collegeCardData.courseSummaries[0].course_name}
         courses={collegeCardData.programs}
         instituteName={collegeCardData.name}

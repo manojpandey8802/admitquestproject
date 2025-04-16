@@ -8,10 +8,13 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 const DynamicLottie = dynamic(() => import("lottie-react"), { ssr: false });
 import applicationSubmitted from "../../../../../public/images/applicationSubmitted.json";
+import { createCart } from "@/api/services/createCart";
+import { useSession } from "next-auth/react";
+
 
 interface ProgramSelectorProps {
   isOpen: boolean;
-  onClose: () => void;
+  onClose: (success?: boolean) => void;
   selectedCourse: string;
   courses: {
     count: number;
@@ -44,6 +47,7 @@ const ProgramSelector = ({
 }: ProgramSelectorProps) => {
   const [selectedProgram, setSelectedProgram] = useState<number | null>(null);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const { data: session } = useSession();
 
   if (!isOpen) return null;
 
@@ -51,21 +55,37 @@ const ProgramSelector = ({
     setSelectedProgram(programId);
   };
 
-  const handleConfirm = () => {
-    if (selectedProgram) {
+  const handleConfirm = async () => {
+    if (selectedProgram && session?.accessToken) {
       localStorage.setItem('instituteProgramId', selectedProgram.toString());
       localStorage.setItem('instituteCourseSummaryId', instituteCourseSummaryId.toString());
 
-      setShowSuccessModal(true);
-      // You can add additional logic here like API calls or other actions
+      try {
+        const response = await createCart(instituteCourseSummaryId, selectedProgram, session.accessToken);
+        if (response) {
+          setShowSuccessModal(true);
+          // Auto close after 3 seconds
+          setTimeout(() => {
+            setShowSuccessModal(false);
+            onClose(true);
+          }, 3000);
+        }
+      } catch (error) {
+        console.error('Error creating cart:', error);
+        onClose(false);
+      }
     }
+  };
+
+  const handleClose = () => {
+    onClose(false);
   };
 
   return (
     <>
       <div id={styles.courseProgramWrapper}>
         <div className={styles.modalDiv}>
-          <button className={styles.closeModalButton} onClick={onClose}>
+          <button className={styles.closeModalButton} onClick={handleClose}>
             <Image src={closeButtonIcon} alt="close" width={20} height={20} />
           </button>
 

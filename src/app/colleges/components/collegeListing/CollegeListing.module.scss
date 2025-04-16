@@ -154,7 +154,7 @@
         position: absolute;
         left: 0;
         right: 0;
-        bottom: 0;
+        bottom: 78px;
         border-radius: 16px 16px 0 0;
         border: 2px solid #3B3B3B;
         background: #2A2A2A;
@@ -281,6 +281,10 @@
                 margin-right: 8px;
             }
         }
+
+        .addedSuccessfully{
+            background: #2A6C23;
+        }
     }
 }
 
@@ -364,7 +368,6 @@
         gap: 12px;
         align-self: stretch;
         background: #1C1C1C;
-        display: none;
     }
 
     .totalApplicationInfo {
@@ -382,7 +385,7 @@
         }
     }
 
-    button {
+    a {
         @include mixins.button(#fff, 8px 20px, variables.$gradientRed);
     }
 }

@@ -14,6 +14,7 @@ import { getInstituteList } from "@/api/services/instituteList";
 import { instituteTypes } from "../colleges";
 import nextNavigationIcon from "../../../../public/icons/nextNavigation.svg";
 import { useSession } from "next-auth/react";  
+import ArrowIcon from "../../../../public/icons/collegeCardArrow.svg";
 
 interface State {
   state_id: number;
@@ -73,7 +74,6 @@ const CollegesPage = () => {
         );
 
         if (Array.isArray(response.data)) {
-          console.log(response);
           setInstituteList(response.data[0].institutes);
           setSelectedStates(response.states);
 
@@ -284,7 +284,7 @@ const CollegesPage = () => {
             </span>
             <p>Saved ₹1250 in Total</p>
           </div>
-          <button>Application Form</button>
+          <Link href="/application/preview">Application Form <Image src={ArrowIcon} alt="Next Navigation" width={18} height={25} /></Link>
         </div>
       </div>
       <Filters />
