@@ -13,7 +13,7 @@ import Link from "next/link";
 import removeSatteIcon from "../../../public/icons/removeState.svg";
 import { useStates } from '@/context/StateContext';
 import nextArrowIcon from "../../../public/icons/collegeCardArrow.svg";
-import { useSession } from "next-auth/react";  
+import { useSession } from "next-auth/react";
 
 interface State {
   state_id: number;
@@ -42,10 +42,11 @@ const MapPageContent: React.FC = () => {
   const [canAddMoreStates, setCanAddMoreStates] = useState(true);
   const { states } = useStates();
   const { data: session, status} = useSession();
-
+  
   const token = session?.accessToken;
   console.log("Access Token:", status);
   console.log("Token:", token);
+
 
 
 
