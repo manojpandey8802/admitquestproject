@@ -31,13 +31,21 @@ const CollegeDetailsModal = ({
   const [isApplicationAdded, setIsApplicationAdded] = useState(false);
   const course = useCourse();
   const courseID = course.selectedCourse?.id;
-  const { data: session, status} = useSession();
+  const { status } = useSession();
+
 
   // Check if college is already added to application form
   useEffect(() => {
     if (instituteId) {
-      const addedColleges = JSON.parse(localStorage.getItem('addedColleges') || '[]');
-      setIsApplicationAdded(addedColleges.includes(instituteId));
+      try {
+        const addedColleges = JSON.parse(localStorage.getItem('addedColleges') || '[]');
+        console.log(`instituteId`, instituteId);
+        console.log(`addedColleges`, addedColleges);
+        setIsApplicationAdded(addedColleges.includes(instituteId));
+      } catch (error) {
+        console.error("Error parsing addedColleges from localStorage:", error);
+        setIsApplicationAdded(false);
+      }
     }
   }, [instituteId]);
 
@@ -96,12 +104,16 @@ const CollegeDetailsModal = ({
   const handleProgramModalClose = (wasSuccessful: boolean = false) => {
     setIsProgramModalOpen(false);
     if (wasSuccessful && instituteId) {
-      const addedColleges = JSON.parse(localStorage.getItem('addedColleges') || '[]');
-      if (!addedColleges.includes(instituteId)) {
-        addedColleges.push(instituteId);
-        localStorage.setItem('addedColleges', JSON.stringify(addedColleges));
+      try {
+        const addedColleges = JSON.parse(localStorage.getItem('addedColleges') || '[]');
+        if (!addedColleges.includes(instituteId)) {
+          addedColleges.push(instituteId);
+          localStorage.setItem('addedColleges', JSON.stringify(addedColleges));
+        }
+        setIsApplicationAdded(true);
+      } catch (error) {
+        console.error("Error updating addedColleges in localStorage:", error);
       }
-      setIsApplicationAdded(true);
     }
   };
 

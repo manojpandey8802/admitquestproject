@@ -15,6 +15,7 @@ import { instituteTypes } from "../colleges";
 import nextNavigationIcon from "../../../../public/icons/nextNavigation.svg";
 import { useSession } from "next-auth/react";  
 import ArrowIcon from "../../../../public/icons/collegeCardArrow.svg";
+import { useApplications } from "@/hooks/useApplications";
 
 interface State {
   state_id: number;
@@ -42,7 +43,10 @@ const CollegesPage = () => {
     total: 0,
     totalPages: 0,
   });
+  const { applicationsData } = useApplications(session?.accessToken || "");
 
+
+  
   useEffect(() => {
     // Get URL parameters from the current URL
     const pathname = window.location.pathname;
@@ -64,6 +68,7 @@ const CollegesPage = () => {
       }
     }
   }, []);
+
 
   useEffect(() => {
     const fetchInstituteList = async (instituteCourseSlugString: string) => {
@@ -271,10 +276,11 @@ const CollegesPage = () => {
           </button>
         </div>
 
+        {applicationsData?.applications && applicationsData.applications.length > 0 && (
         <div id={styles.applicationFormDiv}>
           <div className={styles.totalApplicationInfo}>
             <span>
-              2 Colleges Added
+              {applicationsData.applications.length} Colleges Added
               <Image
                 src={whiteCheckIcon}
                 alt="Application Form"
@@ -282,11 +288,13 @@ const CollegesPage = () => {
                 height={14}
               />
             </span>
-            <p>Saved ₹1250 in Total</p>
+            <p>Saved ₹{applicationsData?.cart.total_discount_amount} in Total</p>
           </div>
           <Link href="/application/preview">Application Form <Image src={ArrowIcon} alt="Next Navigation" width={18} height={25} /></Link>
         </div>
+        )}
       </div>
+      
       <Filters />
     </>
   );

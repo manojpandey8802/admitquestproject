@@ -1,0 +1,80 @@
+export interface Cart {
+ 
+        application_discount_amount: number;
+        coupon: string | null;
+        coupon_id: string | null;
+        created_at: string;
+        deleted_at: string | null;
+        discount_amount: number;
+        final_amount: number;
+        gst_amount: number;
+        gst_percentage: number;
+        id: number;
+        platform_fees: number;
+        platform_fees_discount: number;
+        student_id: number;
+        total_amount: number;
+        total_discount_amount: number;
+        total_platform_fees: number;
+        updated_at: string;
+}
+
+
+export interface Application {
+    added_by: string;
+    cart_id: number;
+    course: {
+        id: number;
+        name: string;
+        display_name: string;
+    };
+    course_id: number;
+    created_at: string;
+    deleted_at: string | null;
+    final_amount: string;
+    id: number;
+    institute: {
+        id: number;
+        name: string;
+        display_name: string;
+        logo: string;
+        city_id: number;
+        state_id: number;
+        country_id: number;
+        created_at: string;
+        updated_at: string;
+    };
+    institute_course_summary: {
+        id: number;
+        institute_id: number;
+        course_id: number;
+        discount_amount: string;
+        total_amount: string;
+        created_at: string;
+        updated_at: string;
+    };
+    institute_course_summary_id: number;
+    institute_id: number;
+    institute_program: {
+        id: number;
+        course_id: number;
+        program_id: number;
+        institute_id: number;
+        institute_course_name: string;
+        created_at: string;
+        updated_at: string;
+    };
+    institute_program_id: number;
+    payable_amount: string;
+    status: string;
+    student_id: number;
+    updated_at: string;
+}
+
+
+export interface Data {
+  
+        applications: Application[];
+        cart: Cart;
+    
+}

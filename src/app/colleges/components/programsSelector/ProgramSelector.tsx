@@ -10,6 +10,8 @@ const DynamicLottie = dynamic(() => import("lottie-react"), { ssr: false });
 import applicationSubmitted from "../../../../../public/images/applicationSubmitted.json";
 import { createCart } from "@/api/services/createCart";
 import { useSession } from "next-auth/react";
+import { useApplications } from "@/hooks/useApplications";
+
 
 
 interface ProgramSelectorProps {
@@ -48,6 +50,7 @@ const ProgramSelector = ({
   const [selectedProgram, setSelectedProgram] = useState<number | null>(null);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const { data: session } = useSession();
+  const { refetch } = useApplications(session?.accessToken || "");
 
   if (!isOpen) return null;
 
@@ -57,13 +60,12 @@ const ProgramSelector = ({
 
   const handleConfirm = async () => {
     if (selectedProgram && session?.accessToken) {
-      localStorage.setItem('instituteProgramId', selectedProgram.toString());
-      localStorage.setItem('instituteCourseSummaryId', instituteCourseSummaryId.toString());
 
       try {
         const response = await createCart(instituteCourseSummaryId, selectedProgram, session.accessToken);
         if (response) {
           setShowSuccessModal(true);
+          refetch();
           // Auto close after 3 seconds
           setTimeout(() => {
             setShowSuccessModal(false);

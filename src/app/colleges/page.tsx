@@ -41,11 +41,8 @@ const MapPageContent: React.FC = () => {
   const [courseAndStateSlug, setCourseAndStateSlug] = useState("");
   const [canAddMoreStates, setCanAddMoreStates] = useState(true);
   const { states } = useStates();
-  const { data: session, status} = useSession();
-  
-  const token = session?.accessToken;
-  console.log("Access Token:", status);
-  console.log("Token:", token);
+  const { status} = useSession();
+ 
 
 
 

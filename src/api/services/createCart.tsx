@@ -1,4 +1,3 @@
-"use client"
 import fetchClient from '../utils/fetchClient';
 
 export const createCart = async (
@@ -6,9 +5,6 @@ export const createCart = async (
   institute_program_id: number,
   token: string
 ) => {
-    console.log(token)
-    console.log(institute_course_summary_id)
-    console.log(institute_program_id)
   try {
     if (!token) {
       throw new Error('No authentication token provided');
