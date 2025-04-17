@@ -21,10 +21,12 @@
     h3 {
         @include mixins.font(24px, 500);
         margin: 16px 0;
+        color: #fff;
     }
 
     p {
         @include mixins.font(14px, 400);
+        color: #fff;
     }
 
     .courseSelectorDiv {
