@@ -14,32 +14,36 @@ export const useApplications = (token: string): UseApplicationsReturn => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<Error | null>(null);
 
-  // Only update localStorage if we have valid applications data
-  useEffect(() => {
-    if (applicationsData?.applications && applicationsData.applications.length > 0) {
-      const allInstituteIds = applicationsData.applications.map(app => app.institute_id) || [];
-      localStorage.setItem('addedColleges', JSON.stringify(allInstituteIds));
-    }
-  }, [applicationsData]);
-
   const fetchApplications = useCallback(async () => {
+    if (!token) return;
+    
     try {
       setIsLoading(true);
       setError(null);
       const response = await getApplications(token);
       setApplicationsData(response.data);
     } catch (err) {
+      console.error('Error fetching applications:', err); // Debug log
       setError(err instanceof Error ? err : new Error('Failed to fetch applications'));
     } finally {
       setIsLoading(false);
     }
   }, [token]);
 
+  // Effect for initial load
   useEffect(() => {
     if (token) {
       fetchApplications();
     }
   }, [token, fetchApplications]);
+
+  // Effect for localStorage update
+  useEffect(() => {
+    if (applicationsData?.applications) {
+      const allInstituteIds = applicationsData.applications.map(app => app.institute_id);
+      localStorage.setItem('addedColleges', JSON.stringify(allInstituteIds));
+    }
+  }, [applicationsData]);
 
   return {
     applicationsData,

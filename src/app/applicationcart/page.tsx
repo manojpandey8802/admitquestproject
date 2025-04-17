@@ -9,14 +9,32 @@ import arrowRightIcon from "../../../public/icons/collegeCardArrow.svg";
 import Summary from "./components/summary/Summary";
 import { useApplications } from "@/hooks/useApplications";
 import { useSession } from "next-auth/react";  
+import { removeApplication } from "@/api/services/removeApplication";
 
 
 
 const ApplicationCart = () => {
   const { data: session, status} = useSession();
-  const { applicationsData } = useApplications(session?.accessToken || "");
+  const { applicationsData, refetch } = useApplications(session?.accessToken || "");
 
 console.log(`applicationsData`, applicationsData)
+
+const handleRemoveApplication = async (applicationId: number) => {
+  try {
+    console.log('Removing application:', applicationId); // Debug log
+    const response = await removeApplication(applicationId, session?.accessToken || "");
+    console.log('Remove response:', response); // Debug log
+    
+    // Wait for the refetch to complete
+    await refetch();
+    console.log('Data after refetch:', applicationsData); // Debug log
+  } catch (error) {
+    console.error('Error removing application:', error);
+  }
+};  
+
+
+
   return (
     <>
       <div className={styles.topHeader}>
@@ -43,7 +61,7 @@ console.log(`applicationsData`, applicationsData)
         </Link>
       </div>
       <div id={styles.applicationCartWrapper}>
-      {applicationsData && <Cart applicationsData={applicationsData} />}
+      {applicationsData && <Cart onRemove={handleRemoveApplication} applicationsData={applicationsData} />}
      </div>
      <Coupon />
      {applicationsData && <Summary applicationsData={applicationsData} />}

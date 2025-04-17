@@ -39,8 +39,6 @@ const CollegeDetailsModal = ({
     if (instituteId) {
       try {
         const addedColleges = JSON.parse(localStorage.getItem('addedColleges') || '[]');
-        console.log(`instituteId`, instituteId);
-        console.log(`addedColleges`, addedColleges);
         setIsApplicationAdded(addedColleges.includes(instituteId));
       } catch (error) {
         console.error("Error parsing addedColleges from localStorage:", error);
@@ -153,10 +151,10 @@ const CollegeDetailsModal = ({
                   <b>{collegeCardData.google_rating}</b>/5 Google Rating
                 </span>
               )}
-              {collegeCardData.rankings[0] && (
+              {collegeCardData.institute_rank[0] && (
                 <span>
-                  <b>#{collegeCardData.rankings[0].out_of}</b> &nbsp;
-                  {collegeCardData.rankings[0].ranking_body} Ranking
+                  <b>#{collegeCardData.institute_rank[0].out_of}</b> &nbsp;
+                  {collegeCardData.institute_rank[0].ranking_body} Ranking
                 </span>
               )}
             </div>

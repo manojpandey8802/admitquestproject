@@ -45,8 +45,6 @@ const CollegesPage = () => {
   });
   const { applicationsData } = useApplications(session?.accessToken || "");
 
-
-  
   useEffect(() => {
     // Get URL parameters from the current URL
     const pathname = window.location.pathname;
@@ -79,7 +77,7 @@ const CollegesPage = () => {
         );
 
         if (Array.isArray(response.data)) {
-          setInstituteList(response.data[0].institutes);
+          setInstituteList(response.data);
           setSelectedStates(response.states);
 
           setPagination((prev) => ({

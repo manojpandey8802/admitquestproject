@@ -8,16 +8,22 @@ import lastDateArrow from "../../../../../public/icons/lastDateArrow.svg";
 import lastDateArrow2 from "../../../../../public/icons/lastDateArrow2.svg";
 import { Data, Application } from "@/types/application";
 import removeApplicationArrow from "../../../../../public/icons/removeApplicationArrow.svg";
-const Cart = ({ applicationsData }: { applicationsData: Data }) => {
-  console.log(`applicationsData`, applicationsData)
+
+
+const Cart = ({ onRemove, applicationsData }: { onRemove: (applicationId: number) => void, applicationsData: Data  }) => {
+
+  if (!applicationsData || !applicationsData.applications) {
+    return <div>No applications found</div>;
+  }
+
   return (
     <>
     <div id={styles.cartWrapper}>
-      {applicationsData?.applications.map((application: Application) => (
+      {applicationsData.applications.map((application: Application) => (
       <div className={`${styles.cartDiv} ${application.status === "2" ? styles.removed : ""}`} key={application.id}>
         <div className={styles.imageWrapper}>
           <Image src={defaultImage} alt="course image" width={32} height={32} />
-          <span>
+          <span onClick={() => onRemove(application.id)}>
             <Image src={removeIcon} alt="course image" width={20} height={20} />
             {application.status === "2" && (
               <span className={styles.removed}>

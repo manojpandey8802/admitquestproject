@@ -39,7 +39,7 @@ const CollegeListing = ({
           {instituteList.map((institute) => (
             <div
               className={`${styles.collegeListingDiv} ${
-                institute.last_date_to_apply !== null
+                institute.courseSummaries[0].last_date_to_apply !== null
                   ? styles.lastDateHighlight
                   : ""
               }`}
@@ -57,7 +57,7 @@ const CollegeListing = ({
                 <div>
                   <h3 className={styles.collegeName}>{institute.name}</h3>
                   <p className={styles.collegeLocation}>
-                    {institute.city_name}
+                    {institute.city_name.name}
                   </p>
                   <div className={styles.collegeRatingandNirf}>
                     {institute.google_rating !== null && (
@@ -76,7 +76,7 @@ const CollegeListing = ({
                       institute.institute_rank.length > 0 && (
                         <span>
                           <b>#{institute.institute_rank[0].rank}</b>
-                          {institute.institute_rank[0].rankin_body}
+                          {institute.institute_rank[0].ranking_body}
                         </span>
                       )}
                   </div>
@@ -88,7 +88,7 @@ const CollegeListing = ({
                 width={16}
                 height={24}
               />
-              {institute.last_date_to_apply !== null && (
+              {institute.courseSummaries[0].last_date_to_apply !== null && (
                 <p className={styles.lastDate}>Last date to apply 23rd Feb</p>
               )}
             </div>
