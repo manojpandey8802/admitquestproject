@@ -1,3 +1,4 @@
+"use client";
 import Link from "next/link";
 import Image from "next/image";
 import styles from "./applicationCart.module.scss";
@@ -5,8 +6,17 @@ import helpIcon from "../../../public/images/helpImage.svg";
 import Cart from "./components/cart/cart";
 import Coupon from "./components/coupon/Coupon";
 import arrowRightIcon from "../../../public/icons/collegeCardArrow.svg";
-import Summary from "./components/summary/Summary"
+import Summary from "./components/summary/Summary";
+import { useApplications } from "@/hooks/useApplications";
+import { useSession } from "next-auth/react";  
+
+
+
 const ApplicationCart = () => {
+  const { data: session, status} = useSession();
+  const { applicationsData } = useApplications(session?.accessToken || "");
+
+console.log(`applicationsData`, applicationsData)
   return (
     <>
       <div className={styles.topHeader}>
@@ -33,7 +43,7 @@ const ApplicationCart = () => {
         </Link>
       </div>
       <div id={styles.applicationCartWrapper}>
-      <Cart />
+      {applicationsData && <Cart applicationsData={applicationsData} />}
      </div>
      <Coupon />
      <Summary />

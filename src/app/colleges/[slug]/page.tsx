@@ -290,7 +290,7 @@ const CollegesPage = () => {
             </span>
             <p>Saved ₹{applicationsData?.cart.total_discount_amount} in Total</p>
           </div>
-          <Link href="/application/preview">Application Form <Image src={ArrowIcon} alt="Next Navigation" width={18} height={25} /></Link>
+          <Link href="/applicationcart">Application Form <Image src={ArrowIcon} alt="Next Navigation" width={18} height={25} /></Link>
         </div>
         )}
       </div>

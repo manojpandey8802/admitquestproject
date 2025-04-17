@@ -6,12 +6,15 @@ import arrowRightIcon from "../../../../../public/icons/collegeCardArrow.svg";
 import infoIcon from "../../../../../public/icons/infoIcon.svg";
 import lastDateArrow from "../../../../../public/icons/lastDateArrow.svg";
 import lastDateArrow2 from "../../../../../public/icons/lastDateArrow2.svg";
+import { Data, Application } from "@/types/application";
 
-const Cart = () => {
+const Cart = ({ applicationsData }: { applicationsData: Data }) => {
+  console.log(`applicationsData`, applicationsData)
   return (
     <>
     <div id={styles.cartWrapper}>
-      <div className={styles.cartDiv}>
+      {applicationsData?.applications.map((application: Application) => (
+      <div className={styles.cartDiv} key={application.id}>
         <div className={styles.imageWrapper}>
           <Image src={defaultImage} alt="course image" width={32} height={32} />
           <span>
@@ -20,14 +23,15 @@ const Cart = () => {
         </div>
         <div className={styles.collegeNameAndFee}>
           <p>
-            Lovely Professional University, <br /> Punjab
+            {application.institute.name} <br /> 
+            {application.institute.city_data.name}
           </p>
           <span>
-            ₹<del>1250</del> ₹1234
+            ₹<del>{application.institute_course_summary.total_amount}</del> ₹{application.final_amount}
           </span>
         </div>
         <span className={styles.choosedProgram}>
-          BTech - Computer Science
+          {application.institute_program.institute_course_name}
           <Image
             src={arrowRightIcon}
             alt="course image"
@@ -35,6 +39,7 @@ const Cart = () => {
             height={20}
           />
         </span>
+        {application.institute_course_summary.last_date_to_apply && (
         <span className={styles.lastDateToApply}>
           <Image
             src={lastDateArrow}
@@ -46,7 +51,11 @@ const Cart = () => {
           <Image src={infoIcon} alt="course image" width={16} height={16} />
           Last date to apply in this College is Tomorrow.
         </span>
+        )}
       </div>
+      ))}
+
+
       <div className={`${styles.cartDiv} ${styles.removed}`}>
         <div className={styles.imageWrapper}>
           <Image src={defaultImage} alt="course image" width={32} height={32} />

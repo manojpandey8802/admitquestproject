@@ -43,6 +43,14 @@ export interface Application {
         country_id: number;
         created_at: string;
         updated_at: string;
+        city_data:{
+            id: number;
+            name: string;
+        }
+        state_data:{
+            id: number;
+            name: string;
+        }
     };
     institute_course_summary: {
         id: number;
@@ -52,6 +60,7 @@ export interface Application {
         total_amount: string;
         created_at: string;
         updated_at: string;
+        last_date_to_apply: Date;
     };
     institute_course_summary_id: number;
     institute_id: number;
