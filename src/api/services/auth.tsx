@@ -46,12 +46,6 @@ type CompleteProfileResponse = {
   error?: string; // Add the error property
 };
 
-interface UploadResponse {
-  success: boolean;
-  imageUrl?: string;
-  message?: string;
-}
-
 // Signup Function
 export const signup = async ({ mobile }: SignupPayload): Promise<AuthResponse> => {
   try {
