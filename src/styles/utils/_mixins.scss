@@ -237,7 +237,7 @@
 
 
 @mixin errorBorder{
-  border: 3px solid #FA3C3F;
+  outline: 3px solid #FA3C3F;
 }
 
 @mixin errorMessage{

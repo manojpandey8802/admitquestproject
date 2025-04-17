@@ -15,7 +15,7 @@ import Image from "next/image";
 import { signIn } from "next-auth/react";
 import { getSession } from "next-auth/react"; // Import getSession
 import { ProfileData } from "../../ types/type"; // or just "@/types" if you have index.ts
-
+import Link from "next/link";
 
 const DynamicLottie = dynamic(() => import("lottie-react"), { ssr: false });
 
@@ -300,6 +300,7 @@ export default function SignupOtpModal({
         
         onClick={(e) => e.stopPropagation()}
       >
+        <div className={style.DashTop}></div>
         <div className={style.topwrap}>
         {(step === 2 || step === 3) && !verified ? (
           <BackButton onClick={handleBackClick} />
@@ -329,6 +330,7 @@ export default function SignupOtpModal({
                  
         ) : (
           <>
+          
             <div className={style.topHeader}>
               {step === 1 && (
                 <>
@@ -361,6 +363,7 @@ export default function SignupOtpModal({
                     error={error}
                     setError={setError}
                   />
+                  
                 )}
 
                 {step === 2 && (
@@ -403,6 +406,10 @@ export default function SignupOtpModal({
                     loading={loading}
                     
                   />
+                )}
+
+                {step === 1 && (
+                <p className={style.accept}>By clicking on Continue, I accept the <strong><Link href="#">Terms & Conditions</Link> &  <Link href="#">Privacy Policy</Link></strong></p>
                 )}
               </div>
             </form>

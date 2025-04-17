@@ -28,6 +28,30 @@ interface AuthResponse {
   error?: string | undefined;
 }
 
+
+type ProfileData = {
+  fullName: string;
+  email: string;
+  selectedCourse: {
+    id: number;
+    name: string; // Add other relevant fields as necessary
+  };
+  // Add any other fields that are part of the profile data
+};
+
+type CompleteProfileResponse = {
+  success: boolean;
+  data?: ProfileData; // Use the ProfileData type here
+  message?: string;
+  error?: string; // Add the error property
+};
+
+interface UploadResponse {
+  success: boolean;
+  imageUrl?: string;
+  message?: string;
+}
+
 // Signup Function
 export const signup = async ({ mobile }: SignupPayload): Promise<AuthResponse> => {
   try {
@@ -92,22 +116,6 @@ export const resendOtp = async ({ mobile }: { mobile: string }): Promise<AuthRes
   }
 };
 
-type ProfileData = {
-  fullName: string;
-  email: string;
-  selectedCourse: {
-    id: number;
-    name: string; // Add other relevant fields as necessary
-  };
-  // Add any other fields that are part of the profile data
-};
-
-type CompleteProfileResponse = {
-  success: boolean;
-  data?: ProfileData; // Use the ProfileData type here
-  message?: string;
-  error?: string; // Add the error property
-};
 
 export const completeProfile = async (
   name: string,
@@ -203,3 +211,58 @@ export const getUserProfile = async (accessToken: string): Promise<{
     return { success: false, message: "An unknown error occurred" };
   }
 };
+
+// upload profile image
+
+export const uploadProfilePicture = async (
+  file: File,
+  accessToken: string
+): Promise<UploadResponse> => {
+  try {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    // Log FormData entries for debugging (optional)
+    formData.forEach((value, key) => {
+      console.log(`FormData → ${key}:`, value);
+    });
+    console.log("tokencheck", accessToken);
+
+    const response = await fetchClient("/users/profile/upload-profile-picture", {
+      method: "POST",
+      headers: {
+        Authorization: `${accessToken}`, // Make sure 'Bearer' is added
+        // ⚠️ Do not set Content-Type for FormData. It will break the boundary headers.
+      },
+      body: formData,
+    });
+
+
+    console.log("Upload Response Status:", response.status);
+
+    if (!response.ok) {
+      const errorText = await response.text(); // Don't use `.json()` if it's not JSON
+      console.error("Upload failed:", errorText);
+      return {
+        success: false,
+        message: `Error: ${errorText}`,
+      };
+    }
+
+    const data = await response.json();
+
+    return {
+      success: true,
+      imageUrl: data.imageUrl,
+      message: data.message || "Upload successful",
+    };
+  } catch (error) {
+    console.error("Exception during upload:", error);
+    return {
+      success: false,
+      message: error instanceof Error ? error.message : "Unknown error occurred",
+    };
+  }
+};
+
+

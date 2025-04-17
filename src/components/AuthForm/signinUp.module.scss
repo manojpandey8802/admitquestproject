@@ -162,15 +162,14 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
-    padding-top: 16px;
+  
    
     .inputgroup{
           display: grid;
           gap: 8px;
           grid-template-columns: 68px 1fr;
           padding-top: 32px;
-          height: 116px;
-      
+  
         .countryCode {
             @include mixins.input($padding: 16px 10px);
             width: 70px;
@@ -371,3 +370,17 @@
   text-align: left;
 }
 
+.accept{
+  text-align: left;
+  @include mixins.font(14px);
+  font-weight: 400!important;
+  margin-top: 0px;
+}
+
+.DashTop{
+width: 44px;
+height: 4px;
+border-radius: 4px;
+background-color: #252525;
+margin: 0 auto;
+}

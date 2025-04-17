@@ -16,11 +16,12 @@ import { signOut, useSession } from "next-auth/react";
 
 const HomePage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
-
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
   const { data: session, status} = useSession();
   const token = session?.accessToken;
+
+  console.log('session', token);
   useEffect(() => {
     if (status === "authenticated" && !token) {
       signOut({ redirect: false }); // Use redirect: false to prevent page refresh

@@ -25,8 +25,6 @@ const fetchClient = async (url: string, options: RequestInit = {}) => {
     } catch (err) {
       console.error("Error parsing response:", err);
     }
-
-    console.error("Error response:", errorMessage);
     throw new Error(errorMessage);
   }
 
