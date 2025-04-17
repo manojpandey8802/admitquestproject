@@ -1,4 +1,4 @@
-// src/app/api/auth/[...nextauth]/types/next-auth.d.ts
+
 
 import { Session as NextAuthSession } from "next-auth";
 

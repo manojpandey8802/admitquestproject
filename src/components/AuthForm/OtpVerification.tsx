@@ -16,28 +16,29 @@ interface OtpFormProps {
 
 
 export default function OtpForm({ mobile, otp, setOtp }: OtpFormProps) {
-  useEffect(() => {
-    console.log("Mobile in OTP Form:", mobile); // Debugging
-  }, [mobile]);
+ 
   const handleOtpChange = (e: React.ChangeEvent<HTMLInputElement>, i: number) => {
     const { value } = e.target;
   
+    // If user pasted all 4 digits in one box (common on mobile)
+    if (value.length > 1 && /^\d{4}$/.test(value)) {
+      const newOtp = value.split("");
+      setOtp(newOtp);
+      return;
+    }
+  
+    // Regular single digit input
     if (/^\d$/.test(value)) {
       const newOtp = [...otp];
-  
-      // Always replace the current value
       newOtp[i] = value;
       setOtp(newOtp);
   
-      // Move to the next input if it exists
       if (i < otp.length - 1) {
         const nextInput = e.target.nextElementSibling as HTMLInputElement | null;
         nextInput?.focus();
-    
       }
     }
   };
-  
   const handleOtpKeyDown = (e: React.KeyboardEvent<HTMLInputElement>, i: number) => {
     const target = e.target as HTMLInputElement;
   
@@ -83,21 +84,22 @@ export default function OtpForm({ mobile, otp, setOtp }: OtpFormProps) {
   return (
     <>
       <div className={style.otpinputwrap}>
-        {[...Array(4)].map((_, i) => (
-            <input
-              key={i}
-              type="text"                  // So that no spinner appears
-              inputMode="numeric"          // Shows number keyboard on mobile
-              pattern="[0-9]*"             // Accepts only numbers
-              value={otp[i]}
-              onChange={(e) => handleOtpChange(e, i)}
-              onKeyDown={(e) => handleOtpKeyDown(e, i)}
-              onPaste={handlePaste}
-              className={style.otpInput}
-              maxLength={1}
-              autoFocus={i === 0}
-            />
+      {[...Array(4)].map((_, i) => (
+          <input
+            key={i}
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            value={otp[i]}
+            onChange={(e) => handleOtpChange(e, i)}
+            onKeyDown={(e) => handleOtpKeyDown(e, i)}
+            onPaste={i === 0 ? handlePaste : undefined}
+            className={style.otpInput}
+            maxLength={1}
+            autoFocus={i === 0}
+          />
         ))}
+
       </div>
 
       <button type="submit"  className={style.verifyButton} disabled={otp.includes("")}>
