@@ -37,6 +37,25 @@
                 align-items: center;
                 justify-content: center;
                 border-radius: 8px;
+                position: relative;
+
+                &.removed {
+                    position: absolute;
+                    right: 51px;
+                    padding: 8px 16px;
+                    border-radius: 12px;
+                    background: #7D1D38;
+                    border: 1px solid #7D1D38;
+                    color: #fff;
+                    @include mixins.font(12px, 400);
+
+                    img {
+                        position: absolute;
+                        right: -12px;
+                        top: 10px;
+                    }
+                    
+                }
             }
         }
 
@@ -249,10 +268,15 @@
     padding: 16px 16px 24px 16px;
     background: #222227;
     border-radius: 16px 16px 0px 0px;
-    position: absolute;
+    position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
+    
+
+    @include mixins.desktop {
+        position: absolute;
+    }
 
     a {
         @include mixins.button();
@@ -262,6 +286,7 @@
 
 #summaryWrapper {
     padding: 16px;
+    margin-bottom: 98px;
 
     .summaryTitle {
         @include mixins.font(18px, 500);

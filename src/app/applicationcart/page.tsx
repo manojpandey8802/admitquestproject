@@ -46,7 +46,7 @@ console.log(`applicationsData`, applicationsData)
       {applicationsData && <Cart applicationsData={applicationsData} />}
      </div>
      <Coupon />
-     <Summary />
+     {applicationsData && <Summary applicationsData={applicationsData} />}
      <div className={styles.previewCartButton}>
       <Link href="/application-cart/preview">Preview my Application <Image src={arrowRightIcon} alt="arrow right" width={20} height={20} /></Link>
      </div>

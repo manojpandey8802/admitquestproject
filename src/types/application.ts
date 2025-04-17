@@ -43,11 +43,11 @@ export interface Application {
         country_id: number;
         created_at: string;
         updated_at: string;
-        city_data:{
+        city_name:{
             id: number;
             name: string;
         }
-        state_data:{
+        state_name:{
             id: number;
             name: string;
         }
