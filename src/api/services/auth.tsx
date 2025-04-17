@@ -216,53 +216,38 @@ export const getUserProfile = async (accessToken: string): Promise<{
 
 export const uploadProfilePicture = async (
   file: File,
-  accessToken: string
-): Promise<UploadResponse> => {
+  token: string
+): Promise<{
+  success: boolean;
+  message: string;
+  imageUrl?: string;
+}> => {
+  const formData = new FormData();
+  formData.append("file", file, file.name); // API field must match backend
+
   try {
-    const formData = new FormData();
-    formData.append("file", file);
-
-    // Log FormData entries for debugging (optional)
-    formData.forEach((value, key) => {
-      console.log(`FormData → ${key}:`, value);
-    });
-    console.log("tokencheck", accessToken);
-
-    const response = await fetchClient("/users/profile/upload-profile-picture", {
+    const jsonResponse = await fetchClient("/users/profile/upload-profile-picture", {
       method: "POST",
       headers: {
-        Authorization: `${accessToken}`, // Make sure 'Bearer' is added
-        // ⚠️ Do not set Content-Type for FormData. It will break the boundary headers.
+        Authorization: `${token}`, // Don't add Content-Type here
       },
       body: formData,
     });
 
-
-    console.log("Upload Response Status:", response.status);
-
-    if (!response.ok) {
-      const errorText = await response.text(); // Don't use `.json()` if it's not JSON
-      console.error("Upload failed:", errorText);
-      return {
-        success: false,
-        message: `Error: ${errorText}`,
-      };
-    }
-
-    const data = await response.json();
-
     return {
       success: true,
-      imageUrl: data.imageUrl,
-      message: data.message || "Upload successful",
+      message: jsonResponse.message || "Upload successful",
+      imageUrl: jsonResponse.imageUrl,
     };
   } catch (error) {
-    console.error("Exception during upload:", error);
+    console.error("Error during upload:", error);
     return {
       success: false,
-      message: error instanceof Error ? error.message : "Unknown error occurred",
+      message: error instanceof Error ? error.message : "Upload failed due to unknown error.",
     };
   }
 };
+
+
 
 

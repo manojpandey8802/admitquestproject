@@ -40,28 +40,58 @@ export default function EditProfilePage() {
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file || !token) return;
-
+    if (!file) {
+      alert("Please select a file to upload.");
+      return;
+    }
+  
+    if (!token) {
+      alert("Authentication error. Please try logging in again.");
+      return;
+    }
+  
+    // Validate file type before upload
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'];
+    if (!allowedTypes.includes(file.type)) {
+      alert("Please upload an image file (JPEG, PNG, WebP, or SVG).");
+      return;
+    }
+  
+    // Validate file size (5MB limit)
+    const maxSize = 5 * 1024 * 1024; // 5MB
+    if (file.size > maxSize) {
+      alert("File size too large. Maximum allowed size is 5MB.");
+      return;
+    }
+  
     try {
       setLoadings(true);
+  
       const response = await uploadProfilePicture(file, token);
-
+  
       if (response.success) {
         setProfileImage(response.imageUrl || "/images/usericon.svg");
+        console.log('Uploaded Image URL:', response.imageUrl);
       } else {
-        
+        alert(response.message || "Upload failed. Please try again.");
+        setProfileImage("/images/usericon.svg");
       }
     } catch (err) {
       console.error("Error uploading file:", err);
-     
+      alert("Unexpected error occurred during upload.");
     } finally {
       setLoadings(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
     }
   };
-
+  
+  // Trigger file input
   const handleIconClick = () => {
     fileInputRef.current?.click();
   };
+  
 
   if (loading) return <p>Loading profile...</p>;
   if (!user) return <p>No profile data available. Redirecting...</p>;
@@ -118,6 +148,7 @@ export default function EditProfilePage() {
               style={{ display: "none" }}
               accept="image/*"
               onChange={handleFileChange}
+            
             />
           </div>
         </div>
