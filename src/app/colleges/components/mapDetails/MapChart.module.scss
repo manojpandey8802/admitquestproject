@@ -123,6 +123,7 @@
 .choosedState {
   @include mixins.font(22px, 500);
   padding: 0 16px 16px 12px;
+  color: #fff;
 }
 
 
