@@ -101,7 +101,7 @@ export default function OtpForm({ mobile, otp, setOtp }: OtpFormProps) {
       </div>
 
       <button type="submit"  className={style.verifyButton} disabled={otp.includes("")}>
-        Verify OTP
+        Verify
       </button>
     </>
   );

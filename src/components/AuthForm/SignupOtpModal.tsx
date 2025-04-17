@@ -58,6 +58,17 @@ export default function SignupOtpModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isResendDisabled, setIsResendDisabled] = useState(false);
 
+  useEffect(() => {
+    if (error) {
+      const timer = setTimeout(() => {
+        setError('');
+      }, 5000); // 5 seconds
+  
+      return () => clearTimeout(timer); // clear on cleanup
+    }
+  }, [error]);
+  
+
   const handleCompleteProfile = useCallback(async () => {
     setLoading(true);
 

@@ -66,10 +66,12 @@ max-width: inherit !important;
     h2{
       @include mixins.font(24px);
       padding-top: 12px;
+      color: #fff;
     }
 
     .profilename{
       @include mixins.font(14px);
+      color: #fff;
     }
 
 
@@ -77,6 +79,7 @@ max-width: inherit !important;
       p{
         @include mixins.font(12px);
         padding-top: 12px;
+        color: #fff;
       }
   
     }
@@ -180,11 +183,13 @@ max-width: inherit !important;
     
         h3{
           @include mixins.font(22px);
+          color: #fff;
         
         }
     
         p{
           @include mixins.font(14px);
+          color: #fff;
           padding-top: 4px;
         }
     
@@ -208,6 +213,7 @@ max-width: inherit !important;
 
       p{
         @include mixins.font(14px);
+        color: #fff;
        
       }
     }
@@ -227,6 +233,9 @@ max-width: inherit !important;
 top:0px;
   width: 100%;
   padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .EdittopHeader{
@@ -242,49 +251,7 @@ top:0px;
 }
 
 
-.applicationprocesswrapper{
-  padding-top: 40px;
 
-  .applicationprocesswrapper_heading{
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    padding-bottom: 12px;
-    h4{
-      @include mixins.font(18px);
-      color: #fff;
-   
-    }
-    .Progress{
-      border-radius: 12px;
-      background: #fff3;
-      @include mixins.font(12px);
-      padding: 0px 8px;
-      height: 20px;
-      display: flex;
-      align-items: center;
-
-    }
-  }
- 
-  .applicationprocesswrapper_mid{
-    border-radius: 16px;
-    background: #000;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding: 16px;
-  
-
-    p{
-      border-radius: 12px;
-      @include mixins.font(12px);
-    padding: 8px;
-
-    }
-  }
-}
 
 .logowrapper {
   position: absolute;
@@ -301,10 +268,129 @@ top:0px;
   padding-top: 40px;
     h3{
       @include mixins.font(18px);
+      color: #fff;
       padding-bottom:12px
     }
 }
 
+
+
+// application process
+.applicationprocesswrapper {
+  padding-top: 40px;
+
+  .applicationprocesswrapper_heading {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding-bottom: 12px;
+
+    h4 {
+      @include mixins.font(18px);
+      color: #fff;
+    }
+
+    .Progress {
+      border-radius: 12px;
+      background: #fff3;
+      @include mixins.font(12px);
+      color: #fff;
+      padding: 0 8px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+    }
+  }
+
+  .applicationprocesswrapper_mid_all {
+    border-radius: 16px;
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    gap: 12px;
+
+    h4 {
+      @include mixins.font(14px, 500);
+      color: #fff;
+      text-align: left;
+    }
+
+    p {
+      border-radius: 12px;
+      @include mixins.font(12px);
+      color: #fff;
+      padding: 0px 0px 12px;
+    }
+
+    .applicationprocesswrapper_mid_card_wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.20);
+
+      .applicationprocesswrapper_mid_card {
+        width: 100%;
+        display: flex;
+        gap: 12px;
+
+        .applicationprocesswrapper_mid_card_logo {
+          outline: 1px solid #fff;
+          border-radius: 50%;
+          width: 32px;
+          height: 32px;
+
+          img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            padding: 2px;
+          }
+        }
+
+        .applicationprocesswrapper_mid_card_text {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+          padding-top: 0;
+
+          h4 {
+            @include mixins.font(12px, 900);
+            color: #fff;
+            text-align: left;
+          }
+
+          .locationwrap {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 0;
+
+            .locationIcon {
+              display: flex;
+              gap: 4px;
+              align-items: center;
+
+              span {
+                @include mixins.font(12px, 400);
+                color: #fff;
+              }
+            }
+
+            p {
+              @include mixins.font(12px, 900);
+              color: #fff;
+              text-align: left;
+              margin: 0;
+              padding: 0;
+            }
+          }
+        }
+      }
+    }
+  }
+}
 
 
 

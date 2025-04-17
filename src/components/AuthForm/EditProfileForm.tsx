@@ -1,31 +1,44 @@
 'use client';
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import style from "../AuthForm/signinUp.module.scss";
 import SelectCoursePopup from "../../components/selectCoursePopup/SelectCoursePopup";
 import { Course } from "../../components/selectCoursePopup/selectCourse";
 import { useCourse } from "@/context/CourseContext";
 import { useUser } from "@/context/UserContext";
-import { Errorcross } from "@/constants/images";
+import { Errorcross, SuccessIcon } from "@/constants/images";
 import Image from "next/image";
 import {EditProfileFormProps } from "../../ types/type";
 import BackButton from "@/components/BackButton/BackButton";
 import { completeProfile } from "@/api/services/auth";
-import { getSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
 
 export default function EditProfileForm({
   profileData,
   setIsSubmitting,
   setError,
   loading,
+  onClose,
 }: EditProfileFormProps) {
   const { user } = useUser();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { selectedCourse, setSelectedCourse, courses } = useCourse();
   const [fullName, setFullName] = useState(profileData.fullName || user?.name || "");
   const [email, setEmail] = useState(profileData.email || user?.email || "");
+  const { data: session } = useSession();
+  const token = session?.accessToken;
+  const [isSuccess, setIsSuccess] = useState(false);
 
 
+  useEffect(() => {
+    if (isSuccess) {
+      const timer = setTimeout(() => {
+        setIsSuccess(false);
+      }, 5000); // 5000ms = 5s
+  
+      return () => clearTimeout(timer); // cleanup if component unmounts
+    }
+  }, [isSuccess]);
   
   const [errors, setErrors] = useState<{
     fullName?: string;
@@ -33,10 +46,6 @@ export default function EditProfileForm({
     course?: string;
   }>({});
 
-  interface ExtendedSession {
-    accessToken?: string;
-    expires: string;
-  }
 
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
@@ -86,7 +95,7 @@ export default function EditProfileForm({
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = async (event: React.FormEvent) => {
+ const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setIsSubmitting(true);
 
@@ -96,9 +105,7 @@ export default function EditProfileForm({
     }
 
     try {
-      const session = await getSession();
-      const token = (session as ExtendedSession)?.accessToken || null;
-
+  
       if (!token) {
         setError("Please sign in to continue.");
         setIsSubmitting(false);
@@ -115,7 +122,11 @@ export default function EditProfileForm({
 
 
       if (response.success) {
-        
+        setIsSuccess(true);  
+          setTimeout(() => {
+            onClose(); // This will call handleCloseModal from parent
+            setIsSuccess(false); // Optional: reset the success state
+          }, 5000);
       } else {
         setError(response.message || "Profile update failed.");
       }
@@ -125,7 +136,7 @@ export default function EditProfileForm({
     } finally {
       setIsSubmitting(false);
     }
-  };
+  }; 
 
   return (
     <div className={style.modalOverlay}>
@@ -134,6 +145,18 @@ export default function EditProfileForm({
           <BackButton />
           <h3>Edit Profile Information</h3>
         </div>
+
+        {isSuccess ? (
+            <div className={`${style.sucesstoast} ${style.show}`}>
+             <Image src={SuccessIcon} alt="Error" className={style.warningIcon} />
+             <div className={style.warningText}>
+               <p>Profile Details Updated </p>
+               <span>Your profile details has been updated successfully.</span>
+           
+             </div>
+           </div>
+        ) : null}
+
         <p className={style.updatepara}>
           Update your details to keep your profile accurate and up to date.
         </p>
@@ -190,7 +213,7 @@ export default function EditProfileForm({
               placeholder="Mobile Number"
               value={user?.mobile || ""}
               readOnly
-              className={`${style.inputField} ${style.readOnlyField}`}
+              className={style.inputField}
             />
           </div>
 

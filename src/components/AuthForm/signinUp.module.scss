@@ -229,6 +229,9 @@
       &:focus{
         outline: none;
       }
+      &:read-only {
+        color: #727272;
+      }
     }
 
     .selectcourse{
@@ -282,14 +285,22 @@
 
   }
 
-  .EditFormwrapper{
-    width: 100%;
+ 
+
+  .readOnlyField {
+    cursor: not-allowed;
+    &:read-only {
+      color: #727272;
+
+    }
   }
+  
 
   .EditsubmitButton{
-    @include mixins.button();
+  
+    @include mixins.button(variables.$accent,16px 40px,#292929);
     display: block;
-    margin-top: 24px;
+    margin-top: 16px;
     width: 100%;
     box-sizing: border-box;
  
@@ -301,6 +312,7 @@
     text-align: center;
     left: 0px;
     right: 0px;
+    bottom: 35px;
     span{
          color: variables.$primaryBrands;
          cursor: pointer;
@@ -353,6 +365,12 @@
   @include mixins.warningMessage();
 }
 
+.sucesstoast {
+  @include mixins.warningMessage($top: 10%);
+}
+
+
+
 .disabledButton {
   background-color: #ccc;
   cursor: not-allowed;
@@ -383,4 +401,11 @@ height: 4px;
 border-radius: 4px;
 background-color: #252525;
 margin: 0 auto;
+}
+
+.EditFormwrapper{
+display: flex;
+flex-direction: column;
+gap: 16px;
+
 }

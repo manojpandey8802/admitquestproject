@@ -41,26 +41,26 @@ export default function EditProfilePage() {
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) {
-      alert("Please select a file to upload.");
+      console.log("Please select a file to upload.");
       return;
     }
   
     if (!token) {
-      alert("Authentication error. Please try logging in again.");
+      console.log("Authentication error. Please try logging in again.");
       return;
     }
   
     // Validate file type before upload
     const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'];
     if (!allowedTypes.includes(file.type)) {
-      alert("Please upload an image file (JPEG, PNG, WebP, or SVG).");
+      console.log("Please upload an image file (JPEG, PNG, WebP, or SVG).");
       return;
     }
   
     // Validate file size (5MB limit)
     const maxSize = 5 * 1024 * 1024; // 5MB
     if (file.size > maxSize) {
-      alert("File size too large. Maximum allowed size is 5MB.");
+      console.log("File size too large. Maximum allowed size is 5MB.");
       return;
     }
   
@@ -73,12 +73,12 @@ export default function EditProfilePage() {
         setProfileImage(response.imageUrl || "/images/usericon.svg");
         console.log('Uploaded Image URL:', response.imageUrl);
       } else {
-        alert(response.message || "Upload failed. Please try again.");
+        console.log(response.message || "Upload failed. Please try again.");
         setProfileImage("/images/usericon.svg");
       }
     } catch (err) {
       console.error("Error uploading file:", err);
-      alert("Unexpected error occurred during upload.");
+      
     } finally {
       setLoadings(false);
       if (fileInputRef.current) {
@@ -93,11 +93,13 @@ export default function EditProfilePage() {
   };
   
 
-  if (loading) return <p>Loading profile...</p>;
-  if (!user) return <p>No profile data available. Redirecting...</p>;
+  if (loading) return;
+  
+ 
 
   return (
     <>
+    {/* ...all your JSX content... */}
       <div className={style.profileedit_wrap}>
         <div className={style.profileeditOverlay}>
           <Image
@@ -166,8 +168,70 @@ export default function EditProfilePage() {
             <h4>Applications</h4>
             <span className={style.Progress}>In Progress</span>
           </div>
-          <div className={style.applicationprocesswrapper_mid}>
-            <p>No applications received yet.</p>
+         
+
+          <div className={style.applicationprocesswrapper_mid_all}>
+            <h4>Application ID: C2502492</h4>
+              <div className={style.applicationprocesswrapper_mid_card_wrap}>
+                <div className={style.applicationprocesswrapper_mid_card}>
+                  <div className={style.applicationprocesswrapper_mid_card_logo}>
+                    <Image
+                      src="/icons/collegelogo.svg"
+                      alt="College Logo"
+                      width={50}
+                      height={50}
+                      priority
+                    />
+                  </div>
+                  <div className={style.applicationprocesswrapper_mid_card_text}>
+                    <h4>University of Toronto</h4>
+                    <p className={style.locationwrap}>
+                      <span className={style.locationIcon}>
+                      <Image
+                        src="/icons/location-dot-regular1.svg"
+                        alt="College Logo"
+                        width={12}
+                        height={12}
+                        priority
+                      />
+                      </span>Jalandhar 
+                    </p>
+                  </div>
+                
+                </div>
+                <p>BTech - Computer Science</p>
+              </div>
+
+              <div className={style.applicationprocesswrapper_mid_card_wrap}>
+                <div className={style.applicationprocesswrapper_mid_card}>
+                  <div className={style.applicationprocesswrapper_mid_card_logo}>
+                    <Image
+                      src="/icons/collegelogo.svg"
+                      alt="College Logo"
+                      width={50}
+                      height={50}
+                      priority
+                    />
+                  </div>
+                  <div className={style.applicationprocesswrapper_mid_card_text}>
+                    <h4>University of Toronto</h4>
+                    <p className={style.locationwrap}>
+                      <span className={style.locationIcon}>
+                      <Image
+                        src="/icons/location-dot-regular1.svg"
+                        alt="College Logo"
+                        width={12}
+                        height={12}
+                        priority
+                      />
+                      </span>Jalandhar 
+                    </p>
+                  </div>
+                
+                </div>
+                <p>BTech - Computer Science</p>
+              </div>
+          {/* <p>No applications received  yet.</p> */}
           </div>
         </div>
 

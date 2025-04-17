@@ -15,7 +15,7 @@ export interface EditProfileFormProps {
   error: string;
   setError: React.Dispatch<React.SetStateAction<string>>;
   loading: boolean;
-  onClose?: () => void;
+  onClose: () => void;
   isOpen?: boolean;
 
 }
