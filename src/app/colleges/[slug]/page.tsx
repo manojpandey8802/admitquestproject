@@ -187,6 +187,7 @@ const CollegesPage = () => {
           </Link>
         </div>
 
+        <div className={styles.scrollableContainer}>
         {selectedStates.length > 1 ? (
           <>
             <h1 className={styles.selectedStateName}>Showing Colleges</h1>
@@ -292,6 +293,8 @@ const CollegesPage = () => {
         </div>
         )}
       </div>
+      </div>
+
       
       <Filters />
     </>

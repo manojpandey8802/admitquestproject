@@ -421,3 +421,7 @@
         display: none;
     }
 }
+
+.scrollableContainer {
+    @include mixins.scrollableContainer();
+}

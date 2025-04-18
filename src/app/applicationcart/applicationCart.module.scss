@@ -16,6 +16,9 @@
     }
 }
 
+.scrollableContainer {
+    @include mixins.scrollableContainer();
+}
 
 #cartWrapper {
     .cartDiv {

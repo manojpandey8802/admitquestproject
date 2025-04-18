@@ -75,7 +75,7 @@ const CollegeListing = ({
                     {institute.institute_rank !== null &&
                       institute.institute_rank.length > 0 && (
                         <span>
-                          <b>#{institute.institute_rank[0].rank}</b>
+                          <b>#{institute.institute_rank[0].rank}</b>&nbsp;
                           {institute.institute_rank[0].ranking_body}
                         </span>
                       )}

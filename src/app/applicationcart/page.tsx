@@ -60,11 +60,14 @@ const handleRemoveApplication = async (applicationId: number) => {
           />
         </Link>
       </div>
+      <div className={styles.scrollableContainer}>
       <div id={styles.applicationCartWrapper}>
       {applicationsData && <Cart onRemove={handleRemoveApplication} applicationsData={applicationsData} />}
      </div>
      <Coupon />
      {applicationsData && <Summary applicationsData={applicationsData} />}
+     </div>
+
      <div className={styles.previewCartButton}>
       <Link href="/application-cart/preview">Preview my Application <Image src={arrowRightIcon} alt="arrow right" width={20} height={20} /></Link>
      </div>

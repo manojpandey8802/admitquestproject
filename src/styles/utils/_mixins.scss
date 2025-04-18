@@ -18,6 +18,16 @@
   }
 }
 
+@mixin scrollableContainer(){
+  @include desktop{
+    overflow-y: auto;
+    max-height: 600px;
+  }
+  @include mobile{
+    max-height: 570px;
+  }
+}
+
 @mixin desktopBorder(){
   border-radius: 16px;
   border: 4px solid #353535;
