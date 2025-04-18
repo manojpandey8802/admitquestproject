@@ -13,8 +13,7 @@ import Link from "next/link";
 import removeSatteIcon from "../../../public/icons/removeState.svg";
 import { useStates } from '@/context/StateContext';
 import nextArrowIcon from "../../../public/icons/collegeCardArrow.svg";
-import {useSession } from "next-auth/react"; 
-
+import { useSession } from "next-auth/react";
 
 interface State {
   state_id: number;
@@ -22,7 +21,6 @@ interface State {
   state_slug: string;
   institute_count: number;
 }
-
 interface localStorageCourse {
   display_name: string;
   id: number;
@@ -43,7 +41,9 @@ const MapPageContent: React.FC = () => {
   const [courseAndStateSlug, setCourseAndStateSlug] = useState("");
   const [canAddMoreStates, setCanAddMoreStates] = useState(true);
   const { states } = useStates();
-  const {status} = useSession();
+  const { status} = useSession();
+ 
+
 
 
 

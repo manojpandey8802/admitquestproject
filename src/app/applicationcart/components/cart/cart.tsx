@@ -1,0 +1,152 @@
+import styles from "../../applicationCart.module.scss";
+import Image from "next/image";
+import defaultImage from "../../../../../public/images/collegeDefaultLogo.svg";
+import removeIcon from "../../../../../public/icons/removeState.svg";
+import arrowRightIcon from "../../../../../public/icons/collegeCardArrow.svg";
+import infoIcon from "../../../../../public/icons/infoIcon.svg";
+import lastDateArrow from "../../../../../public/icons/lastDateArrow.svg";
+import lastDateArrow2 from "../../../../../public/icons/lastDateArrow2.svg";
+import { Data, Application } from "@/types/application";
+import removeApplicationArrow from "../../../../../public/icons/removeApplicationArrow.svg";
+import { getInstituteProgram } from "@/api/services/getInstituteProgram";
+import ProgramSelector from "@/app/colleges/components/programsSelector/ProgramSelector";
+import { useState } from "react";
+
+interface ProgramData {
+  count: number;
+  list: Array<{
+    program_id: number;
+    institute_program_id: number;
+    name: string;
+    institute_course_name: string;
+  }>;
+}
+
+const Cart = ({ onRemove, applicationsData }: { onRemove: (applicationId: number) => void, applicationsData: Data  }) => {
+
+  const [institutePrograms, setInstitutePrograms] = useState<ProgramData>({ count: 0, list: [] });
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [selectedApplication, setSelectedApplication] = useState<Application | null>(null);
+  
+  console.log(`selectedApplication`, institutePrograms)
+
+  const fetchInstitutePrograms = async (instituteId: number) => {
+    try {
+      const response = await getInstituteProgram(instituteId);
+      setInstitutePrograms({
+        count: response.data.length || 0,
+        list: response.data
+      });
+    } catch (error) {
+      console.error('Error fetching institute programs:', error);
+    }
+  };
+
+  const handleProgramClick = async (application: Application) => {
+    setSelectedApplication(application);
+    setIsModalOpen(true);
+    await fetchInstitutePrograms(application.institute.id);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+  };
+
+  console.log(`institutePrograms`, institutePrograms)
+
+  if (!applicationsData || !applicationsData.applications) {
+    return <div>No applications found</div>;
+  }
+
+  console.log(`applicationsData`, applicationsData)
+
+  return (
+    <>
+    <div id={styles.cartWrapper}>
+      {applicationsData.applications.map((application: Application) => (
+      <div className={`${styles.cartDiv} ${application.status === "2" ? styles.removed : ""}`} key={application.id}>
+        <div className={styles.imageWrapper}>
+          <Image src={defaultImage} alt="course image" width={32} height={32} />
+          <span onClick={() => onRemove(application.id)}>
+            <Image src={removeIcon} alt="course image" width={20} height={20} />
+            {application.status === "2" && (
+              <span className={styles.removed}>
+                Removed
+                <Image src={removeApplicationArrow} alt="course image" width={16} height={16} />
+              </span>
+            )}
+          </span>
+        </div>
+        <div className={styles.collegeNameAndFee}>
+          <p>
+            {application.institute.name}, <br /> 
+            {application.institute.city_name.name}
+          </p>
+          <span>
+            ₹<del>{application.institute_course_summary.total_amount}</del> ₹{application.final_amount}
+          </span>
+        </div>
+        <span className={styles.choosedProgram} onClick={() => handleProgramClick(application)}>
+          {application.institute_program.institute_course_name}
+          <Image
+            src={arrowRightIcon}
+            alt="course image"
+            width={20}
+            height={20}
+          />
+        </span>
+        {application.institute_course_summary.last_date_to_apply && (
+        <span className={styles.lastDateToApply}>
+          <Image
+            src={lastDateArrow}
+            className={styles.lastDateArrow}
+            alt="course image"
+            width={12}
+            height={10}
+          />{" "}
+          <Image src={infoIcon} alt="course image" width={16} height={16} />
+          Last date to apply in this College is Tomorrow.
+        </span>
+        )}
+        {application.status === "2" && (
+          <span className={styles.lastDateToApply}>
+          <Image
+            src={lastDateArrow2}
+            className={styles.lastDateArrow}
+            alt="course image"
+            width={12}
+            height={10}
+          />{" "}
+          <Image src={infoIcon} alt="course image" width={16} height={16} />
+          Application deadline for this college has passed.
+        </span>
+        )}
+      </div>
+      
+      ))}
+    </div>
+   
+    {isModalOpen && selectedApplication && (
+      <ProgramSelector 
+        isOpen={isModalOpen} 
+        onClose={handleCloseModal} 
+        selectedCourse={selectedApplication.course.short_name} 
+        courses={institutePrograms} 
+        instituteLogo={
+          selectedApplication.institute.logo === "string"
+            ? selectedApplication.institute.logo
+            : defaultImage.src
+        }
+        instituteName={selectedApplication.institute.name} 
+        instituteCity={selectedApplication.institute.city_name.name} 
+        instituteState={selectedApplication.institute.state_name.name} 
+        instituteCourseSummaryId={selectedApplication.institute_course_summary.id} 
+        courseName={selectedApplication.institute_program.institute_course_name}
+        savedMoney={null}
+      />
+    )}
+    </> 
+  );
+};
+
+export default Cart;

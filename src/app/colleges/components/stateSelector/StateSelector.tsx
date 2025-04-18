@@ -61,7 +61,7 @@ const StateSelector: React.FC<StateSelectorProps> = ({
     if (currentIndex >= 0 && indianStates[currentIndex]) {
       setStates([indianStates[currentIndex]]);
     }
-  }, [currentIndex, indianStates]);
+  }, [currentIndex, indianStates, setStates]);
 
   // Check if the current state is already selected
   useEffect(() => {
