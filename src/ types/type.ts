@@ -5,6 +5,7 @@ export interface ProfileData {
   email: string;
   selectedCourse: { id: number };
   selectedCourseName?: string;
+  CourseId?: number;
 
 }
 
@@ -15,7 +16,7 @@ export interface EditProfileFormProps {
   error: string;
   setError: React.Dispatch<React.SetStateAction<string>>;
   loading: boolean;
-  onClose?: () => void;
+  onClose: () => void;
   isOpen?: boolean;
 
 }

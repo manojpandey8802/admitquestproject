@@ -1,0 +1,46 @@
+
+@use "../../styles/utils/mixins";
+@use "../../styles/utils/variables";
+@include mixins.FadeLayer();
+
+#ContactUswrapper {
+  @include mixins.modalDesign();
+  z-index: 11;
+
+  .modalDiv {
+    padding: 16px;
+  }
+
+  .content {
+   display: flex;
+   flex-direction: column;
+   gap: 12px;
+
+      h2 {
+        @include mixins.font(24px);
+        color: #fff;
+      }
+
+      p {
+        @include mixins.font(14px);
+        color: #fff;
+      }
+    }
+    .callNowBtn{
+      @include mixins.button();
+      width: 100%;
+      margin-top: 12px;
+    }
+  }
+
+  .topwrap{
+    padding-bottom: 32px;
+  }
+  .DashTop{
+    width: 44px;
+    height: 4px;
+    border-radius: 4px;
+    background-color: #252525;
+    margin: 0 auto;
+  }
+

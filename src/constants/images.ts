@@ -1,2 +1,5 @@
 import Errorcross from "../../public/images/x-circle.svg";
-export { Errorcross };
+import SuccessIcon from "../../public/icons/check_circle.svg";
+import closeButtonIcon from "../../public/icons/closeButton.svg";
+
+export { Errorcross, SuccessIcon, closeButtonIcon};

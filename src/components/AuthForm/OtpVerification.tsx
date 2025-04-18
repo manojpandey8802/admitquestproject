@@ -1,6 +1,6 @@
 
 'use client';
-import React, {useEffect } from "react";
+import React from "react";
 import style from "../AuthForm/signinUp.module.scss";
 
 
@@ -8,52 +8,65 @@ import style from "../AuthForm/signinUp.module.scss";
 interface OtpFormProps {
   otp: string[];
   setOtp: React.Dispatch<React.SetStateAction<string[]>>;
-  mobile: string; 
+ 
 
 
 }
 
 
 
-export default function OtpForm({ mobile, otp, setOtp }: OtpFormProps) {
-  useEffect(() => {
-    console.log("Mobile in OTP Form:", mobile); // Debugging
-  }, [mobile]);
+export default function OtpForm({otp, setOtp }: OtpFormProps) {
+ 
   const handleOtpChange = (e: React.ChangeEvent<HTMLInputElement>, i: number) => {
     const { value } = e.target;
   
+    // If user pasted all 4 digits in one box (common on mobile)
+    if (value.length > 1 && /^\d{4}$/.test(value)) {
+      const newOtp = value.split("");
+      setOtp(newOtp);
+      return;
+    }
+  
+    // Regular single digit input
     if (/^\d$/.test(value)) {
       const newOtp = [...otp];
-  
-      // Always replace the current value
       newOtp[i] = value;
       setOtp(newOtp);
   
-      // Move to the next input if it exists
       if (i < otp.length - 1) {
         const nextInput = e.target.nextElementSibling as HTMLInputElement | null;
         nextInput?.focus();
-    
       }
     }
   };
-  
   const handleOtpKeyDown = (e: React.KeyboardEvent<HTMLInputElement>, i: number) => {
     const target = e.target as HTMLInputElement;
   
     if (e.key === "Backspace") {
       const newOtp = [...otp];
-  
-      //  Clear current input value
-      newOtp[i] = "";
-      setOtp(newOtp);
-  
-      //  Move focus to the previous input (without clearing it)
-      if (i > 0) {
-        const prevInput = target.previousElementSibling as HTMLInputElement | null;
-        prevInput?.focus();
+    
+      // If the current input is empty, we should focus on the previous one after clearing it
+      if (newOtp[i] === "") {
+        if (i > 0) {
+          // Clear the previous input and move focus to it
+          newOtp[i - 1] = "";
+          setOtp(newOtp);
+          
+          // Focus on the previous input field
+          const prevInput = target.previousElementSibling as HTMLInputElement | null;
+          prevInput?.focus();
+        }
+      } else {
+        // Clear the current input and keep focus on the same field
+        newOtp[i] = "";
+        setOtp(newOtp);
+    
+        // Focus remains on the current input field
+        const currentInput = target as HTMLInputElement;
+        currentInput?.focus();
       }
     }
+    
   
     //Handle retyping over an existing value
     if (/^\d$/.test(e.key) && target.value) {
@@ -83,25 +96,25 @@ export default function OtpForm({ mobile, otp, setOtp }: OtpFormProps) {
   return (
     <>
       <div className={style.otpinputwrap}>
-        {[...Array(4)].map((_, i) => (
-            <input
-              key={i}
-              type="text"                  // So that no spinner appears
-              inputMode="numeric"          // Shows number keyboard on mobile
-              pattern="[0-9]*"             // Accepts only numbers
-              value={otp[i]}
-              onChange={(e) => handleOtpChange(e, i)}
-              onKeyDown={(e) => handleOtpKeyDown(e, i)}
-              onPaste={handlePaste}
-              className={style.otpInput}
-              maxLength={1}
-              autoFocus={i === 0}
-            />
+      {[...Array(4)].map((_, i) => (
+          <input
+            key={i}
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            value={otp[i]}
+            onChange={(e) => handleOtpChange(e, i)}
+            onKeyDown={(e) => handleOtpKeyDown(e, i)}
+            onPaste={i === 0 ? handlePaste : undefined}
+            className={style.otpInput}
+            maxLength={1}
+            autoFocus={i === 0}
+          />
         ))}
       </div>
 
       <button type="submit"  className={style.verifyButton} disabled={otp.includes("")}>
-        Verify OTP
+        Verify
       </button>
     </>
   );

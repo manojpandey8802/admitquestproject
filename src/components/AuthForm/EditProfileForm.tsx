@@ -1,42 +1,65 @@
 'use client';
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import style from "../AuthForm/signinUp.module.scss";
 import SelectCoursePopup from "../../components/selectCoursePopup/SelectCoursePopup";
 import { Course } from "../../components/selectCoursePopup/selectCourse";
 import { useCourse } from "@/context/CourseContext";
 import { useUser } from "@/context/UserContext";
-import { Errorcross } from "@/constants/images";
+import { Errorcross, SuccessIcon } from "@/constants/images";
 import Image from "next/image";
 import {EditProfileFormProps } from "../../ types/type";
 import BackButton from "@/components/BackButton/BackButton";
 import { completeProfile } from "@/api/services/auth";
-import { getSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
 
 export default function EditProfileForm({
   profileData,
   setIsSubmitting,
   setError,
   loading,
+  onClose,
 }: EditProfileFormProps) {
   const { user } = useUser();
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const { selectedCourse, setSelectedCourse, courses } = useCourse();
-  const [fullName, setFullName] = useState(profileData.fullName || user?.name || "");
-  const [email, setEmail] = useState(profileData.email || user?.email || "");
-
-
-  
-  const [errors, setErrors] = useState<{
+  const { data: session } = useSession();
+  const token = session?.accessToken;
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+  // Extract initial values once
+  const initialFullName = profileData.fullName || user?.name || "";
+  const initialEmail = profileData.email || user?.email || "";
+  const initialCourseId = profileData.CourseId || selectedCourse?.id || null;
+  // State for form fields
+  const [fullName, setFullName] = useState(initialFullName);
+  const [email, setEmail] = useState(initialEmail);
+  // Derived course ID
+  const courseId = selectedCourse?.id;
+  // Check if form has changed
+  const isFormChanged = () => {
+    const nameChanged = fullName.trim() !== initialFullName.trim();
+    const emailChanged = email.trim() !== initialEmail.trim();
+    const courseChanged = selectedCourse?.id !== initialCourseId;
+    return nameChanged || emailChanged || courseChanged;
+  };
+    const [errors, setErrors] = useState<{
     fullName?: string;
     email?: string;
     course?: string;
   }>({});
+  
+  useEffect(() => {
+    if (isSuccess) {
+      const timer = setTimeout(() => {
+        setIsSuccess(false);
+      }, 5000); // 5000ms = 5s
+  
+      return () => clearTimeout(timer); // cleanup if component unmounts
+    }
+  }, [isSuccess]);
+  
 
-  interface ExtendedSession {
-    accessToken?: string;
-    expires: string;
-  }
+
 
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
@@ -86,7 +109,7 @@ export default function EditProfileForm({
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = async (event: React.FormEvent) => {
+ const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setIsSubmitting(true);
 
@@ -96,16 +119,14 @@ export default function EditProfileForm({
     }
 
     try {
-      const session = await getSession();
-      const token = (session as ExtendedSession)?.accessToken || null;
-
+  
       if (!token) {
         setError("Please sign in to continue.");
         setIsSubmitting(false);
         return;
       }
   
-      const courseId = selectedCourse?.id;
+   
       if (!courseId) {
         setError("Please select a course.");
         setIsSubmitting(false);
@@ -115,7 +136,11 @@ export default function EditProfileForm({
 
 
       if (response.success) {
-        
+        setIsSuccess(true);  
+          setTimeout(() => {
+            onClose(); // This will call handleCloseModal from parent
+            setIsSuccess(false); // Optional: reset the success state
+          }, 5000);
       } else {
         setError(response.message || "Profile update failed.");
       }
@@ -125,20 +150,37 @@ export default function EditProfileForm({
     } finally {
       setIsSubmitting(false);
     }
+  }; 
+
+  const handleformCloseModal = () => {
+    setIsModalOpen(false);
+    onClose(); // <- also close the parent modal
   };
 
   return (
     <div className={style.modalOverlay}>
       <div className={style.editModalContent}>
         <div className={style.EdittopHeader}>
-          <BackButton />
+          <BackButton onClick={handleformCloseModal} />
           <h3>Edit Profile Information</h3>
         </div>
+
+        {isSuccess ? (
+            <div className={`${style.sucesstoast} ${style.show}`}>
+             <Image src={SuccessIcon} alt="Error" className={style.warningIcon} />
+             <div className={style.warningText}>
+               <p>Profile Details Updated </p>
+               <span>Your profile details has been updated successfully.</span>
+           
+             </div>
+           </div>
+        ) : null}
+
         <p className={style.updatepara}>
           Update your details to keep your profile accurate and up to date.
         </p>
 
-        <form className={style.EditFormwrapper}>
+        <form className={style.form}>
           <div className={style.inputmidWrapper}>
             <label className={style.label}>Your full name*</label>
             <input
@@ -190,7 +232,7 @@ export default function EditProfileForm({
               placeholder="Mobile Number"
               value={user?.mobile || ""}
               readOnly
-              className={`${style.inputField} ${style.readOnlyField}`}
+              className={style.inputField}
             />
           </div>
 
@@ -218,12 +260,13 @@ export default function EditProfileForm({
               courses={courses}
             />
           </div>
+          
 
           <button
             type="submit"
             className={style.EditsubmitButton}
             onClick={handleSubmit}
-            disabled={loading || !fullName.trim() || !email.trim()}
+            disabled={loading || !fullName.trim() || !email.trim() || !isFormChanged()}
           >
             Done
           </button>
