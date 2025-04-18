@@ -230,7 +230,7 @@ const MapPageContent: React.FC = () => {
       </div>
       <p className={styles.choosedState}>Select preferred State/UT</p>
       
-      {/* Display all selected states */}
+      {isAddingState && (
       <div className={styles.selectedStatesContainer}>
         {selectedStates.map((state) => (
           <p key={state.state_id} className={styles.stateSelected}>
@@ -246,6 +246,7 @@ const MapPageContent: React.FC = () => {
           </p>
         ))}
       </div>
+      )}
       
       <div className={styles.mapContainer}>
         <div className={styles.topFade}></div>
