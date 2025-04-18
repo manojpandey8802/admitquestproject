@@ -1,4 +1,3 @@
-
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 const fetchClient = async (url: string, options: RequestInit = {}) => {
@@ -25,8 +24,9 @@ const fetchClient = async (url: string, options: RequestInit = {}) => {
       } else {
         errorMessage = await response.text();
       }
-    } catch (err) {
-      
+    } catch {
+      // Error handling without using 'err'
+      errorMessage = "An unexpected error occurred while processing the response.";
     }
     throw new Error(errorMessage);
   }
