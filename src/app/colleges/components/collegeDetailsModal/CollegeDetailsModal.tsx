@@ -10,7 +10,9 @@ import { CollegeDetailsModalProps, collegeCardTypes } from "../../colleges";
 import varifiedIcon from "../../../../../public/icons/varified.svg";
 import moreDetailsIcon from "../../../../../public/icons/moreDetails.svg";
 import ProgramSelector from "../programsSelector/ProgramSelector";
-
+import Link from "next/link";
+import { useSession } from "next-auth/react";
+import rightCheckIcon from "../../../../../public/icons/rightCheck.svg";
 interface localStorageCourse {
   display_name: string;
   id: number;
@@ -22,15 +24,28 @@ const CollegeDetailsModal = ({
   instituteId,
   onClose,
 }: CollegeDetailsModalProps) => {
-  const [collegeCardData, setCollegeCardData] =
-    useState<collegeCardTypes | null>(null);
+  const [collegeCardData, setCollegeCardData] = useState<collegeCardTypes | null>(null);
   const [isFeatureModalOpen, setIsFeatureModalOpen] = useState(false);
-  const [localStoredCourse, setLocalStoredCourse] = useState<number | null>(
-    null
-  );
+  const [localStoredCourse, setLocalStoredCourse] = useState<number | null>(null);
   const [isProgramModalOpen, setIsProgramModalOpen] = useState(false);
+  const [isApplicationAdded, setIsApplicationAdded] = useState(false);
   const course = useCourse();
   const courseID = course.selectedCourse?.id;
+  const { status } = useSession();
+
+
+  // Check if college is already added to application form
+  useEffect(() => {
+    if (instituteId) {
+      try {
+        const addedColleges = JSON.parse(localStorage.getItem('addedColleges') || '[]');
+        setIsApplicationAdded(addedColleges.includes(instituteId));
+      } catch (error) {
+        console.error("Error parsing addedColleges from localStorage:", error);
+        setIsApplicationAdded(false);
+      }
+    }
+  }, [instituteId]);
 
   // Fetch College DATA from API
   useEffect(() => {
@@ -84,6 +99,22 @@ const CollegeDetailsModal = ({
     setIsFeatureModalOpen(false);
   };
 
+  const handleProgramModalClose = (wasSuccessful: boolean = false) => {
+    setIsProgramModalOpen(false);
+    if (wasSuccessful && instituteId) {
+      try {
+        const addedColleges = JSON.parse(localStorage.getItem('addedColleges') || '[]');
+        if (!addedColleges.includes(instituteId)) {
+          addedColleges.push(instituteId);
+          localStorage.setItem('addedColleges', JSON.stringify(addedColleges));
+        }
+        setIsApplicationAdded(true);
+      } catch (error) {
+        console.error("Error updating addedColleges in localStorage:", error);
+      }
+    }
+  };
+
   if (!instituteId || !collegeCardData) return null;
 
   return (
@@ -120,10 +151,10 @@ const CollegeDetailsModal = ({
                   <b>{collegeCardData.google_rating}</b>/5 Google Rating
                 </span>
               )}
-              {collegeCardData.rankings[0] && (
+              {collegeCardData.institute_rank[0] && (
                 <span>
-                  <b>#{collegeCardData.rankings[0].out_of}</b> &nbsp;
-                  {collegeCardData.rankings[0].ranking_body} Ranking
+                  <b>#{collegeCardData.institute_rank[0].out_of}</b> &nbsp;
+                  {collegeCardData.institute_rank[0].ranking_body} Ranking
                 </span>
               )}
             </div>
@@ -203,16 +234,44 @@ const CollegeDetailsModal = ({
                 </span>
               </p>
             </div>
-            <button onClick={() => setIsProgramModalOpen(true)}>
-              <Image
-                alt="Application Button"
-                src={addApplicationIcon}
-                width={16}
-                height={16}
-                priority
-              />
-              Application Form
-            </button>
+            {status === "authenticated" ? (
+              <>
+                {!isApplicationAdded ? (
+                  <button onClick={() => setIsProgramModalOpen(true)}>
+                    <Image
+                      alt="Application Button"
+                      src={addApplicationIcon}
+                      width={16}
+                      height={16}
+                      priority
+                    />
+                    Application Form
+                  </button>
+                ) : (
+                  <button className={styles.addedSuccessfully}>
+                    <Image
+                      alt="Application Button"
+                      src={rightCheckIcon}
+                      width={16}
+                      height={16}
+                      priority
+                    />
+                    Added to Form
+                  </button>
+                )}
+              </>
+            ) : (
+              <Link href="/login">
+                <Image
+                  alt="Application Button"
+                  src={addApplicationIcon}
+                  width={16}
+                  height={16}
+                  priority
+                />
+                Application Form
+              </Link>
+            )}
           </div>
         </div>
       </div>
@@ -343,9 +402,15 @@ const CollegeDetailsModal = ({
 
       <ProgramSelector
         isOpen={isProgramModalOpen}
-        onClose={() => setIsProgramModalOpen(false)}
+        onClose={(success) => handleProgramModalClose(success)}
         selectedCourse={collegeCardData.courseSummaries[0].course_name}
-        courses={collegeCardData.programs}
+        courses={{
+          count: collegeCardData.programs.count,
+          list: collegeCardData.programs.list.map(program => ({
+            ...program,
+            institute_course_name: program.name
+          }))
+        }}
         instituteName={collegeCardData.name}
         courseName={collegeCardData.course.display_name}
         instituteLogo={
@@ -355,6 +420,8 @@ const CollegeDetailsModal = ({
         }
         instituteCity={collegeCardData.city_name.name}
         instituteState={collegeCardData.state_name.name}
+        instituteCourseSummaryId={collegeCardData.courseSummaries[0].id}
+        savedMoney={collegeCardData.courseSummaries[0].total_amount - collegeCardData.courseSummaries[0].final_amount}
       />
     </>
   );

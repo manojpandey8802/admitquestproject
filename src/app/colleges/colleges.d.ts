@@ -40,13 +40,13 @@ export interface CollegeDetailsModalProps {
         roi: string;
       }
     ];
-    rankings: [
+    institute_rank: [
       {
-        id: number;
-        rank: number;
-        out_of: number;
-        year: number;
-        ranking_body: string;
+        id: number,
+        rank: number,
+        out_of: number,
+        year: number,
+        ranking_body: string,
       }
     ];
   
@@ -86,25 +86,44 @@ export interface CollegeDetailsModalProps {
       portals: string[];
     };
   }
-
-
   export interface instituteTypes {
     id: number;
     google_rating: number;
     institute_rank: [
       {
-        id: number;
-        out_of: number;
-        rank: number;
-        rankin_body: string;
-        year: number;
+        id: number,
+        out_of: number,
+        rank: number,
+        ranking_body: string,
+        year: number,
       }
     ];
-    last_date_to_apply: Date;
-    logo: string;
-    name: string;
-    city_name: string;
-    state_name: string;
+    courseSummaries: [
+      {
+        id: number;
+        course_id: number;
+        course_name: string;
+        fees_min: number;
+        fees_max: number;
+        fees_avg: number;
+        average_package: number;
+        highest_package: number;
+        last_date_to_apply: Date;
+        discount_amount: number;
+        total_amount: number;
+        final_amount: number;
+        faculty_to_student_ratio: number;
+        exam_ids: number;
+        course: {
+          duration: string;
+        };
+        roi: string;
+      }
+    ];
+    logo: string,
+    name: string,
+    city_name:  { id: number; name: string },
+    state_name: { id: number; name: string },
   }
   
   export interface StateData {

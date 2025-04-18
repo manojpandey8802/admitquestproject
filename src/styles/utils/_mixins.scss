@@ -18,6 +18,16 @@
   }
 }
 
+@mixin scrollableContainer(){
+  @include desktop{
+    overflow-y: auto;
+    max-height: 600px;
+  }
+  @include mobile{
+    max-height: 570px;
+  }
+}
+
 @mixin desktopBorder(){
   border-radius: 16px;
   border: 4px solid #353535;
@@ -31,6 +41,7 @@
 
 @mixin button($textColor:#F3F5F6, $padding:16px 40px, $backgroundColor: variables.$gradientRed) {
   display: flex;
+  gap: 8px;
   justify-content: center;
   align-items: center;
   border-radius: 8px;
@@ -99,6 +110,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+
+  p{
+    color: #fff;
+  }
 }
 
 @mixin modalDesign(){

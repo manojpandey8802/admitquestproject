@@ -13,7 +13,9 @@ import removeStateIcon from "../../../../public/icons/removeState.svg";
 import { getInstituteList } from "@/api/services/instituteList";
 import { instituteTypes } from "../colleges";
 import nextNavigationIcon from "../../../../public/icons/nextNavigation.svg";
-import { useUser } from "@/context/UserContext"; 
+import { useSession } from "next-auth/react";  
+import ArrowIcon from "../../../../public/icons/collegeCardArrow.svg";
+import { useApplications } from "@/hooks/useApplications";
 
 interface State {
   state_id: number;
@@ -32,15 +34,16 @@ interface PaginationTypes {
 const CollegesPage = () => {
   const [selectedStates, setSelectedStates] = useState<State[]>([]);
   const router = useRouter();
-  const { user } = useUser();
   const [instituteCourseSlug, setInstituteCourseSlug] = useState("");
   const [instituteList, setInstituteList] = useState<instituteTypes[]>([]);
+  const { data: session, status} = useSession();
   const [pagination, setPagination] = useState<PaginationTypes>({
     currentPage: 1,
     limit: 6,
     total: 0,
     totalPages: 0,
   });
+  const { applicationsData } = useApplications(session?.accessToken || "");
 
   useEffect(() => {
     // Get URL parameters from the current URL
@@ -64,6 +67,7 @@ const CollegesPage = () => {
     }
   }, []);
 
+
   useEffect(() => {
     const fetchInstituteList = async (instituteCourseSlugString: string) => {
       try {
@@ -73,8 +77,7 @@ const CollegesPage = () => {
         );
 
         if (Array.isArray(response.data)) {
-          console.log(response);
-          setInstituteList(response.data[0].institutes);
+          setInstituteList(response.data);
           setSelectedStates(response.states);
 
           setPagination((prev) => ({
@@ -172,11 +175,8 @@ const CollegesPage = () => {
           <BackButton />
           <Link
             className={styles.userLogin}
-            href={user?.mobile ? "/profile" : "/login"}
+            href={status === "authenticated" ? "/profile" : "/login"}
           >
-            Login / Profile
-
-
             <Image
               src={userIcon}
               alt="user Icon"
@@ -187,6 +187,7 @@ const CollegesPage = () => {
           </Link>
         </div>
 
+        <div className={styles.scrollableContainer}>
         {selectedStates.length > 1 ? (
           <>
             <h1 className={styles.selectedStateName}>Showing Colleges</h1>
@@ -274,10 +275,11 @@ const CollegesPage = () => {
           </button>
         </div>
 
+        {applicationsData?.applications && applicationsData.applications.length > 0 && (
         <div id={styles.applicationFormDiv}>
           <div className={styles.totalApplicationInfo}>
             <span>
-              2 Colleges Added
+              {applicationsData.applications.length} Colleges Added
               <Image
                 src={whiteCheckIcon}
                 alt="Application Form"
@@ -285,11 +287,15 @@ const CollegesPage = () => {
                 height={14}
               />
             </span>
-            <p>Saved ₹1250 in Total</p>
+            <p>Saved ₹{applicationsData?.cart.total_discount_amount} in Total</p>
           </div>
-          <button>Application Form</button>
+          <Link href="/applicationcart">Application Form <Image src={ArrowIcon} alt="Next Navigation" width={18} height={25} /></Link>
         </div>
+        )}
       </div>
+      </div>
+
+      
       <Filters />
     </>
   );

@@ -4,10 +4,19 @@ import closeButtonIcon from "../../../../../public/icons/closeButton.svg";
 import collegeTempLogo from "../../../../../public/images/collegeTempLogo.png";
 import arrowDownIcon from "../../../../../public/icons/arrow.svg";
 import plusIcon from "../../../../../public/icons/plusIcon.svg";
+import { useState } from "react";
+import dynamic from "next/dynamic";
+const DynamicLottie = dynamic(() => import("lottie-react"), { ssr: false });
+import applicationSubmitted from "../../../../../public/images/applicationSubmitted.json";
+import { createCart } from "@/api/services/createCart";
+import { useSession } from "next-auth/react";
+import { useApplications } from "@/hooks/useApplications";
+
+
 
 interface ProgramSelectorProps {
   isOpen: boolean;
-  onClose: () => void;
+  onClose: (success?: boolean) => void;
   selectedCourse: string;
   courses: {
     count: number;
@@ -15,13 +24,16 @@ interface ProgramSelectorProps {
       program_id: number;
       institute_program_id: number;
       name: string;
+      institute_course_name: string;
     }>;
   };
   instituteLogo: string;
   instituteName: string;
   instituteCity: string;
   instituteState: string;
+  instituteCourseSummaryId: number;
   courseName: string;
+  savedMoney: number | null;
 }
 
 const ProgramSelector = ({
@@ -33,15 +45,52 @@ const ProgramSelector = ({
   courseName,
   instituteCity,
   instituteState,
+  instituteCourseSummaryId,
+  savedMoney,
 }: ProgramSelectorProps) => {
+  const [selectedProgram, setSelectedProgram] = useState<number | null>(null);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const { data: session } = useSession();
+  const { refetch } = useApplications(session?.accessToken || "");
 
   if (!isOpen) return null;
+
+  console.log(`courses`, courses)
+
+  const handleProgramSelect = (programId: number) => {
+    setSelectedProgram(programId);
+  };
+
+  const handleConfirm = async () => {
+    if (selectedProgram && session?.accessToken) {
+
+      try {
+        const response = await createCart(instituteCourseSummaryId, selectedProgram, session.accessToken);
+        if (response) {
+          setShowSuccessModal(true);
+          refetch();
+          // Auto close after 3 seconds
+          setTimeout(() => {
+            setShowSuccessModal(false);
+            onClose(true);
+          }, 3000);
+        }
+      } catch (error) {
+        console.error('Error creating cart:', error);
+        onClose(false);
+      }
+    }
+  };
+
+  const handleClose = () => {
+    onClose(false);
+  };
 
   return (
     <>
       <div id={styles.courseProgramWrapper}>
         <div className={styles.modalDiv}>
-          <button className={styles.closeModalButton} onClick={onClose}>
+          <button className={styles.closeModalButton} onClick={handleClose}>
             <Image src={closeButtonIcon} alt="close" width={20} height={20} />
           </button>
 
@@ -54,53 +103,82 @@ const ProgramSelector = ({
               priority
             />
             <div>
-              <p>
-                {instituteName}
-              </p>
-              <span>{instituteCity}, {instituteState}</span>
+              <p>{instituteName}</p>
+              <span>
+                {instituteCity}, {instituteState}
+              </span>
             </div>
           </div>
 
           <div className={styles.programAndCourseWrap}>
-          <div className={styles.choosenCourseNameWrapper}>
-            <div className={styles.choosenCourseName}>
-              <p>Applying for Course</p>
-              <span>{courseName} <Image src={arrowDownIcon} alt="downArrow" width={24} height={24} priority /></span>
+            <div className={styles.choosenCourseNameWrapper}>
+              <div className={styles.choosenCourseName}>
+                <p>Applying for Course</p>
+                <span>
+                  {courseName}{" "}
+                  <Image
+                    src={arrowDownIcon}
+                    alt="downArrow"
+                    width={24}
+                    height={24}
+                    priority
+                  />
+                </span>
+              </div>
+            </div>
+
+            <h3>Select a Program</h3>
+
+            <div className={styles.programsList}>
+              {courses.list.map((course, index) => (
+                <div className={styles.programItem} key={index}>
+                  <label htmlFor={`programName-${index}`}>{course.name || course.institute_course_name}</label>
+                  <input
+                    type="radio"
+                    name="programName"
+                    id={`programName-${index}`}
+                    value={course.institute_program_id}
+                    onChange={() => handleProgramSelect(course.institute_program_id)}
+                  />
+                </div>
+              ))}
             </div>
           </div>
 
-          <h3>Select a Program</h3>
-
-          <div className={styles.programsList}>
-            {courses.list.map((course, index) => (
-              <div className={styles.programItem} key={index}>
-                <label htmlFor={`programName-${index}`}>
-                  {course.name}
-                </label>
-                <input
-                  type="radio"
-                  name="programName"
-                  id={`programName-${index}`}
-                  value={course.program_id}
-                />
-              </div>
-            ))}
+          <div className={styles.nextButtonWrapper}>
+            <button 
+              className={styles.nextButton}
+              disabled={selectedProgram === null}
+              onClick={handleConfirm}
+            >
+              <Image
+                src={plusIcon}
+                alt="arrowRight"
+                width={24}
+                height={24}
+                priority
+              />
+              <p>Choose and Confirm</p>
+            </button>
           </div>
         </div>
-
-        <div className={styles.nextButtonWrapper}>
-        <button className={styles.nextButton}>
-          <Image src={plusIcon} alt="arrowRight" width={24} height={24} priority />
-          <p>Choose and Confirm</p>
-        </button>
-        </div>
-        </div>
-
-
       </div>
       <div
         className={`${styles.fadeLayer} ${styles.collegeDetailsModalFadeLayer}`}
       ></div>
+
+      {showSuccessModal && (
+        <div id={styles.programSucessModal}>
+          <div className={styles.modalDiv}>
+          <DynamicLottie animationData={applicationSubmitted} loop={false} />
+            <p>Added to Application Form</p>
+            <span>
+              Congratulations! You just saved ₹{savedMoney} in <b>{instituteName}</b>{" "}
+              application form.
+            </span>
+          </div>
+        </div>
+      )}
     </>
   );
 };
