@@ -53,8 +53,6 @@ const ProgramSelector = ({
 
   if (!isOpen) return null;
 
-  console.log(`courses`, courses)
-
   const handleProgramSelect = (programId: number) => {
     setSelectedProgram(programId);
   };

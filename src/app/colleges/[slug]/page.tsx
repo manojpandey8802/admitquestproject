@@ -15,6 +15,7 @@ import { instituteTypes } from "../colleges";
 import nextNavigationIcon from "../../../../public/icons/nextNavigation.svg";
 import { useSession } from "next-auth/react";  
 import ArrowIcon from "../../../../public/icons/collegeCardArrow.svg";
+import { useAddedColleges } from "@/context/AddedCollegesContext";
 import { useApplications } from "@/hooks/useApplications";
 
 interface State {
@@ -44,6 +45,9 @@ const CollegesPage = () => {
     totalPages: 0,
   });
   const { applicationsData } = useApplications(session?.accessToken || "");
+  const { addedColleges, totalSavedMoney } = useAddedColleges();
+
+  console.log(applicationsData?.cart.id)
 
   useEffect(() => {
     // Get URL parameters from the current URL
@@ -275,22 +279,24 @@ const CollegesPage = () => {
           </button>
         </div>
 
-        {applicationsData?.applications && applicationsData.applications.length > 0 && (
-        <div id={styles.applicationFormDiv}>
-          <div className={styles.totalApplicationInfo}>
-            <span>
-              {applicationsData.applications.length} Colleges Added
-              <Image
-                src={whiteCheckIcon}
-                alt="Application Form"
-                width={14}
-                height={14}
-              />
-            </span>
-            <p>Saved ₹{applicationsData?.cart.total_discount_amount} in Total</p>
+        {addedColleges.length > 0 && (
+          <div id={styles.applicationFormDiv}>
+            <div className={styles.totalApplicationInfo}>
+              <span>
+                {addedColleges.length} Colleges Added
+                <Image
+                  src={whiteCheckIcon}
+                  alt="Application Form"
+                  width={14}
+                  height={14}
+                />
+              </span>
+              <p>Saved ₹{totalSavedMoney} in Total</p>
+            </div>
+            <Link href="/applicationcart">
+              Application Form <Image src={ArrowIcon} alt="Next Navigation" width={18} height={25} />
+            </Link>
           </div>
-          <Link href="/applicationcart">Application Form <Image src={ArrowIcon} alt="Next Navigation" width={18} height={25} /></Link>
-        </div>
         )}
       </div>
       </div>
