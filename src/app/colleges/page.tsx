@@ -70,6 +70,12 @@ const MapPageContent: React.FC = () => {
     }
   }, [isAddingState]);
 
+  useEffect(() => {
+    if (!isAddingState) {
+      localStorage.setItem("selectedStates", JSON.stringify([]));
+    }
+  }, [isAddingState]);
+
   // Update canAddMoreStates whenever selectedStates changes
   useEffect(() => {
     setCanAddMoreStates(selectedStates.length < 3);
@@ -191,7 +197,6 @@ const MapPageContent: React.FC = () => {
     const stateSlugs = newSelectedStates.map(state => state.state_slug).join("-");
     const newSlug = `${selectedCourse?.slug}-${stateSlugs}`;
     setCourseAndStateSlug(newSlug);
-    // localStorage.setItem("selectedCourseAndStateSlug", newSlug);
   };
 
   return (
