@@ -118,6 +118,9 @@
   
   .topHeader {
     text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 
 
     h3{
@@ -125,7 +128,7 @@
         font-size: 24px;
         font-weight: 500;
          line-height: 32px;
-         margin-bottom: 12px;
+       
  
     }
     p {
@@ -153,24 +156,23 @@
   .updatepara{
   @include mixins.font(14);
   text-align: left;
-  padding: 16px 0px 24px 0px;
+  padding: 16px 0px 0px 0px;
   color: #FFF;
   }
 
-  
+
+  .form{
+  padding-top: 16px;
   .inputWrapper {
     display: flex;
     flex-direction: column;
     gap: 16px;
-    padding-top: 16px;
+  
    
     .inputgroup{
           display: grid;
           gap: 8px;
           grid-template-columns: 68px 1fr;
-          padding-top: 32px;
-          height: 116px;
-      
         .countryCode {
             @include mixins.input($padding: 16px 10px);
             width: 70px;
@@ -230,6 +232,9 @@
       &:focus{
         outline: none;
       }
+      &:read-only {
+        color: #727272;
+      }
     }
 
     .selectcourse{
@@ -245,7 +250,8 @@
     label{
       text-align: left;
       display: flex;
-      padding-bottom: 8px
+      padding-bottom: 8px;
+      color: #fff;
     }
   
 
@@ -283,17 +289,32 @@
 
   }
 
-  .EditFormwrapper{
-    width: 100%;
+ 
+
+  .readOnlyField {
+    cursor: not-allowed;
+    &:read-only {
+      color: #727272;
+
+    }
   }
+  }
+  
+  
 
   .EditsubmitButton{
+  
     @include mixins.button();
     display: block;
-    margin-top: 24px;
+    margin-top: 16px;
     width: 100%;
     box-sizing: border-box;
  
+    &:disabled{
+      @include mixins.button($backgroundColor: #1E232C);
+      width: 100%;
+      display: block;
+  }
   }
 
   .resendOtp{
@@ -302,6 +323,7 @@
     text-align: center;
     left: 0px;
     right: 0px;
+    bottom: 35px;
     span{
          color: variables.$primaryBrands;
          cursor: pointer;
@@ -354,6 +376,12 @@
   @include mixins.warningMessage();
 }
 
+.sucesstoast {
+  @include mixins.warningMessage($top: 10%);
+}
+
+
+
 .disabledButton {
   background-color: #ccc;
   cursor: not-allowed;
@@ -371,3 +399,24 @@
   text-align: left;
 }
 
+.accept{
+  text-align: left;
+  @include mixins.font(14px);
+  font-weight: 400!important;
+  margin-top: 0px;
+}
+
+.DashTop{
+width: 44px;
+height: 4px;
+border-radius: 4px;
+background-color: #252525;
+margin: 0 auto;
+}
+
+// .EditFormwrapper{
+// display: flex;
+// flex-direction: column;
+// gap: 16px;
+
+// }

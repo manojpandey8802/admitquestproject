@@ -66,10 +66,12 @@ max-width: inherit !important;
     h2{
       @include mixins.font(24px);
       padding-top: 12px;
+      color: #fff;
     }
 
     .profilename{
       @include mixins.font(14px);
+      color: #fff;
     }
 
 
@@ -77,12 +79,13 @@ max-width: inherit !important;
       p{
         @include mixins.font(12px);
         padding-top: 12px;
+        color: #fff;
       }
   
     }
 
 
-    .addwrapper{
+    .profilemidwrapper{
       display: flex;
       align-items: center;
       justify-content: center;
@@ -102,130 +105,289 @@ max-width: inherit !important;
   
   }
 
-
-
-  .profileedit_wrap{
-    position: relative;
-    &::before{
-    content: '';
-    background-image: url('../../../../../public/images/profileedit.png');
-    width: 100%;
-    height: 246px;
-    background-repeat: no-repeat;
-    background-size: cover;
-    background-position: bottom;
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    border-radius: 10px;
-    top:0px
-    }
-
-
-  }
-
-  .useEditIcon {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-    position: absolute;
-    top: 23%;
-    left: 0px;
-    right: 0px;
-  
-    .imageWrap {
-      position: relative;
-      width: 110px;
-      height: 110px;
-      img {
-        border-radius: 50%; // optional round profile image
-      }
-
-      .imageuploadicon{
-        position: absolute;
-        bottom: 0;
-        right: -13px;
-        cursor: pointer;
-     
-      }
-    }
-  }
-  
-
-  .profileText {
-    display: flex;
-        justify-content: center;
-        flex-direction: column;
-        align-items: center;
-        padding-top: 100px;
-        z-index: 99;
-        position: absolute;
-        top: 26%;
-        left: 0px;
-        right: 0px;
+  .profileedit_wrap {
+    position: relative; // Keep the wrapper positioned for relative reference
+    width: 100%; // Ensure the wrapper spans the full width
+    height: 246px; // Allow the wrapper to take full height of its container
     
-
-    h3{
-      @include mixins.font(22px);
-     
+    // The overlay where the image will go
+    .profileeditOverlay {
+      position: absolute; // Position the overlay absolutely within the wrapper
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 1; // Keep the overlay above the other content
+  
+      // Image styling
+      img {
+        object-fit: cover; // Ensure the image covers the area without distortion
+        width: 100%;
+        height: 100%; // Stretch the image to fill the overlay area
+       
+      }
+    }
+  }
+  
+  // Using mobile mixin to target mobile devices
+  @include mixins.mobile {
+    .profileedit_wrap {
+      height: 246px; 
     }
 
-    p{
-      @include mixins.font(14px);
-      padding-top: 4px;
+  }
+
+  .profilewrapper_edit{
+      position: absolute;
+      top: 22%;
+      left: 0px;
+      right: 0px;
+      z-index: 2;
+      padding: 0px 16px ;
+
+      .useEditIcon {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+       
+      
+        .imageWrap {
+          position: relative;
+          width: 110px;
+          height: 110px;
+          img {
+            border-radius: 50%; // optional round profile image
+          }
+    
+          .imageuploadicon{
+            position: absolute;
+            bottom: 0;
+            right: -13px;
+            cursor: pointer;
+        
+          }
+        }
+      }
+      
+    
+      .profileText {
+        display: flex;
+            justify-content: center;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 26px;
+            z-index: 99;
+          
+        
+    
+        h3{
+          @include mixins.font(22px);
+          color: #fff;
+        
+        }
+    
+        p{
+          @include mixins.font(14px);
+          color: #fff;
+          padding-top: 4px;
+        }
+    
     }
+
+   
+  }
+  
+  .profileeditmid{
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #2E2E2E;
+    .profileditmidleft{
+      display: flex;
+      align-items: center;
+      gap: 16px;
+
+      p{
+        @include mixins.font(14px);
+        color: #fff;
+       
+      }
+    }
+
+    .profileditmidright{
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+  }
+
+
+
+.Editformwrapper{
+  z-index: 9;
+  position: absolute;
+top:0px;
+  width: 100%;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.EdittopHeader{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
 
 }
 
-.applicationprocesswrapper{
-  padding: 16px;
-  position: absolute;
-  top: 62%;
-  left: 0px;
-  right: 0px;
+.EdittopHeaderRight{
+  text-align: right;
+}
 
-  .applicationprocesswrapper_heading{
-    display: flex;
-    gap: 12px;
-    h4{
+
+
+
+.logowrapper {
+  position: absolute;
+  top: 50%;
+  left: 70%;
+  right: 50%;
+  transform: translate(-50%, -50%); // centers the element
+  width: 300px; // or any desired width
+  height: 180px; // or any desired height
+}
+
+
+.ProfilecontrolWrapper{
+  padding-top: 40px;
+    h3{
       @include mixins.font(18px);
       color: #fff;
-      padding-bottom: 12px;
+      padding-bottom:12px
     }
-    .Progress{
+}
+
+
+
+// application process
+.applicationprocesswrapper {
+  padding-top: 40px;
+
+  .applicationprocesswrapper_heading {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding-bottom: 12px;
+
+    h4 {
+      @include mixins.font(18px);
+      color: #fff;
+    }
+
+    .Progress {
       border-radius: 12px;
       background: #fff3;
       @include mixins.font(12px);
-      padding: 10px;
-      height: 28px;
-      display: flex
-  ;
+      color: #fff;
+      padding: 0 8px;
+      height: 20px;
+      display: flex;
       align-items: center;
-
     }
   }
- 
-  .applicationprocesswrapper_mid{
+
+  .applicationprocesswrapper_mid_all {
     border-radius: 16px;
     background: #000;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    align-items: center;
     padding: 16px;
-  
+    gap: 12px;
 
-    p{
+    h4 {
+      @include mixins.font(14px, 500);
+      color: #fff;
+      text-align: left;
+    }
+
+    p {
       border-radius: 12px;
       @include mixins.font(12px);
-    padding: 8px;
+       color: #fff;
+      padding: 0px 0px 12px;
+    }
 
+    .applicationprocesswrapper_mid_card_wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.20);
+
+      .applicationprocesswrapper_mid_card {
+        width: 100%;
+        display: flex;
+        gap: 12px;
+
+        .applicationprocesswrapper_mid_card_logo {
+          outline: 1px solid #fff;
+          border-radius: 50%;
+          width: 32px;
+          height: 32px;
+
+          img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            padding: 2px;
+          }
+        }
+
+        .applicationprocesswrapper_mid_card_text {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+          padding-top: 0;
+
+          h4 {
+            @include mixins.font(12px, 900);
+            color: #fff;
+            text-align: left;
+          }
+
+          .locationwrap {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 0;
+
+            .locationIcon {
+              display: flex;
+              gap: 4px;
+              align-items: center;
+
+              span {
+                @include mixins.font(12px, 400);
+                color: #fff;
+              }
+            }
+
+            p {
+              @include mixins.font(12px, 900);
+              color: #fff;
+              text-align: left;
+              margin: 0;
+              padding: 0;
+            }
+          }
+        }
+      }
     }
   }
 }
-
-
-
-
-  

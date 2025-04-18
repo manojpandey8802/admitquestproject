@@ -28,6 +28,24 @@ interface AuthResponse {
   error?: string | undefined;
 }
 
+
+type ProfileData = {
+  fullName: string;
+  email: string;
+  selectedCourse: {
+    id: number;
+    name: string; // Add other relevant fields as necessary
+  };
+  // Add any other fields that are part of the profile data
+};
+
+type CompleteProfileResponse = {
+  success: boolean;
+  data?: ProfileData; // Use the ProfileData type here
+  message?: string;
+  error?: string; // Add the error property
+};
+
 // Signup Function
 export const signup = async ({ mobile }: SignupPayload): Promise<AuthResponse> => {
   try {
@@ -92,22 +110,6 @@ export const resendOtp = async ({ mobile }: { mobile: string }): Promise<AuthRes
   }
 };
 
-type ProfileData = {
-  fullName: string;
-  email: string;
-  selectedCourse: {
-    id: number;
-    name: string; // Add other relevant fields as necessary
-  };
-  // Add any other fields that are part of the profile data
-};
-
-type CompleteProfileResponse = {
-  success: boolean;
-  data?: ProfileData; // Use the ProfileData type here
-  message?: string;
-  error?: string; // Add the error property
-};
 
 export const completeProfile = async (
   name: string,
@@ -203,3 +205,43 @@ export const getUserProfile = async (accessToken: string): Promise<{
     return { success: false, message: "An unknown error occurred" };
   }
 };
+
+// upload profile image
+
+export const uploadProfilePicture = async (
+  file: File,
+  token: string
+): Promise<{
+  success: boolean;
+  message: string;
+  imageUrl?: string;
+}> => {
+  const formData = new FormData();
+  formData.append("file", file, file.name); // API field must match backend
+
+  try {
+    const jsonResponse = await fetchClient("/users/profile/upload-profile-picture", {
+      method: "POST",
+      headers: {
+        Authorization: `${token}`, // Don't add Content-Type here
+      },
+      body: formData,
+    });
+
+    return {
+      success: true,
+      message: jsonResponse.message || "Upload successful",
+      imageUrl: jsonResponse.imageUrl,
+    };
+  } catch (error) {
+    console.error("Error during upload:", error);
+    return {
+      success: false,
+      message: error instanceof Error ? error.message : "Upload failed due to unknown error.",
+    };
+  }
+};
+
+
+
+

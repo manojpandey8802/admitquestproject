@@ -184,7 +184,11 @@
 }
 
 
-@mixin warningMessage() {
+@mixin warningMessage(
+  $top: 20%, 
+  $left: 50%, 
+  $transform: translate(-50%, -50%)
+) {
   display: none;
   padding: 12px 16px;
   align-items: center;
@@ -193,35 +197,44 @@
   background: #202020;
   position: fixed;
   width: 343px;
-  animation: warningAnimate .5s;
-  top: 20%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  animation: warningAnimate 0.5s;
+  top: $top;
+  left: $left;
+  transform: $transform;
 
-  @include desktop{
+  @include desktop {
     position: absolute;
-    transform: translate(-50%, -250%);
+    transform: translate(-50%, -250%); // you can also make this dynamic if needed
   }
 
-  .warningText{
-      text-align: left;
-      p{
-          @include font(17px,600);
-      }
-      span{
-          @include font(12px,400);
-      }
+  .warningText {
+    text-align: left;
+    p {
+      @include font(17px, 600);
+    }
+    span {
+      @include font(12px, 400);
+    }
   }
 
   &.show {
-      display: flex;
+    display: flex;
   }
 
   @keyframes warningAnimate {
-      0%   {top: 0;}
-      100%  {top: 20%;}
+    0% {
+      top: 0;
     }
+    100% {
+      top: $top;
+    }
+  }
 }
+
+
+
+
+
 
 
 @mixin input(
@@ -252,7 +265,7 @@
 
 
 @mixin errorBorder{
-  border: 3px solid #FA3C3F;
+  outline: 3px solid #FA3C3F;
 }
 
 @mixin errorMessage{
