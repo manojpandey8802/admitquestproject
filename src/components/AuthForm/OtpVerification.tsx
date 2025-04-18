@@ -99,7 +99,6 @@ export default function OtpForm({ mobile, otp, setOtp }: OtpFormProps) {
             autoFocus={i === 0}
           />
         ))}
-
       </div>
 
       <button type="submit"  className={style.verifyButton} disabled={otp.includes("")}>
