@@ -11,6 +11,7 @@ import applicationSubmitted from "../../../../../public/images/applicationSubmit
 import { createCart } from "@/api/services/createCart";
 import { useSession } from "next-auth/react";
 import { useApplications } from "@/hooks/useApplications";
+import { updateInstituteProgram } from "@/api/services/updateInstituteProgram";
 
 interface ProgramSelectorProps {
   isOpen: boolean;
@@ -32,6 +33,7 @@ interface ProgramSelectorProps {
   instituteCourseSummaryId: number;
   courseName: string;
   savedMoney: number | null;
+  buttonType: "addApplication" | "updateProgram";
 }
 
 const ProgramSelector = ({
@@ -45,6 +47,7 @@ const ProgramSelector = ({
   instituteState,
   instituteCourseSummaryId,
   savedMoney,
+  buttonType,
 }: ProgramSelectorProps) => {
   const [selectedProgram, setSelectedProgram] = useState<number | null>(null);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
@@ -57,9 +60,21 @@ const ProgramSelector = ({
     setSelectedProgram(programId);
   };
 
+  const handleUpdateInstituteProgram = async () => {
+    if (selectedProgram && session?.accessToken) {
+      try {
+        const response = await updateInstituteProgram(instituteCourseSummaryId, selectedProgram, session.accessToken);
+        if (response) {
+          refetch();
+        }
+      } catch (error) {
+        console.error('Error updating institute program:', error);
+      }
+    }
+  };
+
   const handleConfirm = async () => {
     if (selectedProgram && session?.accessToken) {
-
       try {
         const response = await createCart(instituteCourseSummaryId, selectedProgram, session.accessToken);
         if (response) {
@@ -143,20 +158,30 @@ const ProgramSelector = ({
           </div>
 
           <div className={styles.nextButtonWrapper}>
-            <button 
-              className={styles.nextButton}
-              disabled={selectedProgram === null}
-              onClick={handleConfirm}
-            >
-              <Image
-                src={plusIcon}
-                alt="arrowRight"
-                width={24}
-                height={24}
-                priority
-              />
-              <p>Choose and Confirm</p>
-            </button>
+            {buttonType === "addApplication" ? (
+              <button 
+                className={styles.nextButton}
+                disabled={selectedProgram === null}
+                onClick={handleConfirm}
+              >
+                <Image
+                  src={plusIcon}
+                  alt="arrowRight"
+                  width={24}
+                  height={24}
+                  priority
+                />
+                <p>Choose and Confirm</p>
+              </button>
+            ) : (
+              <button 
+                className={styles.nextButton}
+                disabled={selectedProgram === null}
+                onClick={handleUpdateInstituteProgram}
+              >
+                <p>Update my program</p>
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -167,7 +192,7 @@ const ProgramSelector = ({
       {showSuccessModal && (
         <div id={styles.programSucessModal}>
           <div className={styles.modalDiv}>
-          <DynamicLottie animationData={applicationSubmitted} loop={false} />
+            <DynamicLottie animationData={applicationSubmitted} loop={false} />
             <p>Added to Application Form</p>
             <span>
               Congratulations! You just saved ₹{savedMoney} in <b>{instituteName}</b>{" "}

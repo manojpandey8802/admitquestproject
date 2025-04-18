@@ -422,6 +422,7 @@ const CollegeDetailsModal = ({
         instituteState={collegeCardData.state_name.name}
         instituteCourseSummaryId={collegeCardData.courseSummaries[0].id}
         savedMoney={collegeCardData.courseSummaries[0].total_amount - collegeCardData.courseSummaries[0].final_amount}
+        buttonType="addApplication"
       />
     </>
   );

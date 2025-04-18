@@ -127,17 +127,14 @@ const Cart = ({ onRemove, applicationsData }: { onRemove: (applicationId: number
         onClose={handleCloseModal} 
         selectedCourse={selectedApplication.course.short_name} 
         courses={institutePrograms} 
-        instituteLogo={
-          selectedApplication.institute.logo === "string"
-            ? selectedApplication.institute.logo
-            : defaultImage.src
-        }
+        instituteLogo={selectedApplication.institute.logo}
         instituteName={selectedApplication.institute.name} 
         instituteCity={selectedApplication.institute.city_name.name} 
         instituteState={selectedApplication.institute.state_name.name} 
         instituteCourseSummaryId={selectedApplication.institute_course_summary.id} 
         courseName={selectedApplication.institute_program.institute_course_name}
         savedMoney={null}
+        buttonType="updateProgram"
       />
     )}
     </> 
