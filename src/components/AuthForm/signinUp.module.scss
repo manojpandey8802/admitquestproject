@@ -118,6 +118,9 @@
   
   .topHeader {
     text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 
 
     h3{
@@ -125,7 +128,7 @@
         font-size: 24px;
         font-weight: 500;
          line-height: 32px;
-         margin-bottom: 12px;
+       
  
     }
     p {
@@ -153,11 +156,13 @@
   .updatepara{
   @include mixins.font(14);
   text-align: left;
-  padding: 16px 0px 24px 0px;
+  padding: 16px 0px 0px 0px;
   color: #FFF;
   }
 
-  
+
+  .form{
+  padding-top: 16px;
   .inputWrapper {
     display: flex;
     flex-direction: column;
@@ -168,8 +173,6 @@
           display: grid;
           gap: 8px;
           grid-template-columns: 68px 1fr;
-          padding-top: 32px;
-  
         .countryCode {
             @include mixins.input($padding: 16px 10px);
             width: 70px;
@@ -247,7 +250,8 @@
     label{
       text-align: left;
       display: flex;
-      padding-bottom: 8px
+      padding-bottom: 8px;
+      color: #fff;
     }
   
 
@@ -294,16 +298,23 @@
 
     }
   }
+  }
+  
   
 
   .EditsubmitButton{
   
-    @include mixins.button(variables.$accent,16px 40px,#292929);
+    @include mixins.button();
     display: block;
     margin-top: 16px;
     width: 100%;
     box-sizing: border-box;
  
+    &:disabled{
+      @include mixins.button($backgroundColor: #1E232C);
+      width: 100%;
+      display: block;
+  }
   }
 
   .resendOtp{
@@ -403,9 +414,9 @@ background-color: #252525;
 margin: 0 auto;
 }
 
-.EditFormwrapper{
-display: flex;
-flex-direction: column;
-gap: 16px;
+// .EditFormwrapper{
+// display: flex;
+// flex-direction: column;
+// gap: 16px;
 
-}
+// }

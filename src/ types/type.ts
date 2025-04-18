@@ -5,6 +5,7 @@ export interface ProfileData {
   email: string;
   selectedCourse: { id: number };
   selectedCourseName?: string;
+  CourseId?: number;
 
 }
 

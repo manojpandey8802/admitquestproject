@@ -52,7 +52,7 @@ export default function ProfilePage() {
   }
 
   if (!user) {
-    return <p>No profile data available. Redirecting...</p>;
+    return;
   }
 
   return (

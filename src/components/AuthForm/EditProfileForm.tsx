@@ -21,15 +21,33 @@ export default function EditProfileForm({
   onClose,
 }: EditProfileFormProps) {
   const { user } = useUser();
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const { selectedCourse, setSelectedCourse, courses } = useCourse();
-  const [fullName, setFullName] = useState(profileData.fullName || user?.name || "");
-  const [email, setEmail] = useState(profileData.email || user?.email || "");
   const { data: session } = useSession();
   const token = session?.accessToken;
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
-
-
+  // Extract initial values once
+  const initialFullName = profileData.fullName || user?.name || "";
+  const initialEmail = profileData.email || user?.email || "";
+  const initialCourseId = profileData.CourseId || selectedCourse?.id || null;
+  // State for form fields
+  const [fullName, setFullName] = useState(initialFullName);
+  const [email, setEmail] = useState(initialEmail);
+  // Derived course ID
+  const courseId = selectedCourse?.id;
+  // Check if form has changed
+  const isFormChanged = () => {
+    const nameChanged = fullName.trim() !== initialFullName.trim();
+    const emailChanged = email.trim() !== initialEmail.trim();
+    const courseChanged = selectedCourse?.id !== initialCourseId;
+    return nameChanged || emailChanged || courseChanged;
+  };
+    const [errors, setErrors] = useState<{
+    fullName?: string;
+    email?: string;
+    course?: string;
+  }>({});
+  
   useEffect(() => {
     if (isSuccess) {
       const timer = setTimeout(() => {
@@ -40,11 +58,7 @@ export default function EditProfileForm({
     }
   }, [isSuccess]);
   
-  const [errors, setErrors] = useState<{
-    fullName?: string;
-    email?: string;
-    course?: string;
-  }>({});
+
 
 
   const handleOpenModal = () => setIsModalOpen(true);
@@ -112,7 +126,7 @@ export default function EditProfileForm({
         return;
       }
   
-      const courseId = selectedCourse?.id;
+   
       if (!courseId) {
         setError("Please select a course.");
         setIsSubmitting(false);
@@ -161,7 +175,7 @@ export default function EditProfileForm({
           Update your details to keep your profile accurate and up to date.
         </p>
 
-        <form className={style.EditFormwrapper}>
+        <form className={style.form}>
           <div className={style.inputmidWrapper}>
             <label className={style.label}>Your full name*</label>
             <input
@@ -247,7 +261,7 @@ export default function EditProfileForm({
             type="submit"
             className={style.EditsubmitButton}
             onClick={handleSubmit}
-            disabled={loading || !fullName.trim() || !email.trim()}
+            disabled={loading || !fullName.trim() || !email.trim() || !isFormChanged()}
           >
             Done
           </button>

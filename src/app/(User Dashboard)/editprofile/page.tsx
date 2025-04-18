@@ -5,10 +5,13 @@ import { useRouter } from "next/navigation";
 import { useUser } from "@/context/UserContext";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
-import style from "../profile/component/profile.module.scss";
+import style  from "../profile/component/profile.module.scss";
 import BackButton from "@/components/BackButton/BackButton";
 import EditProfileForm from "../../../components/AuthForm/EditProfileForm";
 import { uploadProfilePicture } from "@/api/services/auth";
+import ContactUs from "../../../components/Contact/ContactUs";
+
+
 
 export default function EditProfilePage() {
   const { user} = useUser();
@@ -20,6 +23,8 @@ export default function EditProfilePage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [profileImage, setProfileImage] = useState("/images/usericon.svg");
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isContactModalOpen, setContactModalOpen] = useState(false);
+
   const [loading, setLoadings] = useState(false);
   const handleEditPersonalInfo = useCallback(() => {
     setShowEditModal(true);
@@ -287,7 +292,7 @@ export default function EditProfilePage() {
           </div>
 
           <div className={style.profileeditmid}>
-            <div className={style.profileditmidleft}>
+            <div className={style.profileditmidleft}  onClick={() => setContactModalOpen(true)}>
               <Image
                 src="/icons/phone.svg"
                 alt="Contact Us"
@@ -349,6 +354,11 @@ export default function EditProfilePage() {
           isOpen={isModalOpen}
         />
       )}
+
+      <ContactUs
+        isOpen={isContactModalOpen}
+        onClose={() => setContactModalOpen(false)}
+      />
     </>
   );
 }
