@@ -53,7 +53,7 @@ const HomePage = () => {
 
         {/* If mobile exists, show logout button, else show auth button */}
         {status === "authenticated" ? (
-            <LogoutButton />
+            <LogoutButton showIcon={false}  />
           ) : (
             <AuthButton
               className={styles.alreadyRegister}

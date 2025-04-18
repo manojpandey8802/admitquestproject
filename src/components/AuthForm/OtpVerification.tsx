@@ -1,6 +1,6 @@
 
 'use client';
-import React, {useEffect } from "react";
+import React from "react";
 import style from "../AuthForm/signinUp.module.scss";
 
 
@@ -8,14 +8,14 @@ import style from "../AuthForm/signinUp.module.scss";
 interface OtpFormProps {
   otp: string[];
   setOtp: React.Dispatch<React.SetStateAction<string[]>>;
-  mobile: string; 
+ 
 
 
 }
 
 
 
-export default function OtpForm({ mobile, otp, setOtp }: OtpFormProps) {
+export default function OtpForm({otp, setOtp }: OtpFormProps) {
  
   const handleOtpChange = (e: React.ChangeEvent<HTMLInputElement>, i: number) => {
     const { value } = e.target;
@@ -44,17 +44,29 @@ export default function OtpForm({ mobile, otp, setOtp }: OtpFormProps) {
   
     if (e.key === "Backspace") {
       const newOtp = [...otp];
-  
-      //  Clear current input value
-      newOtp[i] = "";
-      setOtp(newOtp);
-  
-      //  Move focus to the previous input (without clearing it)
-      if (i > 0) {
-        const prevInput = target.previousElementSibling as HTMLInputElement | null;
-        prevInput?.focus();
+    
+      // If the current input is empty, we should focus on the previous one after clearing it
+      if (newOtp[i] === "") {
+        if (i > 0) {
+          // Clear the previous input and move focus to it
+          newOtp[i - 1] = "";
+          setOtp(newOtp);
+          
+          // Focus on the previous input field
+          const prevInput = target.previousElementSibling as HTMLInputElement | null;
+          prevInput?.focus();
+        }
+      } else {
+        // Clear the current input and keep focus on the same field
+        newOtp[i] = "";
+        setOtp(newOtp);
+    
+        // Focus remains on the current input field
+        const currentInput = target as HTMLInputElement;
+        currentInput?.focus();
       }
     }
+    
   
     //Handle retyping over an existing value
     if (/^\d$/.test(e.key) && target.value) {

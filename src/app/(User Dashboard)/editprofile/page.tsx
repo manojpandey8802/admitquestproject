@@ -10,8 +10,7 @@ import BackButton from "@/components/BackButton/BackButton";
 import EditProfileForm from "../../../components/AuthForm/EditProfileForm";
 import { uploadProfilePicture } from "@/api/services/auth";
 import ContactUs from "../../../components/Contact/ContactUs";
-
-
+import LogoutButton from "../../../components/LogoutButton";
 
 export default function EditProfilePage() {
   const { user} = useUser();
@@ -161,10 +160,10 @@ export default function EditProfilePage() {
         </div>
 
         <div className={style.profileText}>
-          <h3>{user?.name ?? "Name not available"}</h3>
+          <h3>{user?.name ?? "Student"}</h3>
           <p>
-            {user?.email ?? "Email not available"} |{" "}
-            {user?.mobile ?? "Mobile not available"}
+            {user?.email ?? ""} |{" "}
+            {user?.mobile ?? ""}
           </p>
         </div>
 
@@ -272,7 +271,7 @@ export default function EditProfilePage() {
           <div className={style.profileeditmid}>
             <div className={style.profileditmidleft}>
               <Image
-                src="/icons/unlock.svg"
+                src="/icons/privacypolicy.svg"
                 alt="Privacy Policy"
                 width={20}
                 height={20}
@@ -315,14 +314,7 @@ export default function EditProfilePage() {
 
           <div className={style.profileeditmid}>
             <div className={style.profileditmidleft}>
-              <Image
-                src="/icons/logout.svg"
-                alt="Logout"
-                width={20}
-                height={20}
-                priority
-              />
-              <p>Logout</p>
+              <LogoutButton />
             </div>
             <div className={style.profileditmidright}>
               <Image

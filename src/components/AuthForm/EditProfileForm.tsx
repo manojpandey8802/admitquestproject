@@ -152,11 +152,16 @@ export default function EditProfileForm({
     }
   }; 
 
+  const handleformCloseModal = () => {
+    setIsModalOpen(false);
+    onClose(); // <- also close the parent modal
+  };
+
   return (
     <div className={style.modalOverlay}>
       <div className={style.editModalContent}>
         <div className={style.EdittopHeader}>
-          <BackButton />
+          <BackButton onClick={handleformCloseModal} />
           <h3>Edit Profile Information</h3>
         </div>
 

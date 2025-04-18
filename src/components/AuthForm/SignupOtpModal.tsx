@@ -379,7 +379,7 @@ export default function SignupOtpModal({
 
                 {step === 2 && (
                   <>
-                    <OtpForm mobile={mobile} otp={otp} setOtp={setOtp} />
+                    <OtpForm  otp={otp} setOtp={setOtp} />
                     {error && (
                       <div className={`${style.otpWarning} ${style.show}`}>
                         <Image src={Errorcross} alt="Error" className={style.warningIcon} />
