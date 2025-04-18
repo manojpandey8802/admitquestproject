@@ -24,6 +24,7 @@ interface ProgramSelectorProps {
       program_id: number;
       institute_program_id: number;
       name: string;
+      institute_course_name: string;
     }>;
   };
   instituteLogo: string;
@@ -53,6 +54,8 @@ const ProgramSelector = ({
   const { refetch } = useApplications(session?.accessToken || "");
 
   if (!isOpen) return null;
+
+  console.log(`courses`, courses)
 
   const handleProgramSelect = (programId: number) => {
     setSelectedProgram(programId);
@@ -129,7 +132,7 @@ const ProgramSelector = ({
             <div className={styles.programsList}>
               {courses.list.map((course, index) => (
                 <div className={styles.programItem} key={index}>
-                  <label htmlFor={`programName-${index}`}>{course.name}</label>
+                  <label htmlFor={`programName-${index}`}>{course.name || course.institute_course_name}</label>
                   <input
                     type="radio"
                     name="programName"

@@ -8,13 +8,57 @@ import lastDateArrow from "../../../../../public/icons/lastDateArrow.svg";
 import lastDateArrow2 from "../../../../../public/icons/lastDateArrow2.svg";
 import { Data, Application } from "@/types/application";
 import removeApplicationArrow from "../../../../../public/icons/removeApplicationArrow.svg";
+import { getInstituteProgram } from "@/api/services/getInstituteProgram";
+import ProgramSelector from "@/app/colleges/components/programsSelector/ProgramSelector";
+import { useState } from "react";
 
+interface ProgramData {
+  count: number;
+  list: Array<{
+    program_id: number;
+    institute_program_id: number;
+    name: string;
+    institute_course_name: string;
+  }>;
+}
 
 const Cart = ({ onRemove, applicationsData }: { onRemove: (applicationId: number) => void, applicationsData: Data  }) => {
+
+  const [institutePrograms, setInstitutePrograms] = useState<ProgramData>({ count: 0, list: [] });
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [selectedApplication, setSelectedApplication] = useState<Application | null>(null);
+  
+  console.log(`selectedApplication`, institutePrograms)
+
+  const fetchInstitutePrograms = async (instituteId: number) => {
+    try {
+      const response = await getInstituteProgram(instituteId);
+      setInstitutePrograms({
+        count: response.data.length || 0,
+        list: response.data
+      });
+    } catch (error) {
+      console.error('Error fetching institute programs:', error);
+    }
+  };
+
+  const handleProgramClick = async (application: Application) => {
+    setSelectedApplication(application);
+    setIsModalOpen(true);
+    await fetchInstitutePrograms(application.institute.id);
+  };
+
+  const handleCloseModal = (success?: boolean) => {
+    setIsModalOpen(false);
+  };
+
+  console.log(`institutePrograms`, institutePrograms)
 
   if (!applicationsData || !applicationsData.applications) {
     return <div>No applications found</div>;
   }
+
+  console.log(`applicationsData`, applicationsData)
 
   return (
     <>
@@ -42,7 +86,7 @@ const Cart = ({ onRemove, applicationsData }: { onRemove: (applicationId: number
             ₹<del>{application.institute_course_summary.total_amount}</del> ₹{application.final_amount}
           </span>
         </div>
-        <span className={styles.choosedProgram}>
+        <span className={styles.choosedProgram} onClick={() => handleProgramClick(application)}>
           {application.institute_program.institute_course_name}
           <Image
             src={arrowRightIcon}
@@ -78,9 +122,30 @@ const Cart = ({ onRemove, applicationsData }: { onRemove: (applicationId: number
         </span>
         )}
       </div>
+      
       ))}
     </div>
-    </>
+   
+    {isModalOpen && selectedApplication && (
+      <ProgramSelector 
+        isOpen={isModalOpen} 
+        onClose={handleCloseModal} 
+        selectedCourse={selectedApplication.course.short_name} 
+        courses={institutePrograms} 
+        instituteLogo={
+          selectedApplication.institute.logo === "string"
+            ? selectedApplication.institute.logo
+            : defaultImage.src
+        }
+        instituteName={selectedApplication.institute.name} 
+        instituteCity={selectedApplication.institute.city_name.name} 
+        instituteState={selectedApplication.institute.state_name.name} 
+        instituteCourseSummaryId={selectedApplication.institute_course_summary.id} 
+        courseName={selectedApplication.institute_program.institute_course_name}
+        savedMoney={null}
+      />
+    )}
+    </> 
   );
 };
 

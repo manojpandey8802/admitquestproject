@@ -404,7 +404,13 @@ const CollegeDetailsModal = ({
         isOpen={isProgramModalOpen}
         onClose={(success) => handleProgramModalClose(success)}
         selectedCourse={collegeCardData.courseSummaries[0].course_name}
-        courses={collegeCardData.programs}
+        courses={{
+          count: collegeCardData.programs.count,
+          list: collegeCardData.programs.list.map(program => ({
+            ...program,
+            institute_course_name: program.name
+          }))
+        }}
         instituteName={collegeCardData.name}
         courseName={collegeCardData.course.display_name}
         instituteLogo={

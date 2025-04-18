@@ -27,6 +27,7 @@ export interface Application {
         id: number;
         name: string;
         display_name: string;
+        short_name: string;
     };
     course_id: number;
     created_at: string;
