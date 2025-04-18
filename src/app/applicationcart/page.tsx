@@ -14,7 +14,7 @@ import { removeApplication } from "@/api/services/removeApplication";
 
 
 const ApplicationCart = () => {
-  const { data: session, status} = useSession();
+  const { data: session} = useSession();
   const { applicationsData, refetch } = useApplications(session?.accessToken || "");
 
 console.log(`applicationsData`, applicationsData)

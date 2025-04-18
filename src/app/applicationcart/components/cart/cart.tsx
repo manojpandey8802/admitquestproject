@@ -48,7 +48,7 @@ const Cart = ({ onRemove, applicationsData }: { onRemove: (applicationId: number
     await fetchInstitutePrograms(application.institute.id);
   };
 
-  const handleCloseModal = (success?: boolean) => {
+  const handleCloseModal = () => {
     setIsModalOpen(false);
   };
 
