@@ -127,7 +127,7 @@ const CollegeDetailsModal = ({
           <div className={styles.collegeBasicDetails}>
             <Image
               alt="College Logo"
-              src={collegeTempLogo}
+              src={collegeCardData.logo}
               width={64}
               height={64}
               priority

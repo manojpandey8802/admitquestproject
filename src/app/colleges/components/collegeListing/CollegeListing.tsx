@@ -4,7 +4,6 @@ import Image from "next/image";
 import { useState } from "react";
 import CollegeDetailsModal from "../collegeDetailsModal/CollegeDetailsModal";
 import { instituteTypes } from "@/app/colleges/colleges";
-import collegeDefaultLogo from "../../../../../public/images/collegeDefaultLogo.svg";
 
 interface PaginationTypes {
   currentPage: number;
@@ -49,7 +48,7 @@ const CollegeListing = ({
               <div className={styles.collegeDetails}>
                 <Image
                   className={styles.collegeLogo}
-                  src={collegeDefaultLogo}
+                  src={institute.logo}
                   alt={institute.name}
                   width={32}
                   height={32}

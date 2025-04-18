@@ -4,6 +4,13 @@
     @include mixins.topHeader();
 }
 
+.noApplications {
+    @include mixins.font(24px, 500);
+    color: #fff;
+    margin-top: 16px;
+    text-align: center;
+}
+
 .applicationCartHeader {
     display: flex;
     align-items: center;
@@ -30,6 +37,10 @@
             align-items: center;
             justify-content: space-between;
             gap: 16px;
+
+            img {
+                border-radius: 50%;
+            }
 
             span {
                 cursor: pointer;
