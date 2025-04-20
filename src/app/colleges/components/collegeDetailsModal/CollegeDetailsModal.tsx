@@ -14,6 +14,7 @@ import Link from "next/link";
 import { useSession } from "next-auth/react";
 import rightCheckIcon from "../../../../../public/icons/rightCheck.svg";
 import SignupOtpModal from "../../../../components/AuthForm/SignupOtpModal";
+import ClientRouteTracker from "../../../../app/ClientRouteTracker";
 
 interface localStorageCourse {
   display_name: string;
@@ -439,6 +440,8 @@ const CollegeDetailsModal = ({
             onClose={handleCloseModal}
           />
         )}
+
+        <ClientRouteTracker />
     </>
   );
 };

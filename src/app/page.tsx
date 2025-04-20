@@ -4,6 +4,7 @@ import SplashScreen from "../components/splashScreen/SplashScreen";
 import HomePage from "../components/HomePage/HomePage";
 import UserHomePage from "../components/HomePage/userHome"; // Import this
 import { useSession } from "next-auth/react"; 
+import ClientRouteTracker from "../../src/app/ClientRouteTracker";
 
 export default function Home() {
   const [showSplashScreen, setshowSplashScreen] = useState(true);
@@ -19,6 +20,7 @@ export default function Home() {
 
   return (
     <>
+     <ClientRouteTracker />
       {showSplashScreen ? (
         <SplashScreen />
       ) : status === "authenticated" ? (

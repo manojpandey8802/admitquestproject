@@ -9,7 +9,7 @@ import styles from "../styles/base/desktopMode.module.scss";
 import { QRCodeSVG } from "qrcode.react";
 import { StateProvider } from "@/context/StateContext";
 import { Providers } from "../app/providers";
-import ClientRouteTracker from "./ClientRouteTracker";
+
 
 
 
@@ -56,7 +56,7 @@ export default function RootLayout({
 
           {/* Wrapping Providers and CourseProvider separately to avoid conflicts */}
           <div className={styles.desktopModeBorder}>
-          <ClientRouteTracker />
+        
 
             <Providers>
             <StateProvider>
