@@ -12,7 +12,8 @@ import {EditProfileFormProps } from "../../ types/type";
 import BackButton from "@/components/BackButton/BackButton";
 import { completeProfile } from "@/api/services/auth";
 import { useSession } from "next-auth/react";
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
+import ClientRouteTracker from "../../app/ClientRouteTracker";
 
 export default function EditProfileForm({
   profileData,
@@ -159,10 +160,13 @@ export default function EditProfileForm({
 
   const handleformCloseModal = () => {
     setIsModalOpen(false);
-    onClose(); // <- also close the parent modal
+   
+    router.push(redirectUrl); // Redirect to homepage
   };
 
   return (
+    <>
+    <ClientRouteTracker />
     <div className={style.modalOverlay}>
       <div className={style.editModalContent}>
         <div className={style.EdittopHeader}>
@@ -278,5 +282,9 @@ export default function EditProfileForm({
         </form>
       </div>
     </div>
+
+    </>
+
+    
   );
 }

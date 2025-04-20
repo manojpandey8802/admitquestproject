@@ -12,6 +12,7 @@ import { uploadProfilePicture } from "@/api/services/auth";
 import ContactUs from "../../../components/Contact/ContactUs";
 import LogoutButton from "../../../components/LogoutButton";
 import Link from "next/link";
+import ClientRouteTracker from "../../../app/ClientRouteTracker";
 
 export default function EditProfilePage() {
   const { user} = useUser();
@@ -26,10 +27,6 @@ export default function EditProfilePage() {
   const [isContactModalOpen, setContactModalOpen] = useState(false);
 
   const [loading, setLoadings] = useState(false);
-  const handleEditPersonalInfo = useCallback(() => {
-    setShowEditModal(true);
-    setIsModalOpen(true);
-  }, []);
 
   const handleCloseModal = useCallback(() => {
     setShowEditModal(false);
@@ -104,6 +101,7 @@ export default function EditProfilePage() {
 
   return (
     <>
+       <ClientRouteTracker />
     {/* ...all your JSX content... */}
       <div className={style.profileedit_wrap}>
         <div className={style.profileeditOverlay}>

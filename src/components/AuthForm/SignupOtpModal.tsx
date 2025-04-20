@@ -107,7 +107,7 @@ export default function SignupOtpModal({
       setLoading(false);
       setIsSubmitting(false); // reset submission flag
     }
-  }, [profileData, router]);
+  }, [profileData, router, redirectUrl]);
 
   useEffect(() => {
     if (isSubmitting) {

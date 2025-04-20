@@ -11,7 +11,7 @@ export default function EditProfilePage() {
   const router = useRouter();
   const [showEditModal, setShowEditModal] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(true);
-  const [loading, setLoading] = useState(false);
+  const [loading] = useState(false);
 
   useEffect(() => {
     if (loading) return;
