@@ -12,6 +12,7 @@ import {EditProfileFormProps } from "../../ types/type";
 import BackButton from "@/components/BackButton/BackButton";
 import { completeProfile } from "@/api/services/auth";
 import { useSession } from "next-auth/react";
+import { useRouter, usePathname } from "next/navigation";
 
 export default function EditProfileForm({
   profileData,
@@ -21,6 +22,7 @@ export default function EditProfileForm({
   onClose,
 }: EditProfileFormProps) {
   const { user } = useUser();
+  const router = useRouter();
   const { selectedCourse, setSelectedCourse, courses } = useCourse();
   const { data: session } = useSession();
   const token = session?.accessToken;
@@ -33,6 +35,7 @@ export default function EditProfileForm({
   // State for form fields
   const [fullName, setFullName] = useState(initialFullName);
   const [email, setEmail] = useState(initialEmail);
+  const redirectUrl = localStorage.getItem("redirectAfterProfile") || "/";
   // Derived course ID
   const courseId = selectedCourse?.id;
   // Check if form has changed
@@ -140,7 +143,9 @@ export default function EditProfileForm({
           setTimeout(() => {
             onClose(); // This will call handleCloseModal from parent
             setIsSuccess(false); // Optional: reset the success state
-          }, 5000);
+            router.push(redirectUrl);
+          }, 3000);
+          
       } else {
         setError(response.message || "Profile update failed.");
       }
