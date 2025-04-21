@@ -14,12 +14,14 @@ const DynamicLottie = dynamic(() => import("lottie-react"), { ssr: false });
 
 
 export default function ProfilePage() {
-  const { user, loading } = useUser();
+  const { user, loading, fetchUser } = useUser();
   const router = useRouter();
   const {status} = useSession();
 
 
-  
+  useEffect(() => {
+    fetchUser(); // explicitly fetch on page load
+  }, []);
 
   useEffect(() => {
     if (loading) return; // Wait for loading to complete

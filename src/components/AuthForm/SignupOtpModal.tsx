@@ -314,10 +314,12 @@ export default function SignupOtpModal({
         
         onClick={(e) => e.stopPropagation()}
       >
-        <div className={style.DashTop}></div>
+      {step === 1 ? <div className={style.DashTop}></div> : ""}
+
+        
         <div className={style.topwrap}>
         {(step === 2 || step === 3) && !verified ? (
-          <BackButton onClick={handleBackClick} />
+          <BackButton  onClick={handleBackClick} />
         ) : null}
         </div>
 

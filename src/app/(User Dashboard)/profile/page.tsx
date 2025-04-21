@@ -13,18 +13,24 @@ import ContactUs from "../../../components/Contact/ContactUs";
 import LogoutButton from "../../../components/LogoutButton";
 import Link from "next/link";
 import ClientRouteTracker from "../../../app/ClientRouteTracker";
+import CONFIG from "@/config";
+
 
 export default function EditProfilePage() {
-  const { user} = useUser();
+  const { user, fetchUser } = useUser();
+
   const { data: session, status } = useSession();
   const router = useRouter();
   const token = session?.accessToken;
 
   const [showEditModal, setShowEditModal] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [profileImage, setProfileImage] = useState("/images/usericon.svg");
+  const [isModalOpen, setIsModalOpen] = useState(false);  
+  const getImageUrl = (img?: string): string =>
+    img ? `${CONFIG.imageBaseUrl}/profile-pictures/${img}` : "/images/usericon.svg";
+  const [profileImage, setProfileImage] = useState<string>(getImageUrl(user?.image || ''));
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isContactModalOpen, setContactModalOpen] = useState(false);
+
 
   const [loading, setLoadings] = useState(false);
 
@@ -33,12 +39,17 @@ export default function EditProfilePage() {
     setIsModalOpen(false);
   }, []);
 
+
   useEffect(() => {
-    if (loading) return;
-    if (status === "authenticated") {
-      router.push("/login");
-    }
-  }, [user, loading, router, status]);
+    fetchUser(); // This triggers your API call on page load
+  }, []);
+
+  // useEffect(() => {
+  //   if (loading) return;
+  //   if (status === "authenticated") {
+  //     router.push("/login");
+  //   }
+  // }, [user, loading, router, status]);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -117,7 +128,7 @@ export default function EditProfilePage() {
 
       <div className={style.Editformwrapper}>
         <div className={style.EdittopHeader}>
-          <BackButton />
+          <BackButton onClick={() => router.push('/')}  />
           <Image
             src="/icons/horizontalLogo.svg"
             alt="Admit Quest"

@@ -63,10 +63,10 @@
   text-align: center;
   animation-fill-mode: forwards;
   &.active {
-    animation: slideUp 0.4s ease-out forwards;
+    animation: slideUp 0.5s ease-out forwards;
   }
   &.closing {
-    animation: slideDown 0.4s ease-out forwards;
+    animation: slideDown 0.5s ease-out forwards;
   }
     
 
@@ -77,10 +77,47 @@
 }
 
 
-
-.verificationmodal{
+.verificationmodal {
   height: 100%;
+  position: relative; // or absolute/fixed depending on layout
+
+  &.active {
+    animation: slideInRTL 0.5s ease-out forwards;
+  }
+
+  .closing {
+    animation: slideOutLTR 0.5s ease-out forwards;
+  }
+
 }
+
+
+
+@keyframes slideInRTL {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOutLTR {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+
+
+
 
 // Slide up animation (open)
 @keyframes slideUp {
@@ -172,7 +209,7 @@
           gap: 8px;
           grid-template-columns: 68px 1fr;
         .countryCode {
-            @include mixins.input($padding: 16px 10px);
+            @include mixins.input($padding: 16px 10px, $text-color : #B6B6B6,);
             width: 70px;
             height: 53px;
             cursor: pointer;
@@ -225,7 +262,7 @@
     width: 100%;
     display: block;
      .inputField {
-      @include mixins.input();
+      @include mixins.input( $text-color : #fff,);
       width: 100%;
       &:focus{
         outline: none;
@@ -236,17 +273,33 @@
       }
 
       &::placeholder{
-        color: #fff
+        color: #B6B6B6;
       }
     }
 
     .selectcourse{
-      @include mixins.input();
+      @include mixins.input($text-color : #fff,);
       text-align: left;
       list-style-type: none;
       width: 100%;
+      position: relative;
       &:focus{
         outline: none;
+      }
+
+      &::before{
+        content: '';
+        background-image: url('/icons/chevron-down.svg'); // Adjust path as needed
+        background-repeat: no-repeat;
+        background-size: 24px 24px;
+        width: 24px;
+        height: 24px;
+        position: absolute;
+        top: 50%;
+        right: 16px;
+        transform: translateY(-50%);
+        pointer-events: none;
+        cursor: pointer;
       }
     }
 
@@ -413,7 +466,7 @@
   text-align: left;
   @include mixins.font(14px);
   font-weight: 400!important;
-  margin-top: 0px;
+  margin-top: 0px!important;
 }
 
 .DashTop{
