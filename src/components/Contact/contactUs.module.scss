@@ -5,7 +5,9 @@
 
 #ContactUswrapper {
   @include mixins.modalDesign();
+  & {
   z-index: 11;
+  }
 
   .modalDiv {
     padding: 16px;

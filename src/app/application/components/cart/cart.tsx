@@ -28,7 +28,6 @@ const Cart = ({ onRemove, applicationsData }: { onRemove: (applicationId: number
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [selectedApplication, setSelectedApplication] = useState<Application | null>(null);
   
-  console.log(`selectedApplication`, institutePrograms)
 
   const fetchInstitutePrograms = async (instituteId: number) => {
     try {
@@ -52,13 +51,9 @@ const Cart = ({ onRemove, applicationsData }: { onRemove: (applicationId: number
     setIsModalOpen(false);
   };
 
-  console.log(`institutePrograms`, institutePrograms)
-
   if (!applicationsData || !applicationsData.applications) {
     return <div>No applications found</div>;
   }
-
-  console.log(`applicationsData`, applicationsData)
 
   return (
     <>
@@ -66,7 +61,7 @@ const Cart = ({ onRemove, applicationsData }: { onRemove: (applicationId: number
       {applicationsData.applications.map((application: Application) => (
       <div className={`${styles.cartDiv} ${application.status === "2" ? styles.removed : ""}`} key={application.id}>
         <div className={styles.imageWrapper}>
-          <Image src={defaultImage} alt="course image" width={32} height={32} />
+          <Image src={application.institute.logo} alt="course image" width={32} height={32} />
           <span onClick={() => onRemove(application.id)}>
             <Image src={removeIcon} alt="course image" width={20} height={20} />
             {application.status === "2" && (

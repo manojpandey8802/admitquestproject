@@ -3,7 +3,6 @@ import { useState, useEffect } from "react";
 import CollegeListing from "../components/collegeListing/CollegeListing";
 import styles from "../components/collegeListing/CollegeListing.module.scss";
 import Image from "next/image";
-import BackButton from "@/components/BackButton/BackButton";
 import userIcon from "../../../../public/icons/userIcon.svg";
 import { useRouter } from "next/navigation";
 import whiteCheckIcon from "../../../../public/icons/whiteCheck.svg";
@@ -15,8 +14,10 @@ import { instituteTypes } from "../colleges";
 import nextNavigationIcon from "../../../../public/icons/nextNavigation.svg";
 import { useSession } from "next-auth/react";  
 import ArrowIcon from "../../../../public/icons/collegeCardArrow.svg";
+import { useAddedColleges } from "@/context/AddedCollegesContext";
 import { useApplications } from "@/hooks/useApplications";
-
+import { useCourse } from "@/context/CourseContext";
+import BackIcon from '../../../../public/icons/backButton.svg';
 interface State {
   state_id: number;
   state_name: string;
@@ -36,7 +37,8 @@ const CollegesPage = () => {
   const router = useRouter();
   const [instituteCourseSlug, setInstituteCourseSlug] = useState("");
   const [instituteList, setInstituteList] = useState<instituteTypes[]>([]);
-  const { data: session, status} = useSession();
+  const { data: session, status} = useSession(); 
+  const { selectedCourse } = useCourse();
   const [pagination, setPagination] = useState<PaginationTypes>({
     currentPage: 1,
     limit: 6,
@@ -44,6 +46,9 @@ const CollegesPage = () => {
     totalPages: 0,
   });
   const { applicationsData } = useApplications(session?.accessToken || "");
+  const { addedColleges, totalSavedMoney } = useAddedColleges();
+
+  console.log(applicationsData?.cart.id)
 
   useEffect(() => {
     // Get URL parameters from the current URL
@@ -172,7 +177,15 @@ const CollegesPage = () => {
     <>
       <div id={styles.collegesPageWrapper}>
         <div className="courseAndUser">
-          <BackButton />
+          <Link href={`/colleges?course=${selectedCourse?.slug}-${selectedCourse?.id}`} className="backButton">
+            <Image
+              src={BackIcon}
+              alt="Back to Course page"
+              width={24}
+              height={24}
+            />
+          </Link>
+
           <Link
             className={styles.userLogin}
             href={status === "authenticated" ? "/profile" : "/login"}
@@ -275,22 +288,24 @@ const CollegesPage = () => {
           </button>
         </div>
 
-        {applicationsData?.applications && applicationsData.applications.length > 0 && (
-        <div id={styles.applicationFormDiv}>
-          <div className={styles.totalApplicationInfo}>
-            <span>
-              {applicationsData.applications.length} Colleges Added
-              <Image
-                src={whiteCheckIcon}
-                alt="Application Form"
-                width={14}
-                height={14}
-              />
-            </span>
-            <p>Saved ₹{applicationsData?.cart.total_discount_amount} in Total</p>
+        {addedColleges.length > 0 && (
+          <div id={styles.applicationFormDiv}>
+            <div className={styles.totalApplicationInfo}>
+              <span>
+                {addedColleges.length} Colleges Added
+                <Image
+                  src={whiteCheckIcon}
+                  alt="Application Form"
+                  width={14}
+                  height={14}
+                />
+              </span>
+              <p>Saved ₹{totalSavedMoney} in Total</p>
+            </div>
+            <Link href="/application">
+              Application Form <Image src={ArrowIcon} alt="Next Navigation" width={18} height={25} />
+            </Link>
           </div>
-          <Link href="/applicationcart">Application Form <Image src={ArrowIcon} alt="Next Navigation" width={18} height={25} /></Link>
-        </div>
         )}
       </div>
       </div>

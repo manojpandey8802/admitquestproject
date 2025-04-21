@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { getApplications } from '../api/services/getApplications';
 import { Data } from '../types/application';
+import { useAddedColleges } from '../context/AddedCollegesContext';
 
 interface UseApplicationsReturn {
   applicationsData: Data | null;
@@ -13,7 +14,10 @@ export const useApplications = (token: string): UseApplicationsReturn => {
   const [applicationsData, setApplicationsData] = useState<Data | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<Error | null>(null);
+  const { setAddedColleges, setTotalSavedMoney } = useAddedColleges();
 
+   
+ 
   const fetchApplications = useCallback(async () => {
     if (!token) return;
     
@@ -23,7 +27,7 @@ export const useApplications = (token: string): UseApplicationsReturn => {
       const response = await getApplications(token);
       setApplicationsData(response.data);
     } catch (err) {
-      console.error('Error fetching applications:', err); // Debug log
+      console.error('Error fetching applications:', err);
       setError(err instanceof Error ? err : new Error('Failed to fetch applications'));
     } finally {
       setIsLoading(false);
@@ -37,13 +41,16 @@ export const useApplications = (token: string): UseApplicationsReturn => {
     }
   }, [token, fetchApplications]);
 
-  // Effect for localStorage update
+  // Effect for updating context
   useEffect(() => {
     if (applicationsData?.applications) {
       const allInstituteIds = applicationsData.applications.map(app => app.institute_id);
-      localStorage.setItem('addedColleges', JSON.stringify(allInstituteIds));
+      setAddedColleges(allInstituteIds);
+      if (applicationsData.cart?.total_discount_amount) {
+        setTotalSavedMoney(applicationsData.cart.total_discount_amount);
+      }
     }
-  }, [applicationsData]);
+  }, [applicationsData, setAddedColleges, setTotalSavedMoney]);
 
   return {
     applicationsData,

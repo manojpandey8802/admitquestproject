@@ -12,8 +12,6 @@ import { createCart } from "@/api/services/createCart";
 import { useSession } from "next-auth/react";
 import { useApplications } from "@/hooks/useApplications";
 
-
-
 interface ProgramSelectorProps {
   isOpen: boolean;
   onClose: (success?: boolean) => void;
@@ -55,8 +53,6 @@ const ProgramSelector = ({
 
   if (!isOpen) return null;
 
-  console.log(`courses`, courses)
-
   const handleProgramSelect = (programId: number) => {
     setSelectedProgram(programId);
   };
@@ -67,6 +63,7 @@ const ProgramSelector = ({
       try {
         const response = await createCart(instituteCourseSummaryId, selectedProgram, session.accessToken);
         if (response) {
+          localStorage.setItem('totalSavedMoney', JSON.stringify(response.data.cart.total_discount_amount));
           setShowSuccessModal(true);
           refetch();
           // Auto close after 3 seconds

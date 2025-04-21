@@ -9,6 +9,7 @@ import styles from "../styles/base/desktopMode.module.scss";
 import { QRCodeSVG } from "qrcode.react";
 import { StateProvider } from "@/context/StateContext";
 import { Providers } from "../app/providers";
+import { AddedCollegesProvider } from "@/context/AddedCollegesContext";
 
 
 
@@ -60,9 +61,11 @@ export default function RootLayout({
 
             <Providers>
             <StateProvider>
+              <AddedCollegesProvider>
               <CourseProvider>
                 {children}
               </CourseProvider>
+              </AddedCollegesProvider>
             </StateProvider>
             </Providers>
           </div>

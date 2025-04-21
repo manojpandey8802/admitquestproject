@@ -10,43 +10,31 @@ import Summary from "./components/summary/Summary";
 import { useApplications } from "@/hooks/useApplications";
 import { useSession } from "next-auth/react";  
 import { removeApplication } from "@/api/services/removeApplication";
-
+import BackButton from "../../components/BackButton/BackButton";
+import { useAddedColleges } from "@/context/AddedCollegesContext";
 
 
 const ApplicationCart = () => {
   const { data: session} = useSession();
   const { applicationsData, refetch } = useApplications(session?.accessToken || "");
+  const { addedColleges } = useAddedColleges();
 
-console.log(`applicationsData`, applicationsData)
 
 const handleRemoveApplication = async (applicationId: number) => {
   try {
-    console.log('Removing application:', applicationId); // Debug log
     const response = await removeApplication(applicationId, session?.accessToken || "");
-    console.log('Remove response:', response); // Debug log
-    
-    // Wait for the refetch to complete
+    console.log(`response`, response)
     await refetch();
-    console.log('Data after refetch:', applicationsData); // Debug log
   } catch (error) {
     console.error('Error removing application:', error);
   }
 };  
 
-
-
   return (
     <>
       <div className={styles.topHeader}>
         <div className={styles.applicationCartHeader}>
-          <Link href="/start-application" className="backButton">
-            <Image
-              src="./icons/backButton.svg"
-              alt="Back to Course page"
-              width={24}
-              height={24}
-            />
-          </Link>
+          <BackButton />
           <span>Application Form</span>
         </div>
 
@@ -60,6 +48,8 @@ const handleRemoveApplication = async (applicationId: number) => {
           />
         </Link>
       </div>
+      {addedColleges && addedColleges.length > 0 ? (
+        <>
       <div className={styles.scrollableContainer}>
       <div id={styles.applicationCartWrapper}>
       {applicationsData && <Cart onRemove={handleRemoveApplication} applicationsData={applicationsData} />}
@@ -71,6 +61,10 @@ const handleRemoveApplication = async (applicationId: number) => {
      <div className={styles.previewCartButton}>
       <Link href="/application-cart/preview">Preview my Application <Image src={arrowRightIcon} alt="arrow right" width={20} height={20} /></Link>
      </div>
+    </>
+     ) : (
+      <div className={styles.noApplications}>No applications found</div>
+     )}
     </>
   );
 };
