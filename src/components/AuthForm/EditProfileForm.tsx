@@ -44,7 +44,11 @@ export default function EditProfileForm({
     const nameChanged = fullName.trim() !== initialFullName.trim();
     const emailChanged = email.trim() !== initialEmail.trim();
     const courseChanged = selectedCourse?.id !== initialCourseId;
-    return nameChanged || emailChanged || courseChanged;
+
+    const allFieldsFilled = fullName.trim() !== "" && email.trim() !== "" && !!selectedCourse?.id;
+
+    return allFieldsFilled && (nameChanged || emailChanged || courseChanged);
+
   };
     const [errors, setErrors] = useState<{
     fullName?: string;
@@ -274,7 +278,7 @@ export default function EditProfileForm({
             type="submit"
             className={style.EditsubmitButton}
             onClick={handleSubmit}
-            disabled={loading || !fullName.trim() || !email.trim() || !isFormChanged()}
+            disabled={loading || !isFormChanged()}
           >
             Done
           </button>

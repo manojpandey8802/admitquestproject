@@ -41,7 +41,7 @@ max-width: inherit !important;
     
   
     @include mixins.mobile {
-      min-height: 100vh; // full height on mobile also
+      min-height: 85vh; // full height on mobile also
     }
   
     &::before {
@@ -99,7 +99,7 @@ max-width: inherit !important;
         .newapplication {
           @include mixins.button();
           position: absolute;
-          top: 400px
+          top: 360px
           
         }
       }

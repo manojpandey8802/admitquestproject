@@ -8,20 +8,21 @@ import  style  from "../../app/(User Dashboard)/profile/component/profile.module
 import Link from "next/link";
 import animationadd from "../../../public/images/Add.json";
 import dynamic from "next/dynamic";
+import {useSession } from "next-auth/react"; 
 const DynamicLottie = dynamic(() => import("lottie-react"), { ssr: false });
+
 
 
 export default function ProfilePage() {
   const { user, loading } = useUser();
   const router = useRouter();
+  const {status} = useSession();
 
 
   
 
   useEffect(() => {
     if (loading) return; // Wait for loading to complete
-
-    console.log("Full User Object:", user); // Debugging log
 
     if (!user) {
       console.warn("User data is null. Redirecting to login...");
@@ -58,15 +59,15 @@ export default function ProfilePage() {
   return (
     <>
        <div className={style.topHeader}>
-       {user?.mobile && (
+        <Link href={status === "authenticated" ? "/profile" : "/login"}>
           <Image
-            src="/icons/profileIcon.svg"
-            alt="Admit Quest"
-            width={40}
-            height={40}
+            src="./icons/userIcon.svg"
+            alt="user Icon"
+            width={32}
+            height={32}
             priority
           />
-        )}
+        </Link>
         <Image
           src="./icons/horizontalLogo.svg"
           alt="Admit Quest"
