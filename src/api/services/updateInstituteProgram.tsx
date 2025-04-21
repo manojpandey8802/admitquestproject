@@ -1,7 +1,7 @@
 import fetchClient from '../utils/fetchClient';
 
 export const updateInstituteProgram = async (
-  institute_course_summary_id: number, 
+  application_id: number,
   institute_program_id: number,
   token: string
 ) => {
@@ -17,7 +17,7 @@ export const updateInstituteProgram = async (
         'Authorization': `${token}`
       },
       body: JSON.stringify({
-        institute_course_summary_id,
+        application_id,
         institute_program_id
       })
     };

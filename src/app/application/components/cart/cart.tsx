@@ -1,6 +1,5 @@
 import styles from "../../applicationCart.module.scss";
 import Image from "next/image";
-import defaultImage from "../../../../../public/images/collegeDefaultLogo.svg";
 import removeIcon from "../../../../../public/icons/removeState.svg";
 import arrowRightIcon from "../../../../../public/icons/collegeCardArrow.svg";
 import infoIcon from "../../../../../public/icons/infoIcon.svg";
@@ -11,6 +10,8 @@ import removeApplicationArrow from "../../../../../public/icons/removeApplicatio
 import { getInstituteProgram } from "@/api/services/getInstituteProgram";
 import ProgramSelector from "@/app/colleges/components/programsSelector/ProgramSelector";
 import { useState } from "react";
+import Toaster from "@/components/toaster/Toaster";
+import greenCheck from "../../../../../public/icons/greenCheck.svg";
 
 interface ProgramData {
   count: number;
@@ -19,6 +20,7 @@ interface ProgramData {
     institute_program_id: number;
     name: string;
     institute_course_name: string;
+    id: number;
   }>;
 }
 
@@ -27,7 +29,9 @@ const Cart = ({ onRemove, applicationsData }: { onRemove: (applicationId: number
   const [institutePrograms, setInstitutePrograms] = useState<ProgramData>({ count: 0, list: [] });
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [selectedApplication, setSelectedApplication] = useState<Application | null>(null);
-  
+  const [showToaster, setShowToaster] = useState<boolean>(false);
+  // const [toasterMessage, setToasterMessage] = useState<{ text: string, spanText: string, isError: boolean }>({ text: "", spanText: "", isError: false });
+
 
   const fetchInstitutePrograms = async (instituteId: number, courseId: number) => {
     try {
@@ -132,11 +136,20 @@ const Cart = ({ onRemove, applicationsData }: { onRemove: (applicationId: number
         instituteCity={selectedApplication.institute.city_name.name} 
         instituteState={selectedApplication.institute.state_name.name} 
         instituteCourseSummaryId={selectedApplication.institute_course_summary.id} 
-        courseName={selectedApplication.institute_program.institute_course_name}
+        courseName={selectedApplication?.course.short_name}
         savedMoney={null}
         buttonType="updateProgram"
+        applicationId={selectedApplication.id}
       />
     )}
+
+    <Toaster
+      showToaster={showToaster}
+      image={greenCheck}
+      text={`Program Updated`}
+      spanText={`You’ve successfully updated the preferred program for the college.`}
+      onClose={() => setShowToaster(false)}
+    />
     </> 
   );
 };

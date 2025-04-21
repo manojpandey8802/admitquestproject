@@ -24,6 +24,7 @@ interface ProgramSelectorProps {
       institute_program_id: number;
       name: string;
       institute_course_name: string;
+      id: number;
     }>;
   };
   instituteLogo: string;
@@ -34,6 +35,7 @@ interface ProgramSelectorProps {
   courseName: string;
   savedMoney: number | null;
   buttonType: "addApplication" | "updateProgram";
+  applicationId: number | null;
 }
 
 const ProgramSelector = ({
@@ -48,6 +50,7 @@ const ProgramSelector = ({
   instituteCourseSummaryId,
   savedMoney,
   buttonType,
+  applicationId,
 }: ProgramSelectorProps) => {
   const [selectedProgram, setSelectedProgram] = useState<number | null>(null);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
@@ -61,11 +64,13 @@ const ProgramSelector = ({
   };
 
   const handleUpdateInstituteProgram = async () => {
-    if (selectedProgram && session?.accessToken) {
+    if (selectedProgram && session?.accessToken && applicationId !== null) {
       try {
-        const response = await updateInstituteProgram(instituteCourseSummaryId, selectedProgram, session.accessToken);
+        const response = await updateInstituteProgram(applicationId, selectedProgram, session.accessToken);
         if (response) {
+          console.log(`response`, response)
           refetch();
+          onClose(true);
         }
       } catch (error) {
         console.error('Error updating institute program:', error);
@@ -149,8 +154,8 @@ const ProgramSelector = ({
                     type="radio"
                     name="programName"
                     id={`programName-${index}`}
-                    value={course.institute_program_id}
-                    onChange={() => handleProgramSelect(course.institute_program_id)}
+                    value={ buttonType === "addApplication" ? course.institute_program_id : course.id }
+                    onChange={() => handleProgramSelect(course.institute_program_id || course.id)}
                   />
                 </div>
               ))}
