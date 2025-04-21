@@ -16,7 +16,7 @@ import ClientRouteTracker from "../../../app/ClientRouteTracker";
 
 export default function EditProfilePage() {
   const { user} = useUser();
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const router = useRouter();
   const token = session?.accessToken;
 
@@ -35,7 +35,7 @@ export default function EditProfilePage() {
 
   useEffect(() => {
     if (loading) return;
-    if (!user || !user.mobile) {
+    if (status === "authenticated") {
       router.push("/login");
     }
   }, [user, loading, router]);

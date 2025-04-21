@@ -14,7 +14,6 @@ const LogoutButton = ({ showText = true, showIcon = true }) => {
   if (status !== "authenticated") return null;
 
   const handleLogout = async () => {
-    alert("sdlk")
     setIsLoggingOut(true); // Show animation
     localStorage.removeItem("user_mobile");
 
@@ -35,7 +34,7 @@ const LogoutButton = ({ showText = true, showIcon = true }) => {
       ) : (
         <div 
           onClick={handleLogout} 
-          style={{ display: "flex", alignItems: "center", cursor: "pointer", gap: "8px" }}
+          style={{ display: "flex", alignItems: "center", cursor: "pointer", gap: "8px", width: "100%" }}
         >
           {showIcon && (
             <Image
