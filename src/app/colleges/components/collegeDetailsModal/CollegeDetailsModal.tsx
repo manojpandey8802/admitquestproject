@@ -416,7 +416,8 @@ const CollegeDetailsModal = ({
           count: collegeCardData.programs.count,
           list: collegeCardData.programs.list.map(program => ({
             ...program,
-            institute_course_name: program.name
+            institute_course_name: program.name,
+            id: program.institute_program_id
           }))
         }}
         instituteName={collegeCardData.name}
@@ -430,6 +431,8 @@ const CollegeDetailsModal = ({
         instituteState={collegeCardData.state_name.name}
         instituteCourseSummaryId={collegeCardData.courseSummaries[0].id}
         savedMoney={collegeCardData.courseSummaries[0].total_amount - collegeCardData.courseSummaries[0].final_amount}
+        buttonType="addApplication"
+        applicationId={null}
       />
 
         {isModalOpen && (
