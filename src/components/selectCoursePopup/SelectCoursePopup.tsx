@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Course } from "../selectCoursePopup/selectCourse";
 import styles from "./selectCoursePopup.module.scss";
 import BackButton from "../BackButton/BackButton";
-import {usePathname } from "next/navigation";
+
 
 interface SelectCoursePopupProps {
   isOpen: boolean;
@@ -21,7 +21,6 @@ const SelectCoursePopup: React.FC<SelectCoursePopupProps> = ({
 }) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [filteredCourses, setFilteredCourses] = useState<Course[]>([]);
-  const pathname = usePathname();
 
 
   useEffect(() => {
@@ -36,6 +35,8 @@ const SelectCoursePopup: React.FC<SelectCoursePopupProps> = ({
   }, [searchTerm, courses]);
 
   if (!isOpen) return null;
+
+
   return (
     <div className={styles.modalOverlay}>
       <div className={styles.modalContent}>
