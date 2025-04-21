@@ -29,9 +29,9 @@ const Cart = ({ onRemove, applicationsData }: { onRemove: (applicationId: number
   const [selectedApplication, setSelectedApplication] = useState<Application | null>(null);
   
 
-  const fetchInstitutePrograms = async (instituteId: number) => {
+  const fetchInstitutePrograms = async (instituteId: number, courseId: number) => {
     try {
-      const response = await getInstituteProgram(instituteId);
+      const response = await getInstituteProgram(instituteId, courseId);
       setInstitutePrograms({
         count: response.data.length || 0,
         list: response.data
@@ -44,7 +44,7 @@ const Cart = ({ onRemove, applicationsData }: { onRemove: (applicationId: number
   const handleProgramClick = async (application: Application) => {
     setSelectedApplication(application);
     setIsModalOpen(true);
-    await fetchInstitutePrograms(application.institute.id);
+    await fetchInstitutePrograms(application.institute.id, application.course.id);
   };
 
   const handleCloseModal = () => {

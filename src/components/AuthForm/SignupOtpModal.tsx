@@ -57,6 +57,8 @@ export default function SignupOtpModal({
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isResendDisabled, setIsResendDisabled] = useState(false);
+  const redirectUrl = localStorage.getItem("redirectAfterProfile") || "/";
+
 
   useEffect(() => {
     if (error) {
@@ -93,7 +95,7 @@ export default function SignupOtpModal({
       if (response.success) {
         setVerified(true);
         localStorage.removeItem("user_mobile");
-        router.push("/profile");
+        router.push(redirectUrl);
       } else {
         
         setError("Failed to complete profile. Please try again.");
@@ -105,7 +107,7 @@ export default function SignupOtpModal({
       setLoading(false);
       setIsSubmitting(false); // reset submission flag
     }
-  }, [profileData, router]);
+  }, [profileData, router, redirectUrl]);
 
   useEffect(() => {
     if (isSubmitting) {
@@ -261,6 +263,7 @@ export default function SignupOtpModal({
 
     try {
       await resendOtp({ mobile: storedMobile });
+      setOtp(["", "", "", ""]);
 
       setIsResendDisabled(true);
       setTimer(60); // Start countdown
@@ -289,7 +292,7 @@ export default function SignupOtpModal({
 
   const handleBackClick = () => {
     if (step === 3) {
-      router.push("/"); // Redirect to homepage
+      router.push(redirectUrl); // Redirect to homepage
     } else if (step === 2) {
       setMobile("");  
       setError("");  
@@ -397,7 +400,7 @@ export default function SignupOtpModal({
                         className={style.resendButton}
                         style={{ cursor: "pointer" }}
                       >
-                        Resend OTP
+                        Resend
                       </span>
                     </p>
 

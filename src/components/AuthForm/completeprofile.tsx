@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from "react";
+import { useState  } from "react";
 import SelectCoursePopup from "../../components/selectCoursePopup/SelectCoursePopup";
 import { Course } from "../../components/selectCoursePopup/selectCourse";
 import { useCourse } from "@/context/CourseContext";
@@ -157,13 +157,6 @@ export default function CompleteProfileModal({
         )}
         {errors.course && <p className={style.errorMessage}>{errors.course}</p>}
 
-        <SelectCoursePopup
-          isOpen={isModalOpen}
-          onClose={handleCloseModal}
-          onCourseSelect={handleCourseSelect}
-          selectedCourse={selectedCourse}
-          courses={courses}
-        />
 
 
       </div>
@@ -176,6 +169,15 @@ export default function CompleteProfileModal({
       >
         {loading ? "Completing..." : "Complete my Profile"}
       </button>
+
+
+      <SelectCoursePopup
+          isOpen={isModalOpen}
+          onClose={handleCloseModal}
+          onCourseSelect={handleCourseSelect}
+          selectedCourse={selectedCourse}
+          courses={courses}
+        />
     </>
   );
 }

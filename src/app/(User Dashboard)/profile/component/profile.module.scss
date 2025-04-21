@@ -36,74 +36,76 @@ max-width: inherit !important;
   .profilewrapper {
     padding: 16px;
     position: relative;
-    height: 600px;
+    min-height: 100%; // full screen height by default
     border-bottom: 5px solid #7d1d38;
-
-    @include mixins.mobile{
-        height: 100vh;
-      
-     }
+    
+  
+    @include mixins.mobile {
+      min-height: 85vh; // full height on mobile also
+    }
   
     &::before {
       content: '';
       position: absolute;
       bottom: 0;
       right: 0;
-      width: 152.999px;
-      height: 152.998px;
-      background-image: url('../../../../../public/images/profilebottom.svg');
+      width: 145px;
+      height: 140px;
+      background-image: url('../../../../../public/images/authhomepage.svg');
       background-repeat: no-repeat;
-      background-size: cover;
+      background-size: 100% 100%;
       background-position: bottom;
       z-index: 1;
     }
-
+  
     > * {
       position: relative;
       z-index: 2;
     }
 
-    h2{
+    .profileheading{   h2 {
       @include mixins.font(24px);
       padding-top: 12px;
       color: #fff;
     }
-
-    .profilename{
+  
+    .profilename {
       @include mixins.font(14px);
       color: #fff;
     }
-
-
-    .profileLink{
-      p{
+  
+    .profileLink {
+      p {
         @include mixins.font(12px);
         padding-top: 12px;
         color: #fff;
       }
-  
     }
-
-
-    .profilemidwrapper{
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 100%;
-      flex-direction: column;
-      .newapplication_wrap{
-        .newapplication {
-          @include mixins.button();
-         }
-      }
-  
 
     }
   
  
+  
+    .profilemidwrapper {
 
   
+      .newapplication_wrap {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100%; // ensures inner content fills wrapper
+        flex-direction: column;
+        position: relative;
+        .newapplication {
+          @include mixins.button();
+          position: absolute;
+          top: 360px
+          
+        }
+      }
+    }
   }
+  
 
   .profileedit_wrap {
     position: relative; // Keep the wrapper positioned for relative reference
@@ -210,6 +212,7 @@ max-width: inherit !important;
       display: flex;
       align-items: center;
       gap: 16px;
+      width: 100%;
 
       p{
         @include mixins.font(14px);
