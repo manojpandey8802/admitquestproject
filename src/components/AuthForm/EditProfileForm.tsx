@@ -173,7 +173,6 @@ export default function EditProfileForm({
           <BackButton onClick={handleformCloseModal} />
           <h3>Edit Profile Information</h3>
         </div>
-
         {isSuccess ? (
             <div className={`${style.sucesstoast} ${style.show}`}>
              <Image src={SuccessIcon} alt="Error" className={style.warningIcon} />
