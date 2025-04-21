@@ -264,13 +264,7 @@ export default function EditProfileForm({
                 <p className={style.errorMessage}>{errors.course}</p>
               </>
             )}
-            <SelectCoursePopup
-              isOpen={isModalOpen}
-              onClose={handleCloseModal}
-              onCourseSelect={handleCourseSelect}
-              selectedCourse={selectedCourse}
-              courses={courses}
-            />
+          
           </div>
           
 
@@ -286,6 +280,13 @@ export default function EditProfileForm({
       </div>
     </div>
 
+    <SelectCoursePopup
+              isOpen={isModalOpen}
+              onClose={handleCloseModal}
+              onCourseSelect={handleCourseSelect}
+              selectedCourse={selectedCourse}
+              courses={courses}
+            />
     </>
 
     

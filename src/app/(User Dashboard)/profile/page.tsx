@@ -38,7 +38,7 @@ export default function EditProfilePage() {
     if (status === "authenticated") {
       router.push("/login");
     }
-  }, [user, loading, router]);
+  }, [user, loading, router, status]);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

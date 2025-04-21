@@ -11,14 +11,13 @@
     display: flex;
     justify-content: center;
     align-items: center;
+    z-index: 99;
   
     @include mixins.desktop {
       border-radius: 16px;
       position: absolute;
-  
-      &.completeprofilecourse {
-        position: fixed;
-      }
+         z-index: 99;
+
     }
   }
   
