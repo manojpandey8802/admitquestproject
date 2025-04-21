@@ -21,7 +21,7 @@ export default function ProfilePage() {
 
   useEffect(() => {
     fetchUser(); // explicitly fetch on page load
-  }, []);
+  }, [fetchUser]);
 
   useEffect(() => {
     if (loading) return; // Wait for loading to complete

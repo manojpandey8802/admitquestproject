@@ -19,7 +19,7 @@ import CONFIG from "@/config";
 export default function EditProfilePage() {
   const { user, fetchUser } = useUser();
 
-  const { data: session, status } = useSession();
+  const { data: session } = useSession();
   const router = useRouter();
   const token = session?.accessToken;
 
@@ -42,7 +42,7 @@ export default function EditProfilePage() {
 
   useEffect(() => {
     fetchUser(); // This triggers your API call on page load
-  }, []);
+  }, [fetchUser]);
 
   // useEffect(() => {
   //   if (loading) return;

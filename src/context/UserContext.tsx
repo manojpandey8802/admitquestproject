@@ -76,7 +76,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     fetchUser();
-  }, [status, session]);
+  }, [status, session, fetchUser]);
 
   return (
     <UserContext.Provider value={{ user, loading, fetchUser, setUser }}>
