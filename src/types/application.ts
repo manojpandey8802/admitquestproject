@@ -1,7 +1,6 @@
 export interface Cart {
  
         application_discount_amount: number;
-        coupon: string | null;
         coupon_id: string | null;
         created_at: string;
         deleted_at: string | null;
@@ -17,6 +16,16 @@ export interface Cart {
         total_discount_amount: number;
         total_platform_fees: number;
         updated_at: string;
+        coupon: {
+            capping: string;
+            code: string;
+            discount: string;
+            id: number;
+            status: string;
+            type: string | null;
+            type_discount: string;
+            type_id: string | null;
+        }
 }
 
 

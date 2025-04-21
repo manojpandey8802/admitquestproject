@@ -1,12 +1,40 @@
 "use client";
 import styles from "../../applicationCart.module.scss";
 import BackButton from "../../../../components/BackButton/BackButton";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import arrowRightIcon from "../../../../../public/icons/collegeCardArrow.svg";
 import Image from "next/image";
-import couponInfo from "../../../../../public/icons/couponInfo.svg";
+import { getCoupon, applyCoupon, removeCoupon } from "@/api/services/coupon";
+import { useSession } from "next-auth/react";
+import { useApplications } from "@/hooks/useApplications";
+import greenCheck from "../../../../../public/icons/greenCheck.svg";
+import Toaster from "../../../../components/toaster/Toaster";
+import Summary from "../summary/Summary";
+interface Coupon {
+  id: number;
+  code: string;
+  discount: number;
+  type: string;
+  min_amount: number;
+  max_discount: number;
+  type_discount: string;
+}
+
 const Coupon = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [coupons, setCoupons] = useState<Coupon[]>([]);
+  const { data: session } = useSession();
+  const { applicationsData, refetch } = useApplications(
+    session?.accessToken || ""
+  );
+  const [activeCoupon, setActiveCoupon] = useState<string | null>(null);
+  const [selectedCoupon, setSelectedCoupon] = useState<string>("");
+  const [showToaster, setShowToaster] = useState(false);
+  const [toasterMessage, setToasterMessage] = useState({
+    text: "",
+    spanText: "",
+    isError: false,
+  });
 
   const handleCloseModal = () => {
     setIsOpen(false);
@@ -16,22 +44,133 @@ const Coupon = () => {
     setIsOpen(true);
   };
 
+  useEffect(() => {
+    const fetchCoupons = async () => {
+      const response = await getCoupon(session?.accessToken || "");
+      setCoupons(response.data);
+      console.log(response);
+    };
+    fetchCoupons();
+  }, [session?.accessToken]);
+
+  const handleApplyCoupon = async (couponCode: string) => {
+    try {
+      const response = await applyCoupon(
+        session?.accessToken || "",
+        couponCode
+      );
+      if (response.data.cart.coupon_id) {
+        setToasterMessage({
+          text: "Coupon Applied",
+          spanText: `${response.data.cart.coupon?.code} applied successfully`,
+          isError: false,
+        });
+        setShowToaster(true);
+      }
+      await refetch();
+      setIsOpen(false);
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        setToasterMessage({
+          text: "Error",
+          spanText: error.message || "Failed to apply coupon",
+          isError: true,
+        });
+        setShowToaster(true);
+      }
+    }
+  };
+
+  const handleRemoveCoupon = async () => {
+    try {
+      await removeCoupon(session?.accessToken || "");
+      await refetch();
+      setToasterMessage({
+        text: "Success",
+        spanText: "Coupon removed successfully",
+        isError: false,
+      });
+      setShowToaster(true);
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        setToasterMessage({
+          text: "Error",
+          spanText: error.message || "Failed to remove coupon",
+          isError: true,
+        });
+        setShowToaster(true);
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (applicationsData) {
+      setActiveCoupon(applicationsData.cart.coupon_id);
+    }
+  }, [applicationsData]);
+
   return (
     <>
-      <div id={styles.couponWrapper} onClick={handleOpenModal}>
-        <div className={styles.couponNameAndMoney}>
-          <p>Save ₹350 with SCHOLARSHIP499</p>
-          <button>
-            View all Coupons
-            <Image
-              src={arrowRightIcon}
-              alt="arrow right"
-              width={20}
-              height={20}
-            />
-          </button>
-        </div>
-        <button className={styles.couponCodeSelector}>Apply</button>
+      <div id={styles.couponWrapper}>
+        {coupons && coupons.length > 0 ? (
+          <>
+            {applicationsData?.cart.coupon_id ? (
+              <>
+                <div className={styles.couponNameAndMoney}>
+                  <p>{applicationsData?.cart.coupon.code}</p>
+                  <button onClick={handleOpenModal}>
+                    View all Coupons
+                    <Image
+                      src={arrowRightIcon}
+                      alt="arrow right"
+                      width={20}
+                      height={20}
+                    />
+                  </button>
+                </div>
+                <button
+                  className={styles.couponCodeSelector}
+                  onClick={() => handleRemoveCoupon()}
+                >
+                  Remove
+                </button>
+              </>
+            ) : (
+              <>
+                <div className={styles.couponNameAndMoney}>
+                  <p>
+                    Save ₹{coupons[0]?.discount} with {coupons[0]?.code}
+                  </p>
+                  <button onClick={handleOpenModal}>
+                    View all Coupons
+                    <Image
+                      src={arrowRightIcon}
+                      alt="arrow right"
+                      width={20}
+                      height={20}
+                    />
+                  </button>
+                </div>
+                <button
+                  className={styles.couponCodeSelector}
+                  onClick={() => handleApplyCoupon(coupons[0]?.code || "")}
+                >
+                  Apply
+                </button>
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            <p>Have a Coupon?</p>
+            <button
+              className={styles.couponCodeSelector}
+              onClick={handleOpenModal}
+            >
+              View Coupons
+            </button>
+          </>
+        )}
       </div>
 
       {isOpen && (
@@ -42,39 +181,82 @@ const Coupon = () => {
               <p>Coupons</p>
             </div>
             <div className={styles.couponInputBox}>
-              <input type="text" placeholder="Coupon Code" />
-              <button>Apply</button>
+              <input type="text" placeholder="Coupon Code" id="couponInput" />
+              <button
+                onClick={() =>
+                  handleApplyCoupon(
+                    (
+                      document.getElementById(
+                        "couponInput"
+                      ) as HTMLInputElement
+                    )?.value || ""
+                  )
+                }
+              >
+                Apply
+              </button>
             </div>
             <div className={styles.couponListParent}>
               <p className={styles.couponListTitle}>Available Coupons</p>
               <div className={styles.couponListDiv}>
-                <div className={styles.couponItem}>
-                  <div className={styles.couponName}>
-                    <label htmlFor="coupon1">
-                      <p className={styles.couponNameText}>
-                        SCHOLARSHIP499
-                        <Image
-                          src={couponInfo}
-                          alt="coupon info"
-                          width={12}
-                          height={12}
-                          onClick={handleOpenModal}
-                        />
+                {coupons.map((coupon) => (
+                  <div className={styles.couponItem} key={coupon.id}>
+                    <label htmlFor={`coupon${coupon.id}`}>
+                      <p
+                        className={`${styles.couponNameText} ${
+                          activeCoupon == String(coupon.id)
+                            ? styles.couponApplied
+                            : ""
+                        }`}
+                      >
+                        {coupon.code}
                       </p>
-                      <p className={styles.couponDescription}>Flat Rs 499 off</p>
+                      <p className={styles.couponDescription}>
+                        {coupon.type_discount} {coupon.discount} off
+                      </p>
                     </label>
+
+                    {activeCoupon == String(coupon.id) ? (
+                      <p className={styles.couponApplied}>
+                        <Image
+                          src={greenCheck}
+                          alt="green check"
+                          width={14}
+                          height={14}
+                        />
+                        Applied
+                      </p>
+                    ) : (
+                      <input
+                        type="radio"
+                        id={`coupon${coupon.id}`}
+                        name="coupon"
+                        value={coupon.code}
+                        onChange={(e) => setSelectedCoupon(e.target.value)}
+                      />
+                    )}
                   </div>
-                  <input type="radio" id="coupon1" />
-                </div>
-                
+                ))}
               </div>
             </div>
             <div className={styles.couponApplyButton}>
-              <button>Apply Coupon</button>
+              <button onClick={() => handleApplyCoupon(selectedCoupon)}>
+                Apply Coupon
+              </button>
             </div>
           </div>
         </div>
       )}
+
+      {applicationsData && <Summary applicationsData={applicationsData} />}
+
+      <Toaster
+        showToaster={showToaster}
+        image={toasterMessage.isError ? greenCheck : greenCheck}
+        text={toasterMessage.text}
+        spanText={toasterMessage.spanText}
+        onClose={() => setShowToaster(false)}
+      />
     </>
   );
 };

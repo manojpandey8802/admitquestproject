@@ -32,7 +32,7 @@ const fetchClient = async (url: string, options: RequestInit = {}) => {
   }
 
   // If response has no content (e.g., 204 No Content), don't call response.json()
-  if (response.status === 204) return {};
+  // if (response.status === 204) return ;
 
   return response.json();
 };
