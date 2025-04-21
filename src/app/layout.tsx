@@ -12,6 +12,8 @@ import { Providers } from "../app/providers";
 import { AddedCollegesProvider } from "@/context/AddedCollegesContext";
 
 
+
+
 export const metadata: Metadata = {
   title: "Admit Quest",
   description: "Apply. Earn. Get Admitted",
@@ -55,6 +57,8 @@ export default function RootLayout({
 
           {/* Wrapping Providers and CourseProvider separately to avoid conflicts */}
           <div className={styles.desktopModeBorder}>
+        
+
             <Providers>
             <StateProvider>
               <AddedCollegesProvider>
