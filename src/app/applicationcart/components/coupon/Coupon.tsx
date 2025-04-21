@@ -1,12 +1,29 @@
 "use client";
 import styles from "../../applicationCart.module.scss";
 import BackButton from "../../../../components/BackButton/BackButton";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import arrowRightIcon from "../../../../../public/icons/collegeCardArrow.svg";
 import Image from "next/image";
 import couponInfo from "../../../../../public/icons/couponInfo.svg";
+import { getCoupon } from "@/api/services/coupon";
+import { useSession } from "next-auth/react";
+
+interface Coupon {
+  id: number;
+  code: string;
+  discount: number;
+  type: string;
+  min_amount: number;
+  max_discount: number;
+}
+
 const Coupon = () => {
-  const [isOpen, setIsOpen] = useState(false);
+const [isOpen, setIsOpen] = useState(false);
+const [coupons, setCoupons] = useState<Coupon[]>([]);
+const { data: session} = useSession();
+
+
+console.log(`coupons`, coupons);
 
   const handleCloseModal = () => {
     setIsOpen(false);
@@ -15,6 +32,15 @@ const Coupon = () => {
   const handleOpenModal = () => {
     setIsOpen(true);
   };
+
+  useEffect(() => {
+    const fetchCoupons = async () => {
+      const response = await getCoupon(session?.accessToken || "");
+      setCoupons(response);
+      console.log(response);
+    };
+    fetchCoupons();
+  }, [session?.accessToken]);
 
   return (
     <>
