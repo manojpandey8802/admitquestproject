@@ -36,11 +36,8 @@ const SelectCoursePopup: React.FC<SelectCoursePopupProps> = ({
   }, [searchTerm, courses]);
 
   if (!isOpen) return null;
-  const overlayClass = `${styles.modalOverlay} ${pathname === "/completeprofile" ? styles.completeprofilecourse : ""}`;
-
-  console.log("pvelayskj", overlayClass)
   return (
-    <div className={overlayClass}>
+    <div className={styles.modalOverlay}>
       <div className={styles.modalContent}>
         <div className={styles.topHeader}>
           <BackButton onClick={onClose} />

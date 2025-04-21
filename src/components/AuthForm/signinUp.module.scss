@@ -58,21 +58,16 @@
   height: 100%;
   box-shadow: 0px -4px 16px 0px rgba(0, 0, 0, 0.8);
   border-radius: 24px 24px 0px 0px;
-  background: #111;
+  background-color: #111;;
   padding: 16px;
   text-align: center;
   animation-fill-mode: forwards;
-
- 
-
   &.active {
     animation: slideUp 0.4s ease-out forwards;
   }
-
   &.closing {
     animation: slideDown 0.4s ease-out forwards;
   }
-
     
 
 }
@@ -237,6 +232,11 @@
       }
       &:read-only {
         color: #727272;
+        background: #3E3E3E;
+      }
+
+      &::placeholder{
+        color: #fff
       }
     }
 
