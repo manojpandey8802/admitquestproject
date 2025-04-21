@@ -36,7 +36,7 @@ console.log(`coupons`, coupons);
   useEffect(() => {
     const fetchCoupons = async () => {
       const response = await getCoupon(session?.accessToken || "");
-      setCoupons(response);
+      setCoupons(response.data);
       console.log(response);
     };
     fetchCoupons();
@@ -74,11 +74,12 @@ console.log(`coupons`, coupons);
             <div className={styles.couponListParent}>
               <p className={styles.couponListTitle}>Available Coupons</p>
               <div className={styles.couponListDiv}>
-                <div className={styles.couponItem}>
-                  <div className={styles.couponName}>
-                    <label htmlFor="coupon1">
+                {coupons.map((coupon) => (
+                  <div className={styles.couponItem} key={coupon.id}>
+                    <div className={styles.couponName}>
+                      <label htmlFor={`coupon${coupon.id}`}>
                       <p className={styles.couponNameText}>
-                        SCHOLARSHIP499
+                        {coupon.code}
                         <Image
                           src={couponInfo}
                           alt="coupon info"
@@ -87,11 +88,13 @@ console.log(`coupons`, coupons);
                           onClick={handleOpenModal}
                         />
                       </p>
-                      <p className={styles.couponDescription}>Flat Rs 499 off</p>
+                      <p className={styles.couponDescription}>{coupon.discount} off</p>
                     </label>
                   </div>
-                  <input type="radio" id="coupon1" />
+                  <input type="radio" id={`coupon${coupon.id}`} />
                 </div>
+                ))}
+                
                 
               </div>
             </div>
