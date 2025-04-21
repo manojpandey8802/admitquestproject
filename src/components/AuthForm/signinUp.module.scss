@@ -163,6 +163,9 @@
 
   .form{
   padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   .inputWrapper {
     display: flex;
     flex-direction: column;
@@ -192,7 +195,7 @@
       .otpinputwrap{
         display: flex;
         gap: 20px; /* Adjust gap size */
-        padding-top:32px;
+        padding-top:16px;
         .otpInput{
             display: inline-block;
             @include mixins.input($padding: 16px 10px, $bg-color: #F7F8F9, $text-color : #000, $font-size: 22px);

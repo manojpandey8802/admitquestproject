@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import style from "../AuthForm/signinUp.module.scss";
 import { Errorcross } from "@/constants/images";
 import Image from "next/image";
@@ -29,6 +29,13 @@ export default function LoginForm({ mobile, setMobile, error, setError, handleSu
     setMobile(""); 
     setError("");  
   };
+
+  useEffect(() => {
+    if (!localStorage.getItem("redirectAfterProfile")) {
+      const currentUrl = window.location.pathname + window.location.search;
+      localStorage.setItem("redirectAfterProfile", currentUrl);
+    }
+  }, []);
   
 
 

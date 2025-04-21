@@ -13,6 +13,9 @@ import ProgramSelector from "../programsSelector/ProgramSelector";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import rightCheckIcon from "../../../../../public/icons/rightCheck.svg";
+import SignupOtpModal from "../../../../components/AuthForm/SignupOtpModal";
+import ClientRouteTracker from "../../../../app/ClientRouteTracker";
+
 interface localStorageCourse {
   display_name: string;
   id: number;
@@ -29,9 +32,12 @@ const CollegeDetailsModal = ({
   const [localStoredCourse, setLocalStoredCourse] = useState<number | null>(null);
   const [isProgramModalOpen, setIsProgramModalOpen] = useState(false);
   const [isApplicationAdded, setIsApplicationAdded] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const course = useCourse();
   const courseID = course.selectedCourse?.id;
   const { status } = useSession();
+  const handleOpenModal = () => setIsModalOpen(true);
+  const handleCloseModal = () => setIsModalOpen(false);
 
 
   // Check if college is already added to application form
@@ -261,7 +267,7 @@ const CollegeDetailsModal = ({
                 )}
               </>
             ) : (
-              <Link href="/login">
+              <Link href="#" onClick={handleOpenModal}>
                 <Image
                   alt="Application Button"
                   src={addApplicationIcon}
@@ -271,6 +277,8 @@ const CollegeDetailsModal = ({
                 />
                 Application Form
               </Link>
+
+              
             )}
           </div>
         </div>
@@ -423,6 +431,17 @@ const CollegeDetailsModal = ({
         instituteCourseSummaryId={collegeCardData.courseSummaries[0].id}
         savedMoney={collegeCardData.courseSummaries[0].total_amount - collegeCardData.courseSummaries[0].final_amount}
       />
+
+        {isModalOpen && (
+          <SignupOtpModal
+            mobile=""
+            step={1}
+            isOpen={isModalOpen}
+            onClose={handleCloseModal}
+          />
+        )}
+
+        <ClientRouteTracker />
     </>
   );
 };
