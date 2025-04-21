@@ -212,6 +212,7 @@ max-width: inherit !important;
       display: flex;
       align-items: center;
       gap: 16px;
+      width: 100%;
 
       p{
         @include mixins.font(14px);
