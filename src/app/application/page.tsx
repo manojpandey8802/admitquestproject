@@ -59,7 +59,7 @@ const handleRemoveApplication = async (applicationId: number) => {
      </div>
 
      <div className={styles.previewCartButton}>
-      <Link href="/application-cart/preview">Preview my Application <Image src={arrowRightIcon} alt="arrow right" width={20} height={20} /></Link>
+      <Link href="/application/preview">Preview my Application <Image src={arrowRightIcon} alt="arrow right" width={20} height={20} /></Link>
      </div>
     </>
      ) : (
