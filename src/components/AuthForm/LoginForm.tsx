@@ -3,7 +3,7 @@ import style from "../AuthForm/signinUp.module.scss";
 import { Errorcross } from "@/constants/images";
 import Image from "next/image";
 
-const countryCodes = [{ code: "+91" }, { code: "+1" }, { code: "+44" }, { code: "+61" }];
+const countryCodes = [{ code: "+91" }];
 
 interface LoginFormProps {
   mobile: string;

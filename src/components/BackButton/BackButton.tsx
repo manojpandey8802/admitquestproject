@@ -9,9 +9,11 @@ interface BackButtonProps {
     onClick?: () => void; // Optional: Custom click handler
     isModal?: boolean; // Optional: Indicates if the button is in a modal
     onCloseModal?: () => void; // Optional: Function to close the modal
+    className?: string; // Add this line
+
 }
 
-export default function BackButton({ onClick, isModal, onCloseModal }: BackButtonProps) {
+export default function BackButton({ onClick, isModal, onCloseModal, className }: BackButtonProps) {
     const router = useRouter();
 
     const handleClick = () => {
@@ -25,7 +27,7 @@ export default function BackButton({ onClick, isModal, onCloseModal }: BackButto
     };
 
     return (
-        <button  className={styles.backButton} onClick={handleClick}>
+        <button  className={`${styles.backButton} ${className}`} onClick={handleClick}>
           <Image
             src={BackIcon}
             alt="back button"

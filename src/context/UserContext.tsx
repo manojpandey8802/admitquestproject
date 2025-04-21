@@ -1,13 +1,13 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import React, { createContext, useContext, useState, useEffect,  useCallback, ReactNode } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { getUserProfile } from "@/api/services/auth";
 
 interface UserProfileData {
   admitted_institute_id?: number | null;
   course_id?: number | null;
-  course_name?:string | null
+  course_name?: string | null;
   created_at?: string;
   deleted_at?: string | null;
   email: string | null;
@@ -26,10 +26,11 @@ interface UserProfileData {
   status?: string;
   updated_at?: string;
 }
+
 interface UserContextType {
-  user: UserProfileData | null; // Direct user object
-  value?: string;
+  user: UserProfileData | null;
   loading: boolean;
+  fetchUser: () => Promise<void>;
   setUser?: (user: UserProfileData | null) => void;
 }
 
@@ -40,46 +41,46 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState<boolean>(true);
   const { data: session, status } = useSession();
 
-  useEffect(() => {
-    const fetchUser = async () => {
-      if (status === "loading") return;
-
-      if (!session || !("accessToken" in session)) {
-        console.warn("No session or access token. Signing out...");
-        await signOut({ redirect: false });
-        setLoading(false);
-        return;
-      }
-
-      try {
-        const accessToken = session.accessToken as string;
-        const response = await getUserProfile(accessToken);
-
-        console.log("API Response:", response);
-
-        if (response.success && response.data) {
-          const parsedUser = {
-            ...response.data,
-            id: typeof response.data.id === 'string' ? Number(response.data.id) : response.data.id, // Convert if it's a string
-          };
-          setUser(parsedUser);
-        } else {
-          setUser(null);
-        }
-        
-      } catch (error) {
-        console.error("Error fetching user profile:", error);
+  const fetchUser = useCallback(async () => {
+    if (status === "loading") return;
+  
+    if (status === "unauthenticated" || !session?.accessToken) {
+      console.warn("User is unauthenticated or access token is missing. Signing out...");
+      await signOut({ redirect: false });
+      setLoading(false);
+      return;
+    }
+    
+  
+    try {
+      const accessToken = session.accessToken as string;
+      const response = await getUserProfile(accessToken);
+  
+      console.log("API Response:", response);
+  
+      if (response.success && response.data) {
+        const parsedUser = {
+          ...response.data,
+          id: typeof response.data.id === "string" ? Number(response.data.id) : response.data.id,
+        };
+        setUser(parsedUser);
+      } else {
         setUser(null);
-      } finally {
-        setLoading(false);
       }
-    };
-
+    } catch (error) {
+      console.error("Error fetching user profile:", error);
+      setUser(null);
+    } finally {
+      setLoading(false);
+    }
+  }, [session, status]);
+  
+  useEffect(() => {
     fetchUser();
-  }, [status, session]);
+  }, [status, session, fetchUser]);
 
   return (
-    <UserContext.Provider value={{ user, loading }}>
+    <UserContext.Provider value={{ user, loading, fetchUser, setUser }}>
       {loading ? null : children}
     </UserContext.Provider>
   );
