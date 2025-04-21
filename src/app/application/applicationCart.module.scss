@@ -351,3 +351,41 @@
     }
 
 }
+
+
+// Preview Application Scss
+
+#previewApplication {
+    padding: 16px;
+
+    .previewApplicationHeader{
+        @include mixins.font(18px, 500);
+        color: #fff;
+        margin-bottom: 16px;
+
+    }
+
+    .previewApplicationBody{
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .previewApplicationDiv{
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        p{
+            @include mixins.font(14px, 700);
+            color: #fff;   
+        }
+
+        span{
+            @include mixins.font(12px, 700);
+            color: #fff;
+        }
+        
+    }
+}
+
