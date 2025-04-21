@@ -263,6 +263,7 @@ export default function SignupOtpModal({
 
     try {
       await resendOtp({ mobile: storedMobile });
+      setOtp(["", "", "", ""]);
 
       setIsResendDisabled(true);
       setTimer(60); // Start countdown
@@ -399,7 +400,7 @@ export default function SignupOtpModal({
                         className={style.resendButton}
                         style={{ cursor: "pointer" }}
                       >
-                        Resend OTP
+                        Resend
                       </span>
                     </p>
 

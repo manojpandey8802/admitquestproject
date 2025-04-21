@@ -211,9 +211,11 @@
     text-align: left;
     p {
       @include font(17px, 600);
+      color: #fff;
     }
     span {
       @include font(12px, 400);
+      color: #fff;
     }
   }
 

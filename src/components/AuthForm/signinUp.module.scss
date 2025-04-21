@@ -327,9 +327,11 @@
     left: 0px;
     right: 0px;
     bottom: 35px;
+    color: #fff;
     span{
          color: variables.$primaryBrands;
          cursor: pointer;
+         
     }
   }
   
@@ -375,8 +377,13 @@
 }
 
 
-.otpWarning{
+.otpWarning {
   @include mixins.warningMessage();
+
+  @include mixins.desktop {
+    @include mixins.warningMessage($top: 35%);
+}
+
 }
 
 .sucesstoast {
