@@ -23,9 +23,11 @@
         text-align: left;
         p {
           @include mixins.font(17px, 600);
+          color: #FFFFFF;
         }
         span {
           @include mixins.font(12px, 400);
+          color: #FFFFFF;
         }
       }
     

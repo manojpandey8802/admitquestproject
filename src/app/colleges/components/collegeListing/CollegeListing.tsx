@@ -88,7 +88,7 @@ const CollegeListing = ({
                 height={24}
               />
               {institute.courseSummaries[0].last_date_to_apply !== null && (
-                <p className={styles.lastDate}>Last date to apply 23rd Feb</p>
+                <p className={styles.lastDate}>Last date to apply {new Date(institute.courseSummaries[0].last_date_to_apply).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}</p>
               )}
             </div>
           ))}
