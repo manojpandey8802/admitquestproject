@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import React, { createContext, useContext, useState, useEffect,  useCallback, ReactNode } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { getUserProfile } from "@/api/services/auth";
 
@@ -41,22 +41,23 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState<boolean>(true);
   const { data: session, status } = useSession();
 
-  const fetchUser = async () => {
+  const fetchUser = useCallback(async () => {
     if (status === "loading") return;
-
-    if (!session || !("accessToken" in session)) {
-      console.warn("No session or access token. Signing out...");
+  
+    if (status === "unauthenticated" || !session?.accessToken) {
+      console.warn("User is unauthenticated or access token is missing. Signing out...");
       await signOut({ redirect: false });
       setLoading(false);
       return;
     }
-
+    
+  
     try {
       const accessToken = session.accessToken as string;
       const response = await getUserProfile(accessToken);
-
+  
       console.log("API Response:", response);
-
+  
       if (response.success && response.data) {
         const parsedUser = {
           ...response.data,
@@ -72,8 +73,8 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     } finally {
       setLoading(false);
     }
-  };
-
+  }, [session, status]);
+  
   useEffect(() => {
     fetchUser();
   }, [status, session, fetchUser]);

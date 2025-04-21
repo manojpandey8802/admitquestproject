@@ -162,4 +162,12 @@ a {
       color: #fff;
       text-align: center;
     }
+
+    svg {
+      width: 120px !important;
+      height: 120px !important;
+      text-align: center;
+      margin: 0 auto;
+      display: flex;
+  }
 }

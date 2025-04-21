@@ -50,4 +50,20 @@
         height: 750px;
         }
     }
+
+    .LogOutScreen{
+
+        @include mixins.desktop{
+            position: absolute;
+            z-index: 99;
+          }
+          h4{
+           font-size: 20px;
+           font-weight: 600;
+            color: #fff;
+            text-align: center;
+          }
+      
+         
+      }
   }

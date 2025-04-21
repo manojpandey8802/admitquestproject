@@ -16,7 +16,9 @@ import ClientRouteTracker from "../../../app/ClientRouteTracker";
 import CONFIG from "@/config";
 
 
-export default function EditProfilePage() {
+export default function ProfilePage() {
+
+  console.log("profilepagecalll")
   const { user, fetchUser } = useUser();
 
   const { data: session } = useSession();
