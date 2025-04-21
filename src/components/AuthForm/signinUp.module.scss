@@ -58,21 +58,16 @@
   height: 100%;
   box-shadow: 0px -4px 16px 0px rgba(0, 0, 0, 0.8);
   border-radius: 24px 24px 0px 0px;
-  background: #111;
+  background-color: #111;;
   padding: 16px;
   text-align: center;
   animation-fill-mode: forwards;
-
- 
-
   &.active {
     animation: slideUp 0.4s ease-out forwards;
   }
-
   &.closing {
     animation: slideDown 0.4s ease-out forwards;
   }
-
     
 
 }
@@ -163,6 +158,9 @@
 
   .form{
   padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   .inputWrapper {
     display: flex;
     flex-direction: column;
@@ -192,7 +190,7 @@
       .otpinputwrap{
         display: flex;
         gap: 20px; /* Adjust gap size */
-        padding-top:32px;
+        padding-top:16px;
         .otpInput{
             display: inline-block;
             @include mixins.input($padding: 16px 10px, $bg-color: #F7F8F9, $text-color : #000, $font-size: 22px);
@@ -234,6 +232,11 @@
       }
       &:read-only {
         color: #727272;
+        background: #3E3E3E;
+      }
+
+      &::placeholder{
+        color: #fff
       }
     }
 
@@ -324,9 +327,11 @@
     left: 0px;
     right: 0px;
     bottom: 35px;
+    color: #fff;
     span{
          color: variables.$primaryBrands;
          cursor: pointer;
+         
     }
   }
   
@@ -372,8 +377,13 @@
 }
 
 
-.otpWarning{
+.otpWarning {
   @include mixins.warningMessage();
+
+  @include mixins.desktop {
+    @include mixins.warningMessage($top: 35%);
+}
+
 }
 
 .sucesstoast {

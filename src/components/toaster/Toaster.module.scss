@@ -1,0 +1,44 @@
+@use "../../styles/utils/mixins";
+
+.toasterWrapper{
+    display: none;
+    padding: 12px 16px;
+    align-items: center;
+    gap: 16px;
+    border-radius: 8px;
+    background: #202020;
+    position: fixed;
+    width: 343px;
+    animation: warningAnimate 0.5s;
+    top: 20%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  
+    @include mixins.desktop {
+      position: absolute;
+      transform: translate(-50%, -50%);
+    }
+
+    .warningText {
+        text-align: left;
+        p {
+          @include mixins.font(17px, 600);
+        }
+        span {
+          @include mixins.font(12px, 400);
+        }
+      }
+    
+      &.show {
+        display: flex;
+      }
+    
+      @keyframes warningAnimate {
+        0% {
+          top: 0;
+        }
+        100% {
+          top: 20%;
+        }
+      }
+}

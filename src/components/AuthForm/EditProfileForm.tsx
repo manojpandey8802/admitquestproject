@@ -12,6 +12,8 @@ import {EditProfileFormProps } from "../../ types/type";
 import BackButton from "@/components/BackButton/BackButton";
 import { completeProfile } from "@/api/services/auth";
 import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import ClientRouteTracker from "../../app/ClientRouteTracker";
 
 export default function EditProfileForm({
   profileData,
@@ -21,6 +23,7 @@ export default function EditProfileForm({
   onClose,
 }: EditProfileFormProps) {
   const { user } = useUser();
+  const router = useRouter();
   const { selectedCourse, setSelectedCourse, courses } = useCourse();
   const { data: session } = useSession();
   const token = session?.accessToken;
@@ -33,6 +36,7 @@ export default function EditProfileForm({
   // State for form fields
   const [fullName, setFullName] = useState(initialFullName);
   const [email, setEmail] = useState(initialEmail);
+  const redirectUrl = localStorage.getItem("redirectAfterProfile") || "/";
   // Derived course ID
   const courseId = selectedCourse?.id;
   // Check if form has changed
@@ -40,7 +44,11 @@ export default function EditProfileForm({
     const nameChanged = fullName.trim() !== initialFullName.trim();
     const emailChanged = email.trim() !== initialEmail.trim();
     const courseChanged = selectedCourse?.id !== initialCourseId;
-    return nameChanged || emailChanged || courseChanged;
+
+    const allFieldsFilled = fullName.trim() !== "" && email.trim() !== "" && !!selectedCourse?.id;
+
+    return allFieldsFilled && (nameChanged || emailChanged || courseChanged);
+
   };
     const [errors, setErrors] = useState<{
     fullName?: string;
@@ -140,7 +148,9 @@ export default function EditProfileForm({
           setTimeout(() => {
             onClose(); // This will call handleCloseModal from parent
             setIsSuccess(false); // Optional: reset the success state
-          }, 5000);
+            router.push(redirectUrl);
+          }, 3000);
+          
       } else {
         setError(response.message || "Profile update failed.");
       }
@@ -154,17 +164,19 @@ export default function EditProfileForm({
 
   const handleformCloseModal = () => {
     setIsModalOpen(false);
-    onClose(); // <- also close the parent modal
+   
+    router.push(redirectUrl); // Redirect to homepage
   };
 
   return (
+    <>
+    <ClientRouteTracker />
     <div className={style.modalOverlay}>
       <div className={style.editModalContent}>
         <div className={style.EdittopHeader}>
           <BackButton onClick={handleformCloseModal} />
           <h3>Edit Profile Information</h3>
         </div>
-
         {isSuccess ? (
             <div className={`${style.sucesstoast} ${style.show}`}>
              <Image src={SuccessIcon} alt="Error" className={style.warningIcon} />
@@ -252,13 +264,7 @@ export default function EditProfileForm({
                 <p className={style.errorMessage}>{errors.course}</p>
               </>
             )}
-            <SelectCoursePopup
-              isOpen={isModalOpen}
-              onClose={handleCloseModal}
-              onCourseSelect={handleCourseSelect}
-              selectedCourse={selectedCourse}
-              courses={courses}
-            />
+          
           </div>
           
 
@@ -266,12 +272,23 @@ export default function EditProfileForm({
             type="submit"
             className={style.EditsubmitButton}
             onClick={handleSubmit}
-            disabled={loading || !fullName.trim() || !email.trim() || !isFormChanged()}
+            disabled={loading || !isFormChanged()}
           >
             Done
           </button>
         </form>
       </div>
     </div>
+
+    <SelectCoursePopup
+              isOpen={isModalOpen}
+              onClose={handleCloseModal}
+              onCourseSelect={handleCourseSelect}
+              selectedCourse={selectedCourse}
+              courses={courses}
+            />
+    </>
+
+    
   );
 }

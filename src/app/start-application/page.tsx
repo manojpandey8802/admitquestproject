@@ -4,11 +4,11 @@ import styles from "./startApplication.module.scss";
 import SelectCoursePopup from "../../components/selectCoursePopup/SelectCoursePopup";
 import { Course } from "../../components/selectCoursePopup/selectCourse";
 import { useState, useEffect } from "react";
-import BackButton from "@/components/BackButton/BackButton";
 import { useRouter } from "next/navigation";
 import { useCourse } from "@/context/CourseContext";
 import Link from "next/link";
 import nextArrowIcon from "../../../public/icons/arrow.svg";
+import BackIcon from '../../../public/icons/backButton.svg';
 
 const StartApplication = () => {
   const { selectedCourse, setSelectedCourse, courses } = useCourse(); // Use courses from context
@@ -58,7 +58,14 @@ const StartApplication = () => {
   return (
     <>
       <div className={styles.topHeader}>
-        <BackButton />
+        <Link href="/onboarding" className="backButton">
+          <Image
+            src={BackIcon}
+            alt="Back to Course page"
+            width={24}
+            height={24}
+          />
+        </Link>
         <Image
           src="./icons/horizontalLogo.svg"
           alt="Admit Quest"

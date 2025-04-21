@@ -1,7 +1,7 @@
 @use "./variables.scss" as variables;
 
 @mixin desktop() {
-  @media (min-width: 767px) {
+  @media (min-width: 1280px) {
       @content;
   }
 }
@@ -211,9 +211,11 @@
     text-align: left;
     p {
       @include font(17px, 600);
+      color: #fff;
     }
     span {
       @include font(12px, 400);
+       color: #fff;
     }
   }
 
@@ -248,7 +250,7 @@
   border-radius: $border-radius;
   background: $bg-color;
   border: 1px solid $border-color; // Corrected this line
-  color: $text-color;
+  color: #fff;
   padding: $padding;
   font-size: $font-size;
   font-weight: 500;

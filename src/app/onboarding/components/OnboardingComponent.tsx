@@ -1,10 +1,9 @@
 "use client";
 import styles from "./onboarding.module.scss";
 import Link from "next/link";
-import BackButton from "@/components/BackButton/BackButton";
 import Image from "next/image";
 import {OnboardingProps} from "./onboarding";
-
+import BackIcon from '../../../../public/icons/backButton.svg';
 const OnboardingComponent = ({
   normalText,
   highlightText,
@@ -22,7 +21,14 @@ const OnboardingComponent = ({
     <>
       <div className={styles.onboardingWrapper}>
         <div className={styles.topHeader}>
-          <BackButton />
+          <Link href="/" className="backButton">
+            <Image
+              src={BackIcon}
+              alt="Back to Course page"
+              width={24}
+              height={24}
+            />
+          </Link>
           <Image
             src="./icons/horizontalLogo.svg"
             alt="Admit Quest"

@@ -3,7 +3,6 @@ import { useState, useEffect } from "react";
 import CollegeListing from "../components/collegeListing/CollegeListing";
 import styles from "../components/collegeListing/CollegeListing.module.scss";
 import Image from "next/image";
-import BackButton from "@/components/BackButton/BackButton";
 import userIcon from "../../../../public/icons/userIcon.svg";
 import { useRouter } from "next/navigation";
 import whiteCheckIcon from "../../../../public/icons/whiteCheck.svg";
@@ -17,7 +16,8 @@ import { useSession } from "next-auth/react";
 import ArrowIcon from "../../../../public/icons/collegeCardArrow.svg";
 import { useAddedColleges } from "@/context/AddedCollegesContext";
 import { useApplications } from "@/hooks/useApplications";
-
+import { useCourse } from "@/context/CourseContext";
+import BackIcon from '../../../../public/icons/backButton.svg';
 interface State {
   state_id: number;
   state_name: string;
@@ -37,7 +37,8 @@ const CollegesPage = () => {
   const router = useRouter();
   const [instituteCourseSlug, setInstituteCourseSlug] = useState("");
   const [instituteList, setInstituteList] = useState<instituteTypes[]>([]);
-  const { data: session, status} = useSession();
+  const { data: session, status} = useSession(); 
+  const { selectedCourse } = useCourse();
   const [pagination, setPagination] = useState<PaginationTypes>({
     currentPage: 1,
     limit: 6,
@@ -176,7 +177,15 @@ const CollegesPage = () => {
     <>
       <div id={styles.collegesPageWrapper}>
         <div className="courseAndUser">
-          <BackButton />
+          <Link href={`/colleges?course=${selectedCourse?.slug}-${selectedCourse?.id}`} className="backButton">
+            <Image
+              src={BackIcon}
+              alt="Back to Course page"
+              width={24}
+              height={24}
+            />
+          </Link>
+
           <Link
             className={styles.userLogin}
             href={status === "authenticated" ? "/profile" : "/login"}
@@ -293,7 +302,7 @@ const CollegesPage = () => {
               </span>
               <p>Saved ₹{totalSavedMoney} in Total</p>
             </div>
-            <Link href="/applicationcart">
+            <Link href="/application">
               Application Form <Image src={ArrowIcon} alt="Next Navigation" width={18} height={25} />
             </Link>
           </div>
