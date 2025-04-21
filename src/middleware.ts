@@ -7,7 +7,7 @@ export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   // 🔒 These routes need authentication
-  const protectedPaths = ["/profile", "/completeprofile"];
+  const protectedPaths = ["/profile", "/completeprofile","/application","/application/preview"];
   const isProtectedRoute = protectedPaths.some((path) =>
     pathname.startsWith(path)
   );
@@ -35,5 +35,7 @@ export const config = {
     "/verification",
     "/completeprofile",
     "/profile",
+    "/application",
+    "/application/preview"
   ],
 };
