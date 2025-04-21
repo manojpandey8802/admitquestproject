@@ -36,7 +36,7 @@ export default function PreviewApplication() {
         {applicationsData && <Summary applicationsData={applicationsData} />}
 
         <div className={styles.paymentButton}>
-        <a href={`${process.env.NEXT_PUBLIC_API_URL}/payment/checkout/${applicationsData?.cart.id}`} >To pay ₹{applicationsData?.cart.final_amount}</a>
+        <Link href={`${process.env.NEXT_PUBLIC_API_URL}/payment/checkout/${applicationsData?.cart.id}`} className={styles.paymentButtonLink}>To pay ₹{applicationsData?.cart.final_amount}</Link>
         </div>
 
         </div>
