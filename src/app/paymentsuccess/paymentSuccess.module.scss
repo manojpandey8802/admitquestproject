@@ -1,0 +1,46 @@
+@use "../../styles/utils/mixins";
+
+#paymentFailedPage, #paymentSuccessPage{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    padding: 16px;
+}
+
+#paymentSuccessPage, #paymentFailedPage{
+
+    .applicationSubmitted{
+        width: 60%;
+        height: 50%;
+    }
+   
+    .paymentInfo{
+        text-align: center;
+        h1{
+            font-size: 24px;
+            font-weight: 600;
+            color: #fff;
+        }
+        p{
+            font-size: 16px;
+            font-weight: 400;
+            color: #fff;
+        }
+    }
+
+    .viewApplication{
+        @include mixins.button;
+    }
+
+    .backHome{
+        @include mixins.font(14px, 600);
+        color: #FB283D;
+    }
+
+    .retryPayment{
+        @include mixins.font(14px, 600);
+        color: #FB283D;
+    }
+}
