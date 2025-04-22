@@ -1,5 +1,6 @@
 import fetchClient from '../utils/fetchClient';
 import { signOut } from "next-auth/react"; // Add this at the top if not already imported
+import { OrderDataResponse } from "@/ types/type";
 
 
 // Define payload and response structures
@@ -245,11 +246,7 @@ export const uploadProfilePicture = async (
 
 // services/orderService.ts
 
-export const orderDataFetched = async (token: string): Promise<{
-  success: boolean;
-  data?: any; // Adjust type if you know the exact structure of the order data
-  message?: string;
-}> => {
+export const orderDataFetched = async (token: string): Promise<OrderDataResponse> => {
   try {
     const response = await fetchClient('/users/order', {
       method: 'GET',
@@ -258,7 +255,6 @@ export const orderDataFetched = async (token: string): Promise<{
       },
     });
 
-    // Assuming the response has a data field
     const { data, message } = response;
 
     if (!data) {
@@ -269,7 +265,6 @@ export const orderDataFetched = async (token: string): Promise<{
   } catch (error: unknown) {
     console.error('Error fetching order data:', error);
 
-    // Narrowing down the error type
     if (error instanceof Error) {
       if (error.message === 'Network Error') {
         return { success: false, message: 'Network Error' };
@@ -278,10 +273,10 @@ export const orderDataFetched = async (token: string): Promise<{
       return { success: false, message: error.message };
     }
 
-    // Fallback for non-Error objects
     return { success: false, message: 'An unknown error occurred' };
   }
 };
+
 
 
 

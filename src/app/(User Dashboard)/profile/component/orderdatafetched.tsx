@@ -3,45 +3,7 @@ import Image from "next/image";
 import { useSession } from "next-auth/react";
 import style from "../component/profile.module.scss";
 import { orderDataFetched } from "../../../../api/services/auth";
-
-type Institute = {
-  display_name: string;
-  city_name: { name: string };
-  state_name: { name: string };
-  logo : string;
-
-
-};
-
-type Course = {
-  name: string;
-};
-
-type Application = {
-    id: string;
-    institute_program: {
-      institute_course_name: string;
-    };
-    institute: {
-      name: string;
-      city_name: { name: string };
-      state_name: { name: string };
-      logo : string;
-    };
-    course: {
-      name: string;
-    };
-  };
-
-type Cart = {
-  applications: Application[];
-};
-
-type Order = {
-  id: number;
-  order_no: string | null;
-  cart: Cart;
-};
+import { Order } from "@/ types/type";
 
 const OrderList = () => {
   const { data: session } = useSession();
