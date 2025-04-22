@@ -60,7 +60,7 @@ export default function ProfilePage() {
 
   return (
     <>
-       <div className={style.topHeader}>
+    <div className={style.topHeader}>
         <Link href={status === "authenticated" ? "/profile" : "/login"}>
           <Image
             src="./icons/userIcon.svg"
@@ -80,6 +80,7 @@ export default function ProfilePage() {
       </div>
 
       <div className={style.profilewrapper}>
+   
         <div className={style.profileheading}>
           <p className={style.profilename}>Hi, {user.name || "student" }</p>
           <h2>Let’s Get You Admitted!</h2>
