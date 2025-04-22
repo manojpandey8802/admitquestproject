@@ -5,8 +5,8 @@
 
 #ContactUswrapper {
   @include mixins.modalDesign();
-  position: fixed;
   & {
+  position: fixed;
   z-index: 11;
   }
 
