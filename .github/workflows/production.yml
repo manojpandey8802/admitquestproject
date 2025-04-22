@@ -42,16 +42,16 @@ jobs:
         run: |
           npm run build --if-present
 
-      - name: SSH to our server and backup old build
-        uses: appleboy/ssh-action@master
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USERNAME }}
-          key: ${{ secrets.SSH_KEY }}
-          script: |
-            cd ~/apps/backend
-            rm -rf .next_backup
-            cp -r ".next" ".next_backup"
+      # - name: SSH to our server and backup old build
+      #   uses: appleboy/ssh-action@master
+      #   with:
+      #     host: ${{ secrets.SSH_HOST }}
+      #     username: ${{ secrets.SSH_USERNAME }}
+      #     key: ${{ secrets.SSH_KEY }}
+      #     script: |
+      #       cd ~/apps/backend
+      #       rm -rf .next_backup
+      #       cp -r ".next" ".next_backup"
 
       - name: rsync deployments
         uses: burnett01/rsync-deployments@5.2.1
