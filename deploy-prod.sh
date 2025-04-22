@@ -19,7 +19,7 @@ npm run build
 
 echo "✅ Build success" 
 
-NODE_ENV=production && pm2 npm --name frontend || pm2 restart frontend
+pm2 start "npm run start" --name frontend --env production || pm2 restart frontend
 pm2 save
 
 echo "✅ Frontend running on http://localhost:4000"
