@@ -38,16 +38,6 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true'
         run: npm ci --ignore-scripts && echo "INSTALL=true" >> $GITHUB_ENV
 
-      - name: Run Sequelize migrations
-        run: "npm run migration"
-        env:
-          DB_HOST: ${{ secrets.DB_HOST }}
-          DB_PORT: ${{ secrets.DB_PORT }}
-          DB_USERNAME: ${{ secrets.DB_USERNAME }}
-          DB_NAME: ${{ secrets.DB_DATABASE }}
-          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
-          DB_DIALECT: ${{ secrets.DB_DIALECT }}
-
       - name: Build App
         run: |
           npm run build --if-present
@@ -61,14 +51,14 @@ jobs:
           script: |
             cd ~/apps/backend
             rm -rf dist_backup
-            cp -r dist dist_backup
+            cp -r .next dist_backup
 
       - name: rsync deployments
         uses: burnett01/rsync-deployments@5.2.1
         with:
           switches: -avh --delete-after
-          path: dist/
-          remote_path: "~/apps/frontend/dist/"
+          path: .next/
+          remote_path: "~/apps/frontend/.next/"
           remote_host: ${{ secrets.SSH_HOST }}
           remote_port: 22
           remote_user: ${{ secrets.SSH_USERNAME }}
