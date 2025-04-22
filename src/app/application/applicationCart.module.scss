@@ -442,7 +442,7 @@
         position: absolute;
     }
 
-    a {
+    button {
         @include mixins.button();
         background: #2A6C23;
         width: -webkit-fill-available;
