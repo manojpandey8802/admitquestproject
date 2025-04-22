@@ -25,6 +25,7 @@ export default function EditProfileForm({
   const { user } = useUser();
   const router = useRouter();
   const { selectedCourse, setSelectedCourse, courses } = useCourse();
+  const initialCourseIdRef = useRef<number | null>(selectedCourse?.id ?? null);
   const { data: session } = useSession();
   const token = session?.accessToken;
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -32,52 +33,33 @@ export default function EditProfileForm({
   // Extract initial values once
   const initialFullName = profileData.fullName || user?.name || "";
   const initialEmail = profileData.email || user?.email || "";
-  const initialCourseIdRef = useRef<number | null>(null);
-
-
-
   // State for form fields
   const [fullName, setFullName] = useState(initialFullName);
   const [email, setEmail] = useState(initialEmail);
   const redirectUrl = localStorage.getItem("redirectAfterProfile") || "/";
-
-
-  // Derived course ID
   const courseId = selectedCourse?.id;
-  // Check if form has changed
+
+
+  useEffect(() => {
+    console.log("Selected course ID:", selectedCourse?.id);
+    console.log("Initial course ID:", initialCourseIdRef.current);
+    console.log("Course changed:", selectedCourse?.id !== initialCourseIdRef.current);
+    if (selectedCourse?.id && initialCourseIdRef.current === null) {
+      initialCourseIdRef.current = selectedCourse.id;
+    }
+  }, [selectedCourse]);
+  
+ 
   const isFormChanged = () => {
     const nameChanged = fullName.trim() !== initialFullName.trim();
     const emailChanged = email.trim() !== initialEmail.trim();
-  
-    // Log the selected course ID and initial course ID for debugging
-    console.log("selectedCourse?.id:", selectedCourse?.id);
-    console.log("initialCourseIdRef.current:", initialCourseIdRef.current);
-
     const courseChanged = selectedCourse?.id !== initialCourseIdRef.current;
-
-    // Log the state of changes
-    console.log("nameChanged:", nameChanged);
-    console.log("emailChanged:", emailChanged);
-    console.log("courseChanged:", courseChanged); // Check if this is `true` when you change the course
   
-    // Ensure all fields are filled (name, email, course)
-    const allFieldsFilled = fullName.trim() !== "" || email.trim() !== "" || courseChanged;
-
-
-    // Log if all fields are filled
-    console.log("All fields filled:", allFieldsFilled);
-
-    // Button should be enabled if any field is changed and all fields are filled
-    return allFieldsFilled && (nameChanged || emailChanged || courseChanged);
-};
-
-useEffect(() => {
-  if (initialCourseIdRef.current === null && (profileData?.CourseId || selectedCourse?.id)) {
-    initialCourseIdRef.current = profileData.CourseId || selectedCourse?.id || null;
-    console.log("Initial course ID set in ref:", initialCourseIdRef.current);
-  }
-}, [profileData?.CourseId, selectedCourse?.id]);
-
+    const isNotEmpty = fullName.trim() !== "" && email.trim() !== "";
+  
+    return isNotEmpty && (nameChanged || emailChanged || courseChanged);
+  };
+  
 
   
   
@@ -91,7 +73,7 @@ useEffect(() => {
     if (isSuccess) {
       const timer = setTimeout(() => {
         setIsSuccess(false);
-      }, 5000); // 5000ms = 5s
+      }, 2000); // 5000ms = 5s
   
       return () => clearTimeout(timer); // cleanup if component unmounts
     }
@@ -104,11 +86,12 @@ useEffect(() => {
   const handleCloseModal = () => setIsModalOpen(false);
 
   const handleCourseSelect = (course: Course) => {
-    console.log("Selected Course:", course);  // Log the selected course
+    console.log("Selected Course:", course); // Log selected course for debugging
     setSelectedCourse(course); // Ensure this is updating correctly
     setErrors((prev) => ({ ...prev, course: "" }));
     handleCloseModal();
-};
+  };
+  
 
   const validateField = (field: keyof typeof errors, value: string) => {
     let error = "";
@@ -181,7 +164,7 @@ useEffect(() => {
             onClose(); // This will call handleCloseModal from parent
             setIsSuccess(false); // Optional: reset the success state
             router.push(redirectUrl);
-          }, 3000);
+          }, 2000);
           
       } else {
         setError(response.message || "Profile update failed.");
@@ -304,7 +287,8 @@ useEffect(() => {
   type="submit"
   className={style.EditsubmitButton}
   onClick={handleSubmit}
-  disabled={loading || !isFormChanged()} // Disable if loading or form has not changed
+  disabled={loading || !isFormChanged()}
+  // Disable if loading or form has not changed
 >
   Done
 </button>

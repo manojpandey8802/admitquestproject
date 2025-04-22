@@ -245,28 +245,44 @@ export const uploadProfilePicture = async (
 
 // services/orderService.ts
 
-export const orderDataFetched = async (token: string) => {
+export const orderDataFetched = async (token: string): Promise<{
+  success: boolean;
+  data?: any; // Adjust type if you know the exact structure of the order data
+  message?: string;
+}> => {
   try {
-    const response = await fetch('/users/order', {
+    const response = await fetchClient('/users/order', {
       method: 'GET',
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `${token}`,
+        Authorization: `${token}`,
       },
     });
 
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+    // Assuming the response has a data field
+    const { data, message } = response;
+
+    if (!data) {
+      return { success: false, message: 'No data found' };
     }
 
-    const data = await response.json();
-    return data;
-
-  } catch (error) {
+    return { success: true, data, message };
+  } catch (error: unknown) {
     console.error('Error fetching order data:', error);
-    throw error;
+
+    // Narrowing down the error type
+    if (error instanceof Error) {
+      if (error.message === 'Network Error') {
+        return { success: false, message: 'Network Error' };
+      }
+
+      return { success: false, message: error.message };
+    }
+
+    // Fallback for non-Error objects
+    return { success: false, message: 'An unknown error occurred' };
   }
 };
+
 
 
 

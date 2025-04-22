@@ -441,7 +441,12 @@
 
 .sucesstoast {
   @include mixins.warningMessage($top: 10%);
+
+  @include mixins.desktop {
+    @include mixins.warningMessage($top: 37%);
+  }
 }
+
 
 
 
