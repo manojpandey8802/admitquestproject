@@ -30,7 +30,6 @@ const Cart = ({ onRemove, applicationsData }: { onRemove: (applicationId: number
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [selectedApplication, setSelectedApplication] = useState<Application | null>(null);
   const [showToaster, setShowToaster] = useState<boolean>(false);
-  // const [toasterMessage, setToasterMessage] = useState<{ text: string, spanText: string, isError: boolean }>({ text: "", spanText: "", isError: false });
 
 
   const fetchInstitutePrograms = async (instituteId: number, courseId: number) => {
@@ -51,8 +50,11 @@ const Cart = ({ onRemove, applicationsData }: { onRemove: (applicationId: number
     await fetchInstitutePrograms(application.institute.id, application.course.id);
   };
 
-  const handleCloseModal = () => {
+  const handleCloseModal = (success?: boolean) => {
     setIsModalOpen(false);
+    if (success) {
+      setShowToaster(true);
+    }
   };
 
   if (!applicationsData || !applicationsData.applications) {
@@ -147,7 +149,7 @@ const Cart = ({ onRemove, applicationsData }: { onRemove: (applicationId: number
       showToaster={showToaster}
       image={greenCheck}
       text={`Program Updated`}
-      spanText={`You’ve successfully updated the preferred program for the college.`}
+      spanText={`You've successfully updated the preferred program for the college.`}
       onClose={() => setShowToaster(false)}
     />
     </> 

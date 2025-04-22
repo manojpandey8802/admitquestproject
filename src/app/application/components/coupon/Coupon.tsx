@@ -9,7 +9,6 @@ import { useSession } from "next-auth/react";
 import { useApplications } from "@/hooks/useApplications";
 import greenCheck from "../../../../../public/icons/greenCheck.svg";
 import Toaster from "../../../../components/toaster/Toaster";
-import Summary from "../summary/Summary";
 interface Coupon {
   id: number;
   code: string;
@@ -20,11 +19,11 @@ interface Coupon {
   type_discount: string;
 }
 
-const Coupon = () => {
+const Coupon = ({ onUpdate }: { onUpdate: () => void }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const { data: session } = useSession();
-  const { applicationsData, refetch } = useApplications(
+  const { applicationsData } = useApplications(
     session?.accessToken || ""
   );
   const [activeCoupon, setActiveCoupon] = useState<string | null>(null);
@@ -67,7 +66,7 @@ const Coupon = () => {
         });
         setShowToaster(true);
       }
-      await refetch();
+      onUpdate();
       setIsOpen(false);
     } catch (error: unknown) {
       if (error instanceof Error) {
@@ -84,7 +83,7 @@ const Coupon = () => {
   const handleRemoveCoupon = async () => {
     try {
       await removeCoupon(session?.accessToken || "");
-      await refetch();
+      onUpdate();
       setToasterMessage({
         text: "Success",
         spanText: "Coupon removed successfully",
@@ -247,8 +246,6 @@ const Coupon = () => {
           </div>
         </div>
       )}
-
-      {applicationsData && <Summary applicationsData={applicationsData} />}
 
       <Toaster
         showToaster={showToaster}
