@@ -22,7 +22,7 @@ export const updateInstituteProgram = async (
       })
     };
 
-    const response = await fetchClient('/users/applications/update-institute-program', requestOptions);
+    const response = await fetchClient('/users/institute-programs/update', requestOptions);
     return response;
   } catch (error) {
     console.error('Error updating institute program:', error);

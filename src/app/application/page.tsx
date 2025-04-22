@@ -15,6 +15,7 @@ import Toaster from "@/components/toaster/Toaster";
 import greenCheck from "../../../public/icons/greenCheck.svg";
 import { useState } from "react";
 import ContactUs from "@/components/Contact/ContactUs";
+import Summary from "./components/summary/Summary";
 
 const ApplicationCart = () => {
   const { data: session } = useSession();
@@ -31,12 +32,16 @@ const ApplicationCart = () => {
         applicationId,
         session?.accessToken || ""
       );
-      console.log(`response`, response)
+      console.log(`responsedssdsd`, response)
       setShowToaster(true);
       await refetch();
     } catch (error) {
       console.error("Error removing application:", error);
     }
+  };
+
+  const handleUpdateCoupon = async () => {
+    await refetch();
   };
 
   return (
@@ -66,7 +71,10 @@ const ApplicationCart = () => {
                 />
               )}
             </div>
-            <Coupon />
+            <Coupon onUpdate={handleUpdateCoupon} />
+
+            {applicationsData && <Summary applicationsData={applicationsData}/>}
+
 
             <div className={styles.previewCartButton}>
               <Link href="/application/preview">
