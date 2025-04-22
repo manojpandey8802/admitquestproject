@@ -140,10 +140,10 @@ export default function PreviewApplication() {
                 prefill: {
                     name: user.name,
                     email: user.email,
-                    contact: user.phone
+                    contact: user.phone,
                 },
                 theme: {
-                    color: '#3399cc'
+                    color: '#FB283D'
                 }
             };
 
