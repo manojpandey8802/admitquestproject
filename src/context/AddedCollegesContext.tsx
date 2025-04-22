@@ -1,17 +1,22 @@
 "use client";
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+
+interface AddedApplication {
+  instituteId: number;
+  courseId: number;
+}
 
 interface AddedCollegesContextType {
-  addedColleges: number[];
+  addedColleges: AddedApplication[];
   totalSavedMoney: number;
-  setAddedColleges: (colleges: number[]) => void;
+  setAddedColleges: (colleges: AddedApplication[]) => void;
   setTotalSavedMoney: (money: number) => void;
 }
 
 const AddedCollegesContext = createContext<AddedCollegesContextType | undefined>(undefined);
 
-export const AddedCollegesProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [addedColleges, setAddedColleges] = useState<number[]>([]);
+export const AddedCollegesProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const [addedColleges, setAddedColleges] = useState<AddedApplication[]>([]);
   const [totalSavedMoney, setTotalSavedMoney] = useState<number>(0);
 
   // Load initial data from localStorage

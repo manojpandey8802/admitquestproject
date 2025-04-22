@@ -42,16 +42,20 @@ const CollegeDetailsModal = ({
 
   // Check if college is already added to application form
   useEffect(() => {
-    if (instituteId) {
+    if (instituteId && courseID) {
       try {
-        const addedColleges = JSON.parse(localStorage.getItem('addedColleges') || '[]');
-        setIsApplicationAdded(addedColleges.includes(instituteId));
+        const addedApplications = JSON.parse(localStorage.getItem('addedColleges') || '[]');
+        const isAdded = addedApplications.some(
+          (app: { instituteId: number; courseId: number }) => 
+            app.instituteId === instituteId && app.courseId === courseID
+        );
+        setIsApplicationAdded(isAdded);
       } catch (error) {
         console.error("Error parsing addedColleges from localStorage:", error);
         setIsApplicationAdded(false);
       }
     }
-  }, [instituteId]);
+  }, [instituteId, courseID]);
 
   // Fetch College DATA from API
   useEffect(() => {
@@ -107,12 +111,17 @@ const CollegeDetailsModal = ({
 
   const handleProgramModalClose = (wasSuccessful: boolean = false) => {
     setIsProgramModalOpen(false);
-    if (wasSuccessful && instituteId) {
+    if (wasSuccessful && instituteId && courseID) {
       try {
-        const addedColleges = JSON.parse(localStorage.getItem('addedColleges') || '[]');
-        if (!addedColleges.includes(instituteId)) {
-          addedColleges.push(instituteId);
-          localStorage.setItem('addedColleges', JSON.stringify(addedColleges));
+        const addedApplications = JSON.parse(localStorage.getItem('addedColleges') || '[]');
+        const isAlreadyAdded = addedApplications.some(
+          (app: { instituteId: number; courseId: number }) => 
+            app.instituteId === instituteId && app.courseId === courseID
+        );
+        
+        if (!isAlreadyAdded) {
+          addedApplications.push({ instituteId, courseId: courseID });
+          localStorage.setItem('addedColleges', JSON.stringify(addedApplications));
         }
         setIsApplicationAdded(true);
       } catch (error) {
@@ -277,8 +286,6 @@ const CollegeDetailsModal = ({
                 />
                 Application Form
               </Link>
-
-              
             )}
           </div>
         </div>
