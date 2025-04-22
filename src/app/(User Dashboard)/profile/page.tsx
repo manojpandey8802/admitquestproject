@@ -14,6 +14,7 @@ import LogoutButton from "../../../components/LogoutButton";
 import Link from "next/link";
 import ClientRouteTracker from "../../../app/ClientRouteTracker";
 import CONFIG from "@/config";
+import { orderDataFetched } from "@/api/services/auth";
 
 
 export default function ProfilePage() {
@@ -144,6 +145,10 @@ export default function ProfilePage() {
       <div className={style.profilewrapper_edit}>
         <div className={style.useEditIcon}>
           <div className={style.imageWrap}>
+
+             
+            
+            
             <Image
               src={profileImage}
               alt="User Icon"

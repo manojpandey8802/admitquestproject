@@ -243,5 +243,33 @@ export const uploadProfilePicture = async (
 };
 
 
+// services/orderService.ts
+
+export const orderDataFetched = async (token: string) => {
+  try {
+    const response = await fetch('/users/order', {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+    return data;
+
+  } catch (error) {
+    console.error('Error fetching order data:', error);
+    throw error;
+  }
+};
+
+
+
+
 
 
