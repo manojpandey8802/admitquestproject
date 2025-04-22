@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef} from "react";
 import style from "../AuthForm/signinUp.module.scss";
 import SelectCoursePopup from "../../components/selectCoursePopup/SelectCoursePopup";
 import { Course } from "../../components/selectCoursePopup/selectCourse";
@@ -32,24 +32,55 @@ export default function EditProfileForm({
   // Extract initial values once
   const initialFullName = profileData.fullName || user?.name || "";
   const initialEmail = profileData.email || user?.email || "";
-  const initialCourseId = profileData.CourseId || selectedCourse?.id || null;
+  const initialCourseIdRef = useRef<number | null>(null);
+
+
+
   // State for form fields
   const [fullName, setFullName] = useState(initialFullName);
   const [email, setEmail] = useState(initialEmail);
   const redirectUrl = localStorage.getItem("redirectAfterProfile") || "/";
+
+
   // Derived course ID
   const courseId = selectedCourse?.id;
   // Check if form has changed
   const isFormChanged = () => {
     const nameChanged = fullName.trim() !== initialFullName.trim();
     const emailChanged = email.trim() !== initialEmail.trim();
-    const courseChanged = selectedCourse?.id !== initialCourseId;
+  
+    // Log the selected course ID and initial course ID for debugging
+    console.log("selectedCourse?.id:", selectedCourse?.id);
+    console.log("initialCourseIdRef.current:", initialCourseIdRef.current);
 
-    const allFieldsFilled = fullName.trim() !== "" && email.trim() !== "" && !!selectedCourse?.id;
+    const courseChanged = selectedCourse?.id !== initialCourseIdRef.current;
 
+    // Log the state of changes
+    console.log("nameChanged:", nameChanged);
+    console.log("emailChanged:", emailChanged);
+    console.log("courseChanged:", courseChanged); // Check if this is `true` when you change the course
+  
+    // Ensure all fields are filled (name, email, course)
+    const allFieldsFilled = fullName.trim() !== "" || email.trim() !== "" || courseChanged;
+
+
+    // Log if all fields are filled
+    console.log("All fields filled:", allFieldsFilled);
+
+    // Button should be enabled if any field is changed and all fields are filled
     return allFieldsFilled && (nameChanged || emailChanged || courseChanged);
+};
 
-  };
+useEffect(() => {
+  if (initialCourseIdRef.current === null && (profileData?.CourseId || selectedCourse?.id)) {
+    initialCourseIdRef.current = profileData.CourseId || selectedCourse?.id || null;
+    console.log("Initial course ID set in ref:", initialCourseIdRef.current);
+  }
+}, [profileData?.CourseId, selectedCourse?.id]);
+
+
+  
+  
     const [errors, setErrors] = useState<{
     fullName?: string;
     email?: string;
@@ -73,10 +104,11 @@ export default function EditProfileForm({
   const handleCloseModal = () => setIsModalOpen(false);
 
   const handleCourseSelect = (course: Course) => {
-    setSelectedCourse(course);
+    console.log("Selected Course:", course);  // Log the selected course
+    setSelectedCourse(course); // Ensure this is updating correctly
     setErrors((prev) => ({ ...prev, course: "" }));
     handleCloseModal();
-  };
+};
 
   const validateField = (field: keyof typeof errors, value: string) => {
     let error = "";
@@ -269,13 +301,13 @@ export default function EditProfileForm({
           
 
           <button
-            type="submit"
-            className={style.EditsubmitButton}
-            onClick={handleSubmit}
-            disabled={loading || !isFormChanged()}
-          >
-            Done
-          </button>
+  type="submit"
+  className={style.EditsubmitButton}
+  onClick={handleSubmit}
+  disabled={loading || !isFormChanged()} // Disable if loading or form has not changed
+>
+  Done
+</button>
         </form>
       </div>
     </div>

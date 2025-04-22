@@ -10,6 +10,7 @@ import { Course } from "../../components/selectCoursePopup/selectCourse"; // Imp
 import { getCourseWiseInstituteCount } from "@/api/services/coursewiseinstitutes"; // Import the API function
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import Button from "../../components/BackButton/BackButton";
 import removeSatteIcon from "../../../public/icons/removeState.svg";
 import { useStates } from '@/context/StateContext';
 import nextArrowIcon from "../../../public/icons/collegeCardArrow.svg";
@@ -202,7 +203,10 @@ const MapPageContent: React.FC = () => {
   return (
     <>
       <div className={styles.topHeader}>
-        <Link href="/start-application" className="backButton">
+        {isAddingState ? (
+          <Button/>
+        ): (
+          <Link href="/start-application" className="backButton">
           <Image
             src="./icons/backButton.svg"
             alt="Back to Course page"
@@ -210,6 +214,8 @@ const MapPageContent: React.FC = () => {
             height={24}
           />
         </Link>
+        )}
+
         <div className={styles.courseAndUser}>
           <span className={styles.choosedCourse} onClick={handleOpenModal}>
             {selectedCourse?.name || "Select a Course"}
