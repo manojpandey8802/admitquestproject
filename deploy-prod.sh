@@ -9,6 +9,7 @@ if [ ! -d "$APP_DIR/.git" ]; then
   git clone git@github.com:dev-sunstone/admitquestfront.git "$APP_DIR"
 else
   cd "$APP_DIR"
+  git restore deploy-prod.sh
   git pull origin main
 fi
 
