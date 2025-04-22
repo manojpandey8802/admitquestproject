@@ -69,7 +69,7 @@ export default function CheckoutPage() {
           razorpay_order_id: razorpayOrderId,
           razorpay_signature: razorpaySignature,
         }),
-      });
+      }); 
 
       const data = await response.json();
       if (data.success) {
