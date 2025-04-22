@@ -14,6 +14,7 @@ import LogoutButton from "../../../components/LogoutButton";
 import Link from "next/link";
 import ClientRouteTracker from "../../../app/ClientRouteTracker";
 import CONFIG from "@/config";
+import OrderList from "../profile/component/orderdatafetched";
 
 
 export default function ProfilePage() {
@@ -144,6 +145,10 @@ export default function ProfilePage() {
       <div className={style.profilewrapper_edit}>
         <div className={style.useEditIcon}>
           <div className={style.imageWrap}>
+
+             
+            
+            
             <Image
               src={profileImage}
               alt="User Icon"
@@ -184,71 +189,7 @@ export default function ProfilePage() {
             <h4>Applications</h4>
             <span className={style.Progress}>In Progress</span>
           </div>
-         
-
-          <div className={style.applicationprocesswrapper_mid_all}>
-            <h4>Application ID: C2502492</h4>
-              <div className={style.applicationprocesswrapper_mid_card_wrap}>
-                <div className={style.applicationprocesswrapper_mid_card}>
-                  <div className={style.applicationprocesswrapper_mid_card_logo}>
-                    <Image
-                      src="/icons/collegelogo.svg"
-                      alt="College Logo"
-                      width={50}
-                      height={50}
-                      priority
-                    />
-                  </div>
-                  <div className={style.applicationprocesswrapper_mid_card_text}>
-                    <h4>University of Toronto</h4>
-                    <p className={style.locationwrap}>
-                      <span className={style.locationIcon}>
-                      <Image
-                        src="/icons/location-dot-regular1.svg"
-                        alt="College Logo"
-                        width={12}
-                        height={12}
-                        priority
-                      />
-                      </span>Jalandhar 
-                    </p>
-                  </div>
-                
-                </div>
-                <p>BTech - Computer Science</p>
-              </div>
-
-              <div className={style.applicationprocesswrapper_mid_card_wrap}>
-                <div className={style.applicationprocesswrapper_mid_card}>
-                  <div className={style.applicationprocesswrapper_mid_card_logo}>
-                    <Image
-                      src="/icons/collegelogo.svg"
-                      alt="College Logo"
-                      width={50}
-                      height={50}
-                      priority
-                    />
-                  </div>
-                  <div className={style.applicationprocesswrapper_mid_card_text}>
-                    <h4>University of Toronto</h4>
-                    <p className={style.locationwrap}>
-                      <span className={style.locationIcon}>
-                      <Image
-                        src="/icons/location-dot-regular1.svg"
-                        alt="College Logo"
-                        width={12}
-                        height={12}
-                        priority
-                      />
-                      </span>Jalandhar 
-                    </p>
-                  </div>
-                
-                </div>
-                <p>BTech - Computer Science</p>
-              </div>
-          {/* <p>No applications received  yet.</p> */}
-          </div>
+          <OrderList />
         </div>
 
         <div className={style.ProfilecontrolWrapper}>
