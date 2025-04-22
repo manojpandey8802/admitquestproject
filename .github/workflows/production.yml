@@ -51,7 +51,7 @@ jobs:
           script: |
             cd ~/apps/backend
             rm -rf .next_backup
-            cp -r .next .next_backup
+            cp -r ".next" ".next_backup"
 
       - name: rsync deployments
         uses: burnett01/rsync-deployments@5.2.1
