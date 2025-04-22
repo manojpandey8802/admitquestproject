@@ -1,0 +1,30 @@
+name: Build CI CD
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+jobs:
+  build:
+    runs-on: azure
+    strategy:
+      matrix:
+        node-version: [18.x]
+    steps:
+      - name: Clear repository
+        run: sudo rm -fr $GITHUB_WORKSPACE && mkdir $GITHUB_WORKSPACE
+
+      - name: Checkout Repos
+        uses: actions/checkout@v3
+        with:
+          persist-credentials: true
+          fetch-depth: 0 
+
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v3
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - run: npm ci
+
+      - name: Build App
+        run: |
+          npm run build --if-present
