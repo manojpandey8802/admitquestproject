@@ -9,7 +9,6 @@
   @include mixins.mobile{
     position: fixed;
   }
-
   & {
   z-index: 11;
   }

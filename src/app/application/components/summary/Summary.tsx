@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Data } from "@/types/application";
 
 const Summary = ({applicationsData}: {applicationsData: Data}) => {
-    console.log(`applicationsCart`, applicationsData.cart)
     const cartData = applicationsData.cart;
     return (
         <>
