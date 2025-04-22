@@ -1,17 +1,163 @@
 "use client";
+import { useState } from 'react';
 import { useApplications } from "@/hooks/useApplications";
 import { useSession } from "next-auth/react";
 import BackButton from "@/components/BackButton/BackButton";
 import styles from "../applicationCart.module.scss";
-import Link from "next/link";
 import Image from "next/image";
 import Summary from "../components/summary/Summary";
+import { createOrder as createOrderService, verifyPayment } from '@/api/services/payment';
+import RazorpayScript from '@/components/RazorpayScript';
+
+interface RazorpayResponse {
+  razorpay_payment_id: string;
+  razorpay_order_id: string;
+  razorpay_signature: string;
+}
+
+interface OrderResponse {
+  message: string;
+  data: {
+    success: boolean;
+    order: {
+      id: string;
+      amount: number;
+      amount_due: number;
+      amount_paid: number;
+      currency: string;
+      receipt: string;
+      status: string;
+    };
+    student_details: {
+      name: string;
+      email: string;
+      phone: string;
+    };
+  };
+}
+
+enum PaymentStatus {
+  PENDING = "1",
+  SUCCESS = "2",
+  FAILED = "3",
+  REFUNDED = "4"
+}
 
 export default function PreviewApplication() {
+    const [loading, setLoading] = useState(false);
     const { data: session } = useSession();
-    const { applicationsData } = useApplications(session?.accessToken || "");
+    const token = session?.accessToken || "";
+    const { applicationsData } = useApplications(token);
+
+    const handleCreateOrder = async () => {
+        try {
+            setLoading(true);
+            const amount = applicationsData?.cart.final_amount || 0;
+            const response = await createOrderService(amount, 'INR', token);
+            const data: OrderResponse = response;
+           
+            return data;
+        } catch (error) {
+            console.error('Error creating order:', error);
+            throw error;
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleVerifyPayment = async (razorpayPaymentId: string, razorpayOrderId: string, razorpaySignature: string) => {
+        try {
+            const response = await verifyPayment(razorpayPaymentId, razorpayOrderId, razorpaySignature, token);
+            console.log("Razorpay Verification Response:", response.data.order_no);
+            console.log("Payment Status:", response.data.status);
+            
+            switch (response.data.status) {
+                case PaymentStatus.SUCCESS:
+                    window.location.href = `/paymentsuccess?order_no=${response.data.order_no}`;
+                    break;
+                case PaymentStatus.PENDING:
+                    window.location.href = '/paymentpending';
+                    break;
+                case PaymentStatus.REFUNDED:
+                    window.location.href = '/paymentrefunded';
+                    break;
+                case PaymentStatus.FAILED:
+                default:
+                    window.location.href = '/paymentfailed';
+                    break;
+            }
+        } catch (error) {
+            console.error('Error verifying payment:', error);
+            window.location.href = '/paymentfailed';
+        }
+    };
+
+    const handlePayment = async () => {
+        try {
+            const razorpayKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY;
+            if (!razorpayKey) {
+                throw new Error('Razorpay key is not configured');
+            }
+
+            const response = await handleCreateOrder();
+            const order = response.data.order;
+            const user = response.data.student_details;
+            console.log("Created Order Data:", order);
+            
+            const options = {
+                key: razorpayKey,
+                amount: order.amount,
+                currency: order.currency,
+                name: 'AdmitQuest',
+                description: 'Test Payment',
+                order_id: order.id,
+                receipt: order.receipt,
+                handler: function (response: RazorpayResponse) {
+                    console.log("Raw Razorpay Payment Response:", response);
+                    
+                    const razorpayPaymentId = response.razorpay_payment_id;
+                    const razorpayOrderId = order.id;
+                    const razorpaySignature = response.razorpay_signature;
+
+                    console.log("Processed Razorpay Data:", {
+                        razorpayPaymentId,
+                        razorpayOrderId,
+                        razorpaySignature
+                    });
+
+                    if (!razorpayPaymentId || !razorpayOrderId || !razorpaySignature) {
+                        console.error('Missing required fields in Razorpay response');
+                        alert('Payment verification failed: Missing required fields');
+                        return;
+                    }
+
+                    handleVerifyPayment(
+                        razorpayPaymentId,
+                        razorpayOrderId,
+                        razorpaySignature
+                    );
+                },
+                prefill: {
+                    name: user.name,
+                    email: user.email,
+                    contact: user.phone
+                },
+                theme: {
+                    color: '#3399cc'
+                }
+            };
+
+            const razorpay = new window.Razorpay(options);
+            razorpay.open();
+        } catch (error) {
+            console.error('Error initiating payment:', error);
+            alert('Error initiating payment');
+        }
+    };
+
     return (
         <>
+        <RazorpayScript />
         <div className={styles.topHeader}>
         <div className={styles.applicationCartHeader}>
           <BackButton />
@@ -36,7 +182,13 @@ export default function PreviewApplication() {
         {applicationsData && <Summary applicationsData={applicationsData} />}
 
         <div className={styles.paymentButton}>
-        <Link href={`${process.env.NEXT_PUBLIC_API_URL}/payment/checkout/${applicationsData?.cart.id}`} className={styles.paymentButtonLink}>To pay ₹{applicationsData?.cart.final_amount}</Link>
+        <button 
+          onClick={handlePayment}
+          disabled={loading}
+          className={styles.payButton}
+        >
+          {loading ? 'Processing...' : `To pay ₹${applicationsData?.cart.final_amount}`}
+        </button>
         </div>
 
         </div>
