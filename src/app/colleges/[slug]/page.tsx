@@ -181,7 +181,9 @@ const CollegesPage = () => {
   return (
       <>
       <div id={styles.collegesPageWrapper}>
-        <div className="courseAndUser">
+        
+        
+        <div className={styles.topHeader}>
           <Link href={`/colleges?course=${selectedCourse?.slug}-${selectedCourse?.id}`} className="backButton">
             <Image
               src={BackIcon}
@@ -191,6 +193,10 @@ const CollegesPage = () => {
             />
           </Link>
 
+          <div className={styles.courseAndUser}>
+          <span className={styles.choosedCourse}>
+            {selectedCourse?.name}
+          </span>
           <Link
             className={styles.userLogin}
             href={status === "authenticated" ? "/profile" : "/login"}
@@ -204,6 +210,8 @@ const CollegesPage = () => {
             />
           </Link>
         </div>
+        </div>
+
 
         <div className={styles.scrollableContainer}>
         {selectedStates.length > 1 ? (
