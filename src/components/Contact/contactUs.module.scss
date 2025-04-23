@@ -8,6 +8,7 @@
  
   @include mixins.mobile{
     position: fixed;
+    transform: translateY(0%)!important;
   }
   & {
   z-index: 11;

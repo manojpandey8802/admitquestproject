@@ -10,7 +10,6 @@ import animationadd from "../../../public/images/Add.json";
 import dynamic from "next/dynamic";
 import {useSession } from "next-auth/react"; 
 import OrderList from "../../app/(User Dashboard)/profile/component/orderdatafetched";
-
 const DynamicLottie = dynamic(() => import("lottie-react"), { ssr: false });
 
 
@@ -63,7 +62,10 @@ export default function ProfilePage() {
 
   return (
     <>
-    <div className={style.topHeader}>
+   
+
+   <div className={`${style.userprofilewrapper} ${hasOrders ? style.hasOrderProfilewrapper : ''}`}>
+      <div className={style.topHeader}>
         <Link href={status === "authenticated" ? "/profile" : "/login"}>
           <Image
             src="./icons/userIcon.svg"
@@ -81,52 +83,47 @@ export default function ProfilePage() {
           priority
         />
       </div>
-
-      <div className={style.profilewrapper}>
    
         <div className={style.profileheading}>
           <p className={style.profilename}>Hi, {user.name || "student" }</p>
-          <h2>Let’s Get You Admitted!</h2>
+          <h2>{ hasOrders ? "Your Applications" : "Let’s Get You Admitted!"}</h2>
+
         </div>
 
-        {!hasOrders && (
-        <div className={style.logowrapper}>
-        <Link href="/start-application">
-          <DynamicLottie animationData={animationadd} loop={true} />
-          </Link>
-        </div>
+      
+        <div className={hasOrders ? style.hasorderWrapper : style.centerWrapper}>
 
-        )}
+            {!hasOrders ? (
+              <>
+                <div className={style.logowrapper}>
+                  <Link href="/start-application" className={style.logolink}>
+                    <div style={{ width: '400px', height: '150px' }}>
+                      <DynamicLottie animationData={animationadd} loop={true} />
+                    </div>
+                  </Link>
+                </div>
 
-        {!hasOrders && (
-          <div className={style.profilemidwrapper}>
-            <div className={style.newapplication_wrap}>
-              <Link href="/start-application" className={style.newapplication}>
-                Start New Application
-              </Link>
-            </div>
-          </div>
-        )}
-
-        {hasOrders && (
-          <div className={style.hasorder}>
-            <div className={style.profilemidwrapper}>
-              <div className={style.newapplication_wrap}>
-                <Link href="/start-application" className={style.newapplication}>
-                  Start New Application
-                </Link>
+                <div className={style.newapplication_wrap}>
+                  <Link href="/start-application" className={style.newapplication}>
+                    Start New Application
+                  </Link>
+                </div>
+              </>
+            ) : (
+              <div className={style.hasorder}>
+                <div className={style.newapplication_has_wrap}>
+                  <Link href="/start-application" className={style.newapplication}>
+                    Start New Application
+                  </Link>
+                </div>
               </div>
+            )}
+
+            <div className={style.applicationprocesswrapper}>
+              <OrderList setHasOrders={setHasOrders} />
             </div>
           </div>
-        )}
 
-        <div className={style.applicationprocesswrapper}>
-          <div className={style.applicationprocesswrapper_heading}>
-            <h4>Applications</h4>
-            <span className={style.Progress}>In Progress</span>
-          </div>
-          <OrderList setHasOrders={setHasOrders} />
-        </div>
       </div>
 
     </>

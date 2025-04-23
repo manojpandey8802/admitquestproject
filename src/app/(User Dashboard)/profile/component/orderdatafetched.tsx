@@ -4,10 +4,13 @@ import { useSession } from "next-auth/react";
 import style from "../component/profile.module.scss";
 import { orderDataFetched } from "../../../../api/services/auth";
 import { Order } from "@/ types/type";
+import { usePathname } from 'next/navigation';
+
 
 
 
 const OrderList = ({ setHasOrders }: { setHasOrders: (value: boolean) => void }) => {
+const pathname = usePathname();
   const { data: session } = useSession();
   const token = session?.accessToken;
   const [orders, setOrders] = useState<Order[]>([]);
@@ -45,7 +48,7 @@ const OrderList = ({ setHasOrders }: { setHasOrders: (value: boolean) => void })
     };
 
     fetchOrders();
-  }, [token]);
+  }, [token, setHasOrders]);
 
   if (loading) return <div>Loading...</div>;
   if (error) return <div>{error}</div>;
@@ -53,11 +56,11 @@ const OrderList = ({ setHasOrders }: { setHasOrders: (value: boolean) => void })
   return (
    <>
     <div className={style.applicationprocesswrapper_mid_all}>
-      {orders.length === 0 ? (
+        {orders.length === 0 && pathname !== "/" ? (
         <div className={style.noapplicationprocesswrapper_key}>
-        <p>No applications received  yet.</p>
+            <p>No applications received yet.</p>
         </div>
-      ) : (
+        ) : (
         orders.map((order) => (
           <div key={order.id} className={style.applicationprocesswrapper_key}>
             <h4>Application ID:: {order?.order_no || "N/A"}</h4>

@@ -50,16 +50,7 @@ export default function ProfilePage() {
   }, [fetchUser]);
   
 
-  useEffect(() => {
-    // Check if navigating from Edit Profile
-    localStorage.setItem('fromEditProfile', 'true');
-  }, []);  // Empty dependency array ensures this only runs once on page load
-  // useEffect(() => {
-  //   if (loading) return;
-  //   if (status === "authenticated") {
-  //     router.push("/login");
-  //   }
-  // }, [user, loading, router, status]);
+
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -116,11 +107,11 @@ export default function ProfilePage() {
   };
   
   const handleBackClick = () => {
-    const cameFromEditProfile = sessionStorage.getItem('fromEditProfile');
-
+    const cameFromEditProfile = localStorage.getItem('fromEditProfile');
+  
     if (cameFromEditProfile === 'true') {
-      sessionStorage.removeItem('fromEditProfile'); // Clear the flag
-      router.push('/'); // Go to homepage
+      localStorage.removeItem('fromEditProfile'); 
+      router.push('/'); 
     } else {
       router.back(); // Default behavior (go to previous page)
     }

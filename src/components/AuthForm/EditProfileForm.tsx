@@ -60,6 +60,12 @@ export default function EditProfileForm({
   };
   
 
+
+    useEffect(() => {
+      // Set the flag when coming from Edit Profile
+      localStorage.setItem('fromEditProfile', 'true');
+    }, []);
+
   
   
     const [errors, setErrors] = useState<{
@@ -182,16 +188,7 @@ export default function EditProfileForm({
   //   router.push('/profile');
   // };
 
-  const handleBackClick = () => {
-    const cameFromEditProfile = localStorage.getItem('fromEditProfile');
-  
-    if (cameFromEditProfile === 'true') {
-      localStorage.removeItem('fromEditProfile');
-      router.push('/');
-    } else {
-      router.back();
-    }
-  };
+
   
   
 
@@ -201,7 +198,7 @@ export default function EditProfileForm({
     <div className={style.modalOverlay}>
       <div className={style.editModalContent}>
         <div className={style.EdittopHeader}>
-        <BackButton onClick={handleBackClick} />
+        <BackButton />
 
           <h3>Edit Profile Information</h3>
         </div>
