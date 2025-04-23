@@ -1,5 +1,5 @@
 "use client";
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { useApplications } from "@/hooks/useApplications";
 import { useSession } from "next-auth/react";
 import BackButton from "@/components/BackButton/BackButton";
@@ -8,6 +8,8 @@ import Image from "next/image";
 import Summary from "../components/summary/Summary";
 import { createOrder as createOrderService, verifyPayment } from '@/api/services/payment';
 import RazorpayScript from '@/components/RazorpayScript';
+import EditProfileForm from '@/components/AuthForm/EditProfileForm';
+import { useUser } from "@/context/UserContext";
 
 interface RazorpayResponse {
   razorpay_payment_id: string;
@@ -44,11 +46,17 @@ enum PaymentStatus {
 }
 
 export default function PreviewApplication() {
+     const { user } = useUser();
     const [loading, setLoading] = useState(false);
     const { data: session } = useSession();
     const token = session?.accessToken || "";
     const { applicationsData } = useApplications(token);
+   
+    const [isModalOpen, setIsModalOpen] = useState(true);
 
+    const handleCloseModal = useCallback(() => {
+    setIsModalOpen(false);
+    }, []);
     const handleCreateOrder = async () => {
         try {
             setLoading(true);
@@ -165,6 +173,24 @@ export default function PreviewApplication() {
         </div>
       </div>
 
+       
+                <EditProfileForm
+                profileData={{
+                    fullName: user?.name ?? "",
+                    email: user?.email ?? "",
+                    selectedCourse: { id: user?.course_id ?? 0 },
+                    selectedCourseName: user?.course_name ?? "",
+                }}
+                setProfileData={(data) => console.log("Updated Profile", data)}
+                setIsSubmitting={(isSubmitting) => console.log("Submitting:", isSubmitting)}
+                error={""}
+                setError={(error) => console.error("Form error:", error)}
+                loading={false}
+                onClose={handleCloseModal}
+                isOpen={isModalOpen}
+                 preview={true}
+                />
+            
       <div className={styles.scrollableContainer}>
         <div id={styles.previewApplication}>
             <p className={styles.previewApplicationHeader}> Applying in</p>

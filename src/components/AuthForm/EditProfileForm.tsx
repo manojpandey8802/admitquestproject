@@ -21,7 +21,8 @@ export default function EditProfileForm({
   setError,
   loading,
   onClose,
-}: EditProfileFormProps) {
+  preview = false, 
+}: EditProfileFormProps & { preview?: boolean }){
   const { user } = useUser();
   const router = useRouter();
   const { selectedCourse, setSelectedCourse, courses } = useCourse();
@@ -195,7 +196,7 @@ export default function EditProfileForm({
   return (
     <>
  
-    <div className={style.modalOverlay}>
+    <div className={style.editmodalOverlay}>
       <div className={style.editModalContent}>
         <div className={style.EdittopHeader}>
         <BackButton />
@@ -293,15 +294,17 @@ export default function EditProfileForm({
           </div>
           
 
+          {!preview && (
           <button
-  type="submit"
-  className={style.EditsubmitButton}
-  onClick={handleSubmit}
-  disabled={loading || !isFormChanged()}
-  // Disable if loading or form has not changed
->
-  Done
-</button>
+            type="submit"
+            className={style.EditsubmitButton}
+            onClick={handleSubmit}
+            disabled={loading || !isFormChanged()}
+            // Disable if loading or form has not changed
+          >
+            Done
+          </button>
+          )}
         </form>
       </div>
     </div>

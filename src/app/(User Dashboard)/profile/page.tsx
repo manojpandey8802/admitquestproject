@@ -36,7 +36,7 @@ export default function ProfilePage() {
   const [isContactModalOpen, setContactModalOpen] = useState(false);
 
   const [loading, setLoadings] = useState(false);
-  const [hasOrders, setHasOrders] = useState<boolean>(true); // default true
+  const [, setHasOrders] = useState<boolean>(true); // default true
 
 
   const handleCloseModal = useCallback(() => {
