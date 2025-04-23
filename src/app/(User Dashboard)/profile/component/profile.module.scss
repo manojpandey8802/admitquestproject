@@ -74,26 +74,148 @@ max-width: inherit !important;
       z-index: 2;
     }
 
-    .logowrapper {
-    > div {
-      max-height: 250px;
-    }
+   
   }
   
-    .profilemidwrapper {
-      .newapplication_wrap {
-        display: flex;
-        justify-content: center;
-        position: relative;
-        top: 400px;
+ 
   
-        .newapplication {
-          @include mixins.button();
-          position: relative; // instead of absolute
-          top: auto;
+
+  .userprofilewrapper{
+    display: flex;
+  flex-direction: column;
+  height: 100vh;
+  position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      bottom: 60px;
+      width: 145px;
+      height: 140px;
+      background-image: url('../../../../../public/images/authhomepage.svg');
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+      background-position: bottom;
+      z-index: 1;
+    }
+
+    &::after{
+      content: '';
+      border-bottom: 5px solid #7d1d38;
+      position: absolute;
+      bottom: 0px;
+      z-index: 999;
+      left: 0px;
+      right: 0px;
+      bottom: 60px;
+  
+    }
+
+    &.hasOrderProfilewrapper {
+      @include mixins.desktop {
+        &::before {
+          bottom: 80px!important;
+        }
+  
+        &::after {
+          bottom: 80px!important;
         }
       }
+  
+      &::before {
+        bottom: 83px;
+      }
+  
+      &::after {
+        bottom: 83px;
+      }
     }
+
+    .profileheading{
+      padding: 16px;
+      text-align: left;
+      p{
+        color: #fff;
+        @include mixins.font(14px)
+      }
+  
+      h2{
+        color: #fff;
+        @include mixins.font(18px)
+      }
+    }
+
+    .centerWrapper {
+      flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 16px;
+    flex-direction: column;
+  
+      .logowrapper {
+        margin-bottom: 70px;
+  
+        .logolink {
+         display: flex;
+         justify-content: center;
+         align-items: center;
+         margin: 0 auto;
+          width: 100%;
+          margin-left: 24%;
+          
+        }
+      }
+  
+      .newapplication_wrap {
+        .newapplication {
+          @include mixins.button();
+        }
+      }
+
+
+    }
+
+
+
+    .hasorderWrapper{
+      padding: 16px;
+      .hasorder{
+        position: absolute;
+        padding: 16px;
+        background: #222227;
+      
+        bottom: 0px;
+        left: 0px!important;
+        right: 0px!important;
+        width: 100%;
+        border-radius: 16px 16px 0px 0px;
+
+       
+      
+        @include mixins.mobile{
+          position: fixed;
+          bottom: 0px;
+        }
+      
+        .newapplication_has_wrap{
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        }
+      
+        .newapplication{
+          width: 100%!important;
+          @include mixins.button();
+        }
+      } 
+      
+    }
+ 
+   
   }
   
 
@@ -243,15 +365,7 @@ top:0px;
 
 
 
-.logowrapper {
-  position: absolute;
-  top: 50%;
-  left: 70%;
-  right: 50%;
-  transform: translate(-50%, -50%); // centers the element
-  width: 300px; // or any desired width
-  height: 180px; // or any desired height
-}
+
 
 
 .ProfilecontrolWrapper{
@@ -303,7 +417,7 @@ top:0px;
       padding: 16px;
       gap: 12px;
       border-radius: 16px;
-      background: #000;
+      background: #2B2B2B;
     h4 {
       @include mixins.font(14px, 500);
       color: #fff;
@@ -472,3 +586,7 @@ top:0px;
     z-index: 999;
   }
 }
+
+
+
+

@@ -160,7 +160,7 @@ export const completeProfile = async (
 
 export const getUserProfile = async (accessToken: string): Promise<{
   success: boolean;
-  data?: {
+  user?: {
     id: string;
     name: string | null;
     mobile?: string;
@@ -178,13 +178,8 @@ export const getUserProfile = async (accessToken: string): Promise<{
       },
     });
 
-    
-
-    // Extract the `data` field from the response
-    const { data, message } = response;
-
-
-    return { success: true, data, message };
+    const { user, message } = response;
+    return { success: true, user, message };
   } catch (error: unknown) {
     console.error("Error fetching user profile:", error);
 
