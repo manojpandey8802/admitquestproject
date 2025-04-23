@@ -87,7 +87,9 @@ export default function ProfilePage() {
         </div>
 
         <div className={style.logowrapper}>
+        <Link href="/start-application">
           <DynamicLottie animationData={animationadd} loop={true} />
+          </Link>
         </div>
 
         <div className={style.profilemidwrapper}>

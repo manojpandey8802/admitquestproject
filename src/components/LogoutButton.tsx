@@ -4,7 +4,7 @@ import { signOut, useSession } from "next-auth/react";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import animationLogout from "../../public/images/Logout.json";
-import "../styles/base/_reset.scss";
+import Style  from "../app/(User Dashboard)/profile/component/profile.module.scss";
 const DynamicLottie = dynamic(() => import("lottie-react"), { ssr: false });
 
 const LogoutButton = ({ showText = true, showIcon = true }) => {
@@ -15,18 +15,17 @@ const LogoutButton = ({ showText = true, showIcon = true }) => {
 
   const handleLogout = async () => {
     setIsLoggingOut(true); // Show animation
-    localStorage.removeItem("user_mobile");
-
+    localStorage.clear();
     setTimeout(async () => {
       await signOut({ callbackUrl: '/' });
-    }, 5000);
+    }, 2000);
   };
 
   return (
     <>
       {isLoggingOut ? (
         // Fullscreen Lottie animation
-        <div className="LogOutScreen"
+        <div className={Style.LogOutScreen}
         >
           <DynamicLottie animationData={animationLogout} loop={false} />
           <h4>Logging Out</h4>
