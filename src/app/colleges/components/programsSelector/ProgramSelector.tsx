@@ -2,7 +2,6 @@ import styles from "./programSelector.module.scss";
 import Image from "next/image";
 import closeButtonIcon from "../../../../../public/icons/closeButton.svg";
 import collegeTempLogo from "../../../../../public/images/collegeTempLogo.png";
-import arrowDownIcon from "../../../../../public/icons/arrow.svg";
 import plusIcon from "../../../../../public/icons/plusIcon.svg";
 import { useState } from "react";
 import dynamic from "next/dynamic";
@@ -132,14 +131,7 @@ const ProgramSelector = ({
               <div className={styles.choosenCourseName}>
                 <p>Applying for Course</p>
                 <span>
-                  {courseName}{" "}
-                  <Image
-                    src={arrowDownIcon}
-                    alt="downArrow"
-                    width={24}
-                    height={24}
-                    priority
-                  />
+                  {courseName}
                 </span>
               </div>
             </div>

@@ -47,7 +47,6 @@ const Coupon = ({ onUpdate }: { onUpdate: () => void }) => {
     const fetchCoupons = async () => {
       const response = await getCoupon(session?.accessToken || "");
       setCoupons(response.data);
-      console.log(response);
     };
     fetchCoupons();
   }, [session?.accessToken]);

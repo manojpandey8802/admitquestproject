@@ -2,7 +2,7 @@ import Image from "next/image";
 import styles from "../collegeListing/CollegeListing.module.scss";
 import addApplicationIcon from "../../../../../public/icons/addApplication.svg";
 import closeButtonIcon from "../../../../../public/icons/closeButton.svg";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { getCollegeCardDetails } from "@/api/services/collegeCardDetails";
 import { useCourse } from "@/context/CourseContext";
 import collegeTempLogo from "../../../../../public/images/collegeTempLogo.png";
@@ -15,13 +15,37 @@ import { useSession } from "next-auth/react";
 import rightCheckIcon from "../../../../../public/icons/rightCheck.svg";
 import SignupOtpModal from "../../../../components/AuthForm/SignupOtpModal";
 import ClientRouteTracker from "../../../../app/ClientRouteTracker";
+import { orderDataFetched } from "../../../../api/services/auth";
+import { Order } from "@/ types/type";
 
-interface localStorageCourse {
-  display_name: string;
-  id: number;
-  name: string;
-  short_name: string;
+interface Application {
+  instituteId: number;
+  courseId: number;
 }
+
+// Extracted components
+const ApplicationButton = ({ 
+  icon, 
+  text, 
+  className, 
+  onClick 
+}: { 
+  icon: string; 
+  text: string; 
+  className?: string; 
+  onClick?: () => void;
+}) => (
+  <button className={className} onClick={onClick}>
+    <Image
+      alt="Application Button"
+      src={icon}
+      width={16}
+      height={16}
+      priority
+    />
+    {text}
+  </button>
+);
 
 const CollegeDetailsModal = ({
   instituteId,
@@ -29,77 +53,105 @@ const CollegeDetailsModal = ({
 }: CollegeDetailsModalProps) => {
   const [collegeCardData, setCollegeCardData] = useState<collegeCardTypes | null>(null);
   const [isFeatureModalOpen, setIsFeatureModalOpen] = useState(false);
-  const [localStoredCourse, setLocalStoredCourse] = useState<number | null>(null);
   const [isProgramModalOpen, setIsProgramModalOpen] = useState(false);
   const [isApplicationAdded, setIsApplicationAdded] = useState(false);
+  const [isAlreadyApplied, setIsAlreadyApplied] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const course = useCourse();
   const courseID = course.selectedCourse?.id;
   const { status } = useSession();
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const { data: session } = useSession();
+  const token = session?.accessToken;
 
+  console.log(collegeCardData)
 
-  // Check if college is already added to application form
+  // Store applied colleges from orders in localStorage
   useEffect(() => {
-    if (instituteId && courseID) {
-      try {
-        const addedApplications = JSON.parse(localStorage.getItem('addedColleges') || '[]');
-        const isAdded = addedApplications.some(
-          (app: { instituteId: number; courseId: number }) => 
-            app.instituteId === instituteId && app.courseId === courseID
-        );
-        setIsApplicationAdded(isAdded);
-      } catch (error) {
-        console.error("Error parsing addedColleges from localStorage:", error);
-        setIsApplicationAdded(false);
-      }
+    if (orders.length > 0) {
+      const appliedColleges = orders.reduce((acc: Application[], order) => {
+        if (order.cart?.applications) {
+          order.cart.applications.forEach((application) => {
+            acc.push({
+              instituteId: application.institute_id,
+              courseId: application.course_id
+            });
+          });
+        }
+        return acc;
+      }, []);
+
+      localStorage.setItem('orderedApplications', JSON.stringify(appliedColleges));
+    }
+  }, [orders]);
+
+  // ordered data list
+
+  // Memoize the college data fetching logic
+  const fetchCollegeData = useMemo(() => async () => {
+    if (!instituteId || !courseID) return;
+    
+    try {
+      const response = await getCollegeCardDetails(courseID, instituteId);
+      setCollegeCardData(response.data);
+    } catch (error) {
+      console.error("Error fetching college card details:", error);
     }
   }, [instituteId, courseID]);
 
-  // Fetch College DATA from API
+  // Optimize useEffect for college data
   useEffect(() => {
-    const fetchCollegeCardDetails = async () => {
+    fetchCollegeData();
+  }, [fetchCollegeData]);
+
+  // Optimize orders fetching
+  useEffect(() => {
+    const fetchOrders = async () => {
+      if (!token) return;
+
       try {
-        // First try to get from context
-        if (courseID) {
-          setLocalStoredCourse(courseID);
+        const { data, message } = await orderDataFetched(token);
+        if (Array.isArray(data)) {
+          setOrders(data);
         } else {
-          // If not in context, try localStorage
-          const storedCourse = localStorage.getItem("selectedCourse");
-
-          if (storedCourse) {
-            const parsedCourse = JSON.parse(storedCourse) as localStorageCourse;
-
-            if (parsedCourse && parsedCourse.id) {
-              setLocalStoredCourse(parsedCourse.id);
-            }
-          }
+          console.log(message);
         }
-      } catch (error) {
-        console.error("Error parsing selectedCourse from localStorage:", error);
-      }
-
-      // Use either courseID from context or localStoredCourse
-      const effectiveCourseId = courseID || localStoredCourse;
-
-      if (!instituteId || !effectiveCourseId) {
-        return;
-      }
-
-      try {
-        const response = await getCollegeCardDetails(
-          effectiveCourseId,
-          instituteId
-        );
-        setCollegeCardData(response.data);
-      } catch (error) {
-        console.error("Error fetching college card details:", error);
+      } catch (err) {
+        console.error(err);
       }
     };
 
-    fetchCollegeCardDetails();
-  }, [instituteId, courseID, localStoredCourse]);
+    fetchOrders();
+  }, [token]);
+
+  // Optimize application status check
+  useEffect(() => {
+    if (!instituteId || !courseID) return;
+
+    try {
+      const addedApplications = JSON.parse(localStorage.getItem('addedColleges') || '[]');
+      const orderedApplications = JSON.parse(localStorage.getItem('orderedApplications') || '[]');
+      
+      const isAdded = addedApplications.some(
+        (app: Application) => 
+          app.instituteId === instituteId && app.courseId === courseID
+      );
+      
+      const isOrdered = orderedApplications.some(
+        (app: Application) => 
+          app.instituteId === instituteId && app.courseId === courseID
+      );
+      
+      setIsApplicationAdded(isAdded);
+      setIsAlreadyApplied(isOrdered);
+    } catch (error) {
+      console.error("Error parsing applications from localStorage:", error);
+      setIsApplicationAdded(false);
+      setIsAlreadyApplied(false);
+    }
+  }, [instituteId, courseID]);
 
   const handleFeatureModal = () => {
     setIsFeatureModalOpen(true);
@@ -124,10 +176,51 @@ const CollegeDetailsModal = ({
           localStorage.setItem('addedColleges', JSON.stringify(addedApplications));
         }
         setIsApplicationAdded(true);
+        // Close the CollegeDetailsModal when program selection is successful
+        onClose();
       } catch (error) {
         console.error("Error updating addedColleges in localStorage:", error);
       }
     }
+  };
+
+  // Optimize the application button rendering
+  const renderApplicationButton = () => {
+    if (status !== "authenticated") {
+      return (
+        <Link href="#" onClick={handleOpenModal}>
+          <ApplicationButton icon={addApplicationIcon} text="Application Form" />
+        </Link>
+      );
+    }
+
+    if (isAlreadyApplied) {
+      return (
+        <ApplicationButton 
+          icon={rightCheckIcon} 
+          text="Already Applied" 
+          className={styles.addedSuccessfully} 
+        />
+      );
+    }
+
+    if (isApplicationAdded) {
+      return (
+        <ApplicationButton 
+          icon={rightCheckIcon} 
+          text="Added to Form" 
+          className={styles.addedSuccessfully} 
+        />
+      );
+    }
+
+    return (
+      <ApplicationButton 
+        icon={addApplicationIcon} 
+        text="Application Form" 
+        onClick={() => setIsProgramModalOpen(true)} 
+      />
+    );
   };
 
   if (!instituteId || !collegeCardData) return null;
@@ -212,15 +305,20 @@ const CollegeDetailsModal = ({
             <div>
               <span>Faculty Student Ratio</span>
               <p>
-                {collegeCardData.courseSummaries[0].faculty_to_student_ratio}
+                {collegeCardData.courseSummaries[0].faculty_to_student_ratio || "N/A"}
               </p>
             </div>
             <div>
               <span>Fees Range</span>
-              <p>
+              {collegeCardData.courseSummaries[0].fees_min == "-" ? (
+                <p>{collegeCardData.courseSummaries[0].fees_avg}</p>
+              ) : (
+                <p>
                 {collegeCardData.courseSummaries[0].fees_min} - 
                 {collegeCardData.courseSummaries[0].fees_max}
               </p>
+              )}
+              
             </div>
             <div>
               <span>Highest Package</span>
@@ -228,7 +326,7 @@ const CollegeDetailsModal = ({
             </div>
             <div>
               <span>ROI</span>
-              <p>{collegeCardData.courseSummaries[0].roi}</p>
+              <p>{collegeCardData.courseSummaries[0].roi}%</p>
             </div>
             <div>
               <span>Average Package</span>
@@ -242,51 +340,14 @@ const CollegeDetailsModal = ({
               <p>
                 &#8377;
                 <del>
-                  {collegeCardData.courseSummaries[0].total_amount}
+                  {Math.trunc(collegeCardData.courseSummaries[0].total_amount)}
                 </del>{" "}
                 <span>
-                  &#8377;{collegeCardData.courseSummaries[0].final_amount}
+                  &#8377;{Math.trunc(collegeCardData.courseSummaries[0].final_amount)}
                 </span>
               </p>
             </div>
-            {status === "authenticated" ? (
-              <>
-                {!isApplicationAdded ? (
-                  <button onClick={() => setIsProgramModalOpen(true)}>
-                    <Image
-                      alt="Application Button"
-                      src={addApplicationIcon}
-                      width={16}
-                      height={16}
-                      priority
-                    />
-                    Application Form
-                  </button>
-                ) : (
-                  <button className={styles.addedSuccessfully}>
-                    <Image
-                      alt="Application Button"
-                      src={rightCheckIcon}
-                      width={16}
-                      height={16}
-                      priority
-                    />
-                    Added to Form
-                  </button>
-                )}
-              </>
-            ) : (
-              <Link href="#" onClick={handleOpenModal}>
-                <Image
-                  alt="Application Button"
-                  src={addApplicationIcon}
-                  width={16}
-                  height={16}
-                  priority
-                />
-                Application Form
-              </Link>
-            )}
+            {renderApplicationButton()}
           </div>
         </div>
       </div>

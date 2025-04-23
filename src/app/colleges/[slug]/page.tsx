@@ -18,6 +18,7 @@ import { useAddedColleges } from "@/context/AddedCollegesContext";
 import { useApplications } from "@/hooks/useApplications";
 import { useCourse } from "@/context/CourseContext";
 import BackIcon from '../../../../public/icons/backButton.svg';
+// import LoadingAnimation from '../../../components/loadingAnimation/LoadingAnimaion'
 interface State {
   state_id: number;
   state_name: string;
@@ -37,6 +38,7 @@ const CollegesPage = () => {
   const router = useRouter();
   const [instituteCourseSlug, setInstituteCourseSlug] = useState("");
   const [instituteList, setInstituteList] = useState<instituteTypes[]>([]);
+  // const [isLoading, setIsLoading] = useState(true);
   const { data: session, status} = useSession(); 
   const { selectedCourse } = useCourse();
   const [pagination, setPagination] = useState<PaginationTypes>({
@@ -76,6 +78,7 @@ const CollegesPage = () => {
   useEffect(() => {
     const fetchInstituteList = async (instituteCourseSlugString: string) => {
       try {
+        // setIsLoading(true);
         const response = await getInstituteList(
           instituteCourseSlugString,
           pagination.currentPage
@@ -108,6 +111,8 @@ const CollegesPage = () => {
         }
       } catch (error) {
         console.error("Error fetching courses:", error);
+      } finally {
+        // setIsLoading(false);
       }
     };
 
@@ -174,9 +179,11 @@ const CollegesPage = () => {
   };
 
   return (
-    <>
+      <>
       <div id={styles.collegesPageWrapper}>
-        <div className="courseAndUser">
+        
+        
+        <div className={styles.topHeader}>
           <Link href={`/colleges?course=${selectedCourse?.slug}-${selectedCourse?.id}`} className="backButton">
             <Image
               src={BackIcon}
@@ -186,6 +193,10 @@ const CollegesPage = () => {
             />
           </Link>
 
+          <div className={styles.courseAndUser}>
+          <span className={styles.choosedCourse}>
+            {selectedCourse?.name}
+          </span>
           <Link
             className={styles.userLogin}
             href={status === "authenticated" ? "/profile" : "/login"}
@@ -199,6 +210,8 @@ const CollegesPage = () => {
             />
           </Link>
         </div>
+        </div>
+
 
         <div className={styles.scrollableContainer}>
         {selectedStates.length > 1 ? (
@@ -309,8 +322,6 @@ const CollegesPage = () => {
         )}
       </div>
       </div>
-
-      
       <Filters />
     </>
   );

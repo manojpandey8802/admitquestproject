@@ -29,8 +29,6 @@ const pathname = usePathname();
           return;
         }
 
-        console.log('datssdddsa', data);
-
         if (Array.isArray(data)) {
           setOrders(data);
           setHasOrders(data.length > 0);

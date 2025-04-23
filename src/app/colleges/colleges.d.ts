@@ -23,7 +23,7 @@ export interface CollegeDetailsModalProps {
         id: number;
         course_id: number;
         course_name: string;
-        fees_min: number;
+        fees_min: string;
         fees_max: number;
         fees_avg: number;
         average_package: number;

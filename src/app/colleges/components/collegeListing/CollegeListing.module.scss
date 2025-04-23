@@ -6,6 +6,21 @@
     padding: 16px;
 }
 
+.topHeader{
+    @include mixins.topHeader();
+    padding: 0;
+
+    .courseAndUser{
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        span{
+            @include mixins.font(14px,500);
+            color: #b6b6b6
+        }
+    }
+}
+
 @include mixins.FadeLayer();
 @include mixins.stateItem();
 
@@ -395,6 +410,10 @@
     gap: 16px;
     margin-top: 16px;
 
+    @include mixins.mobile{
+    padding-bottom: 75px;
+    }
+
     button{
         @include mixins.font(12px, 600);
         color: #fe2a3f;
@@ -425,4 +444,12 @@
 
 .scrollableContainer {
     @include mixins.scrollableContainer();
+}
+
+.loadingContainer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 400px;
+    width: 100%;
 }
