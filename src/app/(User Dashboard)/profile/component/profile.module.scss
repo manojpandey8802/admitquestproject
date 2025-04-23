@@ -472,3 +472,38 @@ top:0px;
     z-index: 999;
   }
 }
+
+
+.hasorder{
+  position: absolute;
+  padding: 16px;
+  background: #222227;
+  height: 100px;
+  bottom: -20px;
+  left: 0px!important;
+  right: 0px!important;
+  width: 100%;
+ 
+
+  @include mixins.mobile{
+    position: fixed;
+    bottom: 0px;
+  }
+
+  .newapplication_wrap{
+    display: block;
+    position: absolute;
+    bottom: 16px;
+    width: -webkit-fill-available;
+    left: 16px;
+    right: 16px;
+    top:0px!important;
+    left: 0px;
+    right: 0px;
+    bottom: 0px!important;
+  }
+
+  .newapplication{
+    width: 100%!important;
+  }
+}

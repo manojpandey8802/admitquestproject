@@ -5,10 +5,11 @@ import style from "../component/profile.module.scss";
 import { orderDataFetched } from "../../../../api/services/auth";
 import { Order } from "@/ types/type";
 
-const OrderList = () => {
+
+
+const OrderList = ({ setHasOrders }: { setHasOrders: (value: boolean) => void }) => {
   const { data: session } = useSession();
   const token = session?.accessToken;
-
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -29,6 +30,8 @@ const OrderList = () => {
 
         if (Array.isArray(data)) {
           setOrders(data);
+          setHasOrders(data.length > 0);
+
 
         } else {
           setError("Data format is invalid.");
@@ -48,6 +51,7 @@ const OrderList = () => {
   if (error) return <div>{error}</div>;
 
   return (
+   <>
     <div className={style.applicationprocesswrapper_mid_all}>
       {orders.length === 0 ? (
         <div className={style.noapplicationprocesswrapper_key}>
@@ -97,6 +101,9 @@ const OrderList = () => {
         ))
       )}
     </div>
+  
+    </>
+    
   );
 };
 

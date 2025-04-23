@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUser } from "@/context/UserContext";
 import Image from "next/image";
@@ -9,6 +9,8 @@ import Link from "next/link";
 import animationadd from "../../../public/images/Add.json";
 import dynamic from "next/dynamic";
 import {useSession } from "next-auth/react"; 
+import OrderList from "../../app/(User Dashboard)/profile/component/orderdatafetched";
+
 const DynamicLottie = dynamic(() => import("lottie-react"), { ssr: false });
 
 
@@ -17,6 +19,7 @@ export default function ProfilePage() {
   const { user, loading, fetchUser } = useUser();
   const router = useRouter();
   const {status} = useSession();
+   const [hasOrders, setHasOrders] = useState<boolean>(true); // default true
 
 
   useEffect(() => {
@@ -86,18 +89,43 @@ export default function ProfilePage() {
           <h2>Let’s Get You Admitted!</h2>
         </div>
 
+        {!hasOrders && (
         <div className={style.logowrapper}>
         <Link href="/start-application">
           <DynamicLottie animationData={animationadd} loop={true} />
           </Link>
         </div>
 
-        <div className={style.profilemidwrapper}>
-          <div className={style.newapplication_wrap}>
-            <Link href="/start-application" className={style.newapplication}>
-              Start New Application
-            </Link>
+        )}
+
+        {!hasOrders && (
+          <div className={style.profilemidwrapper}>
+            <div className={style.newapplication_wrap}>
+              <Link href="/start-application" className={style.newapplication}>
+                Start New Application
+              </Link>
+            </div>
           </div>
+        )}
+
+        {hasOrders && (
+          <div className={style.hasorder}>
+            <div className={style.profilemidwrapper}>
+              <div className={style.newapplication_wrap}>
+                <Link href="/start-application" className={style.newapplication}>
+                  Start New Application
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className={style.applicationprocesswrapper}>
+          <div className={style.applicationprocesswrapper_heading}>
+            <h4>Applications</h4>
+            <span className={style.Progress}>In Progress</span>
+          </div>
+          <OrderList setHasOrders={setHasOrders} />
         </div>
       </div>
 

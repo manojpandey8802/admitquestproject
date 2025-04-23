@@ -14,6 +14,7 @@ import LogoutButton from "../../../components/LogoutButton";
 import Link from "next/link";
 import CONFIG from "@/config";
 import OrderList from "../profile/component/orderdatafetched";
+import ClientRouteTracker from "../../../app/ClientRouteTracker"
 
 
 
@@ -35,6 +36,8 @@ export default function ProfilePage() {
   const [isContactModalOpen, setContactModalOpen] = useState(false);
 
   const [loading, setLoadings] = useState(false);
+  const [hasOrders, setHasOrders] = useState<boolean>(true); // default true
+
 
   const handleCloseModal = useCallback(() => {
     setShowEditModal(false);
@@ -131,6 +134,7 @@ export default function ProfilePage() {
 
   return (
     <>
+     <ClientRouteTracker />
  
     {/* ...all your JSX content... */}
       <div className={style.profileedit_wrap}>
@@ -205,7 +209,7 @@ export default function ProfilePage() {
             <h4>Applications</h4>
             <span className={style.Progress}>In Progress</span>
           </div>
-          <OrderList />
+          <OrderList setHasOrders={setHasOrders} />
         </div>
 
         <div className={style.ProfilecontrolWrapper}>
