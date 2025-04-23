@@ -124,6 +124,8 @@ const CollegeDetailsModal = ({
           localStorage.setItem('addedColleges', JSON.stringify(addedApplications));
         }
         setIsApplicationAdded(true);
+        // Close the CollegeDetailsModal when program selection is successful
+        onClose();
       } catch (error) {
         console.error("Error updating addedColleges in localStorage:", error);
       }
@@ -212,7 +214,7 @@ const CollegeDetailsModal = ({
             <div>
               <span>Faculty Student Ratio</span>
               <p>
-                {collegeCardData.courseSummaries[0].faculty_to_student_ratio}
+                {collegeCardData.courseSummaries[0].faculty_to_student_ratio || "N/A"}
               </p>
             </div>
             <div>
@@ -228,7 +230,7 @@ const CollegeDetailsModal = ({
             </div>
             <div>
               <span>ROI</span>
-              <p>{collegeCardData.courseSummaries[0].roi}</p>
+              <p>{collegeCardData.courseSummaries[0].roi}%</p>
             </div>
             <div>
               <span>Average Package</span>
@@ -242,10 +244,10 @@ const CollegeDetailsModal = ({
               <p>
                 &#8377;
                 <del>
-                  {collegeCardData.courseSummaries[0].total_amount}
+                  {Math.trunc(collegeCardData.courseSummaries[0].total_amount)}
                 </del>{" "}
                 <span>
-                  &#8377;{collegeCardData.courseSummaries[0].final_amount}
+                  &#8377;{Math.trunc(collegeCardData.courseSummaries[0].final_amount)}
                 </span>
               </p>
             </div>
