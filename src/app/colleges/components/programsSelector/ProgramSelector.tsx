@@ -2,7 +2,6 @@ import styles from "./programSelector.module.scss";
 import Image from "next/image";
 import closeButtonIcon from "../../../../../public/icons/closeButton.svg";
 import collegeTempLogo from "../../../../../public/images/collegeTempLogo.png";
-import arrowDownIcon from "../../../../../public/icons/arrow.svg";
 import plusIcon from "../../../../../public/icons/plusIcon.svg";
 import { useState } from "react";
 import dynamic from "next/dynamic";
