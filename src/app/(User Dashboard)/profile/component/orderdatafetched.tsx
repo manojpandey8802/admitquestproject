@@ -25,8 +25,6 @@ const OrderList = () => {
           return;
         }
 
-        console.log('datssdddsa', data);
-
         if (Array.isArray(data)) {
           setOrders(data);
 
