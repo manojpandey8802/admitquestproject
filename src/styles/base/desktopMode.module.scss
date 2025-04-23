@@ -1,5 +1,8 @@
 @use "../utils/mixins";
 
+
+
+
 .desktopMode{
 
     @include mixins.desktop{
@@ -14,6 +17,8 @@
             gap: 180px;
             flex-direction: column;
         }
+
+       
     }
     
 
@@ -51,19 +56,5 @@
         }
     }
 
-    .LogOutScreen{
-
-        @include mixins.desktop{
-            position: absolute;
-            z-index: 99;
-          }
-          h4{
-           font-size: 20px;
-           font-weight: 600;
-            color: #fff;
-            text-align: center;
-          }
-      
-         
-      }
+  
   }

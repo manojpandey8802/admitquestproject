@@ -17,6 +17,7 @@ import CONFIG from "@/config";
 import OrderList from "../profile/component/orderdatafetched";
 
 
+
 export default function ProfilePage() {
 
   console.log("profilepagecalll")
@@ -34,7 +35,6 @@ export default function ProfilePage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isContactModalOpen, setContactModalOpen] = useState(false);
 
-
   const [loading, setLoadings] = useState(false);
 
   const handleCloseModal = useCallback(() => {
@@ -46,7 +46,12 @@ export default function ProfilePage() {
   useEffect(() => {
     fetchUser(); // This triggers your API call on page load
   }, [fetchUser]);
+  
 
+  useEffect(() => {
+    // Check if navigating from Edit Profile
+    localStorage.setItem('fromEditProfile', 'true');
+  }, []);  // Empty dependency array ensures this only runs once on page load
   // useEffect(() => {
   //   if (loading) return;
   //   if (status === "authenticated") {
@@ -108,14 +113,26 @@ export default function ProfilePage() {
     fileInputRef.current?.click();
   };
   
+  const handleBackClick = () => {
+    const cameFromEditProfile = sessionStorage.getItem('fromEditProfile');
+
+    if (cameFromEditProfile === 'true') {
+      sessionStorage.removeItem('fromEditProfile'); // Clear the flag
+      router.push('/'); // Go to homepage
+    } else {
+      router.back(); // Default behavior (go to previous page)
+    }
+  };
 
   if (loading) return;
+
+  
   
  
 
   return (
     <>
-       <ClientRouteTracker />
+ 
     {/* ...all your JSX content... */}
       <div className={style.profileedit_wrap}>
         <div className={style.profileeditOverlay}>
@@ -131,7 +148,7 @@ export default function ProfilePage() {
 
       <div className={style.Editformwrapper}>
         <div className={style.EdittopHeader}>
-          <BackButton onClick={() => router.push('/')}  />
+        <BackButton onClick={handleBackClick} />
           <Image
             src="/icons/horizontalLogo.svg"
             alt="Admit Quest"

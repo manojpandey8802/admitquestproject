@@ -145,29 +145,3 @@ a {
 }
 
 
-.LogOutScreen{
-  position: fixed;
-  background-color: #131313;
-  display: flex;
-  justify-content: center;
-  flex-direction: column;
-  top: 0px;
-  left: 0px;
-  right: 0px;
-  bottom: 0px;
-
-    h4{
-     font-size: 20px;
-     font-weight: 600;
-      color: #fff;
-      text-align: center;
-    }
-
-    svg {
-      width: 120px !important;
-      height: 120px !important;
-      text-align: center;
-      margin: 0 auto;
-      display: flex;
-  }
-}

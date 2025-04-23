@@ -13,7 +13,7 @@ import BackButton from "@/components/BackButton/BackButton";
 import { completeProfile } from "@/api/services/auth";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import ClientRouteTracker from "../../app/ClientRouteTracker";
+
 
 export default function EditProfileForm({
   profileData,
@@ -36,7 +36,6 @@ export default function EditProfileForm({
   // State for form fields
   const [fullName, setFullName] = useState(initialFullName);
   const [email, setEmail] = useState(initialEmail);
-  const redirectUrl = localStorage.getItem("redirectAfterProfile") || "/";
   const courseId = selectedCourse?.id;
 
 
@@ -163,7 +162,7 @@ export default function EditProfileForm({
           setTimeout(() => {
             onClose(); // This will call handleCloseModal from parent
             setIsSuccess(false); // Optional: reset the success state
-            router.push(redirectUrl);
+            router.push('/profile');
           }, 2000);
           
       } else {
@@ -177,19 +176,33 @@ export default function EditProfileForm({
     }
   }; 
 
-  const handleformCloseModal = () => {
-    setIsModalOpen(false);
-   
-    router.push(redirectUrl); // Redirect to homepage
+  // const handleformCloseModal = () => {
+  //   setIsModalOpen(false);
+  //   sessionStorage.setItem('fromEditProfile', 'true'); // Flag set
+  //   router.push('/profile');
+  // };
+
+  const handleBackClick = () => {
+    const cameFromEditProfile = localStorage.getItem('fromEditProfile');
+  
+    if (cameFromEditProfile === 'true') {
+      localStorage.removeItem('fromEditProfile');
+      router.push('/');
+    } else {
+      router.back();
+    }
   };
+  
+  
 
   return (
     <>
-    <ClientRouteTracker />
+ 
     <div className={style.modalOverlay}>
       <div className={style.editModalContent}>
         <div className={style.EdittopHeader}>
-          <BackButton onClick={handleformCloseModal} />
+        <BackButton onClick={handleBackClick} />
+
           <h3>Edit Profile Information</h3>
         </div>
         {isSuccess ? (

@@ -95,7 +95,7 @@ export default function SignupOtpModal({
       if (response.success) {
         setVerified(true);
         localStorage.removeItem("user_mobile");
-        router.push(redirectUrl);
+        router.push('/profile');
       } else {
         
         setError("Failed to complete profile. Please try again.");
@@ -425,7 +425,7 @@ export default function SignupOtpModal({
                 )}
 
                 {step === 1 && (
-                <p className={style.accept}>By clicking on Continue, I accept the <strong><Link href="#">Terms & Conditions</Link> &  <Link href="#">Privacy Policy</Link></strong></p>
+                <p className={style.accept}>By clicking on Continue, I accept the <strong><Link href="/terms">Terms & Conditions</Link> &  <Link href="/privacy">Privacy Policy</Link></strong></p>
                 )}
               </div>
             </form>
