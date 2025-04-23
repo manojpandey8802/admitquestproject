@@ -56,7 +56,7 @@ const OrderList = () => {
       ) : (
         orders.map((order) => (
           <div key={order.id} className={style.applicationprocesswrapper_key}>
-            <h4>Application ID:: {order.order_no || "N/A"}</h4>
+            <h4>Application ID:: {order?.order_no || "N/A"}</h4>
 
             {order.cart?.applications?.map((app) => (
               <div

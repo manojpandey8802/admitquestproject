@@ -38,6 +38,17 @@ max-width: inherit !important;
     padding: 16px;
     position: relative;
     border-bottom: 5px solid #7d1d38;
+
+
+    p{
+      color: #fff;
+      @include mixins.font(14px)
+    }
+
+    h2{
+      color: #fff;
+      @include mixins.font(24px)
+    }
   
     @include mixins.mobile {
       height: auto; // for mobile, use content-based height
@@ -245,6 +256,7 @@ top:0px;
 
 .ProfilecontrolWrapper{
   padding-top: 40px;
+  padding-bottom: 32px;
     h3{
       @include mixins.font(18px);
       color: #fff;
@@ -388,6 +400,12 @@ top:0px;
     flex-direction: column;
     justify-content: center;
     align-items: center;
+
+
+    p{
+      @include mixins.font(14px);
+      color: #fff;
+    }
     
   }
 }
@@ -419,5 +437,38 @@ top:0px;
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+.LogOutScreen {
+  position: fixed;
+  background-color: #131313;
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+
+  h4 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #fff;
+    text-align: center;
+  }
+
+  svg {
+    width: 120px !important;
+    height: 120px !important;
+    margin: 0 auto;
+    display: flex;
+    text-align: center;
+  }
+
+  @include mixins.desktop {
+    position: absolute;
+    z-index: 999;
   }
 }
