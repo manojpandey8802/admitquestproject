@@ -6,6 +6,21 @@
     padding: 16px;
 }
 
+.topHeader{
+    @include mixins.topHeader();
+    padding: 0;
+
+    .courseAndUser{
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        span{
+            @include mixins.font(14px,500);
+            color: #b6b6b6
+        }
+    }
+}
+
 @include mixins.FadeLayer();
 @include mixins.stateItem();
 
