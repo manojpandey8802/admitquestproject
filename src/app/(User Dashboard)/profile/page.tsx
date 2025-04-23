@@ -12,7 +12,6 @@ import { uploadProfilePicture } from "@/api/services/auth";
 import ContactUs from "../../../components/Contact/ContactUs";
 import LogoutButton from "../../../components/LogoutButton";
 import Link from "next/link";
-import ClientRouteTracker from "../../../app/ClientRouteTracker";
 import CONFIG from "@/config";
 import OrderList from "../profile/component/orderdatafetched";
 

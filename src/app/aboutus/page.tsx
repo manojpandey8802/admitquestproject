@@ -16,7 +16,7 @@ const AboutUs = () => {
         <p>
           At AdmitQuest, our mission is to help students get admitted to their dream colleges.
           We believe that every student deserves the opportunity to access quality education that
-          aligns with their aspirations and potential. We're committed to making the college
+          aligns with their aspirations and potential. We re committed to making the college
           application process as seamless and stress-free as possible.
         </p>
 
@@ -44,9 +44,9 @@ const AboutUs = () => {
 
         <h2>Our Approach</h2>
         <p>
-          We understand that each student's journey is unique. Our platform combines technology with personalized guidance
-          to create an application experience tailored to individual needs. By centralizing the application process, we help
-          students focus on what truly matters – preparing for their academic future.
+            We understand that each student&apos;s journey is unique. Our platform combines technology with personalized guidance
+            to create an application experience tailored to individual needs. By centralizing the application process, we help
+            students focus on what truly matters – preparing for their academic future.
         </p>
 
         <h2>Why Choose AdmitQuest</h2>
@@ -65,10 +65,11 @@ const AboutUs = () => {
 
         <h2>Connect With Us</h2>
         <p>
-          We're excited to be part of your educational journey. If you have questions or need assistance with your college
-          applications, please reach out to us at <a href="mailto:info@admitquest.ai">info@admitquest.ai</a>.
-          <br />
-          Together, let's turn your college dreams into reality.
+            We&apos;re excited to be part of your educational journey. If you have questions or need assistance with your college
+            applications, please reach out to us at <a href="mailto:info@admitquest.ai">info@admitquest.ai</a>.
+            <br />
+            Together, let&apos;s turn your college dreams into reality.
+
         </p>
       </div>
     </>

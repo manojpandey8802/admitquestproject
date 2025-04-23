@@ -73,7 +73,7 @@ export default function SignupOtpModal({
 
   const handleCompleteProfile = useCallback(async () => {
     setLoading(true);
-
+  
     try {
       const session = await getSession();
       const token = (session as ExtendedSession)?.accessToken || null;
@@ -81,33 +81,32 @@ export default function SignupOtpModal({
         setError("Please sign in to continue");
         return;
       }
-
+  
       const { fullName, email, selectedCourse } = profileData;
-
+  
       if (!selectedCourse || !selectedCourse.id) {
         return;
       }
-
+  
       const courseId = selectedCourse.id;
-
+  
       const response = await completeProfile(fullName, email, courseId, token);
-
+  
       if (response.success) {
         setVerified(true);
         localStorage.removeItem("user_mobile");
         router.push('/profile');
       } else {
-        
         setError("Failed to complete profile. Please try again.");
       }
     } catch (err: unknown) {
-      console.log(err)
+      console.log(err);
       setError("An unexpected error occurred.");
     } finally {
       setLoading(false);
       setIsSubmitting(false); // reset submission flag
     }
-  }, [profileData, router, redirectUrl]);
+  }, [profileData, router]); // Removed redirectUrl from dependencies
 
   useEffect(() => {
     if (isSubmitting) {
