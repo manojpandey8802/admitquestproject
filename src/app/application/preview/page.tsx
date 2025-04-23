@@ -31,7 +31,7 @@ interface OrderResponse {
     student_details: {
       name: string;
       email: string;
-      phone: string;
+      mobile: string;
     };
   };
 }
@@ -102,7 +102,7 @@ export default function PreviewApplication() {
             const response = await handleCreateOrder();
             const order = response.data.order;
             const user = response.data.student_details;
-            console.log("Created Order Data:", order);
+            console.log("Created Order Data:", user);
             
             const options = {
                 key: razorpayKey,
@@ -140,7 +140,7 @@ export default function PreviewApplication() {
                 prefill: {
                     name: user.name,
                     email: user.email,
-                    contact: user.phone,
+                    contact: user.mobile,
                 },
                 theme: {
                     color: '#FB283D'
@@ -151,7 +151,6 @@ export default function PreviewApplication() {
             razorpay.open();
         } catch (error) {
             console.error('Error initiating payment:', error);
-            alert('Error initiating payment');
         }
     };
 

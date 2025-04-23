@@ -132,14 +132,7 @@ const ProgramSelector = ({
               <div className={styles.choosenCourseName}>
                 <p>Applying for Course</p>
                 <span>
-                  {courseName}{" "}
-                  <Image
-                    src={arrowDownIcon}
-                    alt="downArrow"
-                    width={24}
-                    height={24}
-                    priority
-                  />
+                  {courseName}
                 </span>
               </div>
             </div>

@@ -124,6 +124,8 @@ const CollegeDetailsModal = ({
           localStorage.setItem('addedColleges', JSON.stringify(addedApplications));
         }
         setIsApplicationAdded(true);
+        // Close the CollegeDetailsModal when program selection is successful
+        onClose();
       } catch (error) {
         console.error("Error updating addedColleges in localStorage:", error);
       }
