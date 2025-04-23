@@ -426,3 +426,11 @@
 .scrollableContainer {
     @include mixins.scrollableContainer();
 }
+
+.loadingContainer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 400px;
+    width: 100%;
+}
