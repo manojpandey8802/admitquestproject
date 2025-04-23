@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
-import { getApplications } from '../api/services/getApplications';
-import { Data } from '../types/application';
-import { useAddedColleges } from '../context/AddedCollegesContext';
+import { getApplications } from '@/api/services/getApplications';
+import { useAddedColleges } from '@/context/AddedCollegesContext';
+import { Data } from '@/types/application';
 
 interface UseApplicationsReturn {
   applicationsData: Data | null;
@@ -16,8 +16,6 @@ export const useApplications = (token: string): UseApplicationsReturn => {
   const [error, setError] = useState<Error | null>(null);
   const { setAddedColleges, setTotalSavedMoney } = useAddedColleges();
 
-   
- 
   const fetchApplications = useCallback(async () => {
     if (!token) return;
     
@@ -44,8 +42,11 @@ export const useApplications = (token: string): UseApplicationsReturn => {
   // Effect for updating context
   useEffect(() => {
     if (applicationsData?.applications) {
-      const allInstituteIds = applicationsData.applications.map(app => app.institute_id);
-      setAddedColleges(allInstituteIds);
+      const addedApplications = applicationsData.applications.map(app => ({
+        instituteId: app.institute_id,
+        courseId: app.course_id
+      }));
+      setAddedColleges(addedApplications);
       if (applicationsData.cart?.total_discount_amount) {
         setTotalSavedMoney(applicationsData.cart.total_discount_amount);
       }
