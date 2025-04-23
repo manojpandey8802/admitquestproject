@@ -395,6 +395,10 @@
     gap: 16px;
     margin-top: 16px;
 
+    @include mixins.mobile{
+    padding-bottom: 75px;
+    }
+
     button{
         @include mixins.font(12px, 600);
         color: #fe2a3f;
