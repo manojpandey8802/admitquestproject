@@ -18,7 +18,6 @@ import { useAddedColleges } from "@/context/AddedCollegesContext";
 import { useApplications } from "@/hooks/useApplications";
 import { useCourse } from "@/context/CourseContext";
 import BackIcon from '../../../../public/icons/backButton.svg';
-// import LoadingAnimation from '../../../components/loadingAnimation/LoadingAnimaion'
 interface State {
   state_id: number;
   state_name: string;
@@ -38,9 +37,10 @@ const CollegesPage = () => {
   const router = useRouter();
   const [instituteCourseSlug, setInstituteCourseSlug] = useState("");
   const [instituteList, setInstituteList] = useState<instituteTypes[]>([]);
-  // const [isLoading, setIsLoading] = useState(true);
   const { data: session, status} = useSession(); 
   const { selectedCourse } = useCourse();
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [pagination, setPagination] = useState<PaginationTypes>({
     currentPage: 1,
     limit: 6,
@@ -76,13 +76,20 @@ const CollegesPage = () => {
 
 
   useEffect(() => {
+    let isMounted = true;
+
     const fetchInstituteList = async (instituteCourseSlugString: string) => {
+      if (!isMounted) return;
+
       try {
-        // setIsLoading(true);
+        setIsLoading(true);
+        setError(null);
         const response = await getInstituteList(
           instituteCourseSlugString,
           pagination.currentPage
         );
+
+        if (!isMounted) return;
 
         if (Array.isArray(response.data)) {
           setInstituteList(response.data);
@@ -107,18 +114,26 @@ const CollegesPage = () => {
             JSON.stringify(instituteCourseSlugString)
           );
         } else {
-          console.error("Error: Response is not an array");
+          setError("Invalid data format received");
         }
       } catch (error) {
+        if (!isMounted) return;
         console.error("Error fetching courses:", error);
+        setError("Failed to load colleges. Please try again.");
       } finally {
-        // setIsLoading(false);
+        if (isMounted) {
+          setIsLoading(false);
+        }
       }
     };
 
     if (instituteCourseSlug) {
       fetchInstituteList(instituteCourseSlug);
     }
+
+    return () => {
+      isMounted = false;
+    };
   }, [instituteCourseSlug, pagination.currentPage]);
 
   const handleNextPage = () => {
@@ -214,111 +229,156 @@ const CollegesPage = () => {
 
 
         <div className={styles.scrollableContainer}>
-        {selectedStates.length > 1 ? (
-          <>
-            <h1 className={styles.selectedStateName}>Showing Colleges</h1>
-            <div className={`${styles.addStateWrap} ${styles.editStateWrap}`}>
-              <div className={styles.selectedStatesContainer}>
-                {selectedStates.map((state) => (
-                  <p key={state.state_id} className={styles.stateSelected}>
-                    <span>{state.state_name}</span>
-                    <span
-                      id={styles.removeState}
-                      onClick={() => handleRemoveState(state.state_id)}
-                    >
-                      <Image
-                        alt="remove state"
-                        src={removeStateIcon}
-                        width={12}
-                        height={12}
-                      />
-                    </span>
-                  </p>
-                ))}
-              </div>
-              <button
-                className={styles.addStateButton}
-                onClick={handleAddState}
-              >
-                Edit
-              </button>
-            </div>
-          </>
+        {isLoading ? (
+          <div className={styles.loadingContainer}>
+            <div className={styles.simpleLoader}></div>
+          </div>
+        ) : error ? (
+          <div className={styles.errorContainer}>
+            <p>{error}</p>
+            <button 
+              onClick={() => {
+                setError(null);
+                if (instituteCourseSlug) {
+                  setIsLoading(true);
+                  const fetchData = async () => {
+                    try {
+                      const response = await getInstituteList(
+                        instituteCourseSlug,
+                        pagination.currentPage
+                      );
+                      if (Array.isArray(response.data)) {
+                        setInstituteList(response.data);
+                        setSelectedStates(response.states);
+                        setPagination(prev => ({
+                          ...prev,
+                          total: response.pagination.total,
+                          totalPages: response.pagination.totalPages,
+                        }));
+                      }
+                    } catch (error) {
+                      setError("Failed to load colleges. Please try again.");
+                    } finally {
+                      setIsLoading(false);
+                    }
+                  };
+                  fetchData();
+                }
+              }}
+              className={styles.retryButton}
+            >
+              Retry
+            </button>
+          </div>
         ) : (
           <>
-            <h1 className={styles.selectedStateName}>
-              {selectedStates.map((state) => state.state_name).join(", ")}
-              &apos;s <span>Best Colleges</span> for you
-            </h1>
-            <div className={styles.addStateWrap}>
+            {selectedStates.length > 1 ? (
+              <>
+                <h1 className={styles.selectedStateName}>Showing Colleges</h1>
+                <div className={`${styles.addStateWrap} ${styles.editStateWrap}`}>
+                  <div className={styles.selectedStatesContainer}>
+                    {selectedStates.map((state) => (
+                      <p key={state.state_id} className={styles.stateSelected}>
+                        <span>{state.state_name}</span>
+                        <span
+                          id={styles.removeState}
+                          onClick={() => handleRemoveState(state.state_id)}
+                        >
+                          <Image
+                            alt="remove state"
+                            src={removeStateIcon}
+                            width={12}
+                            height={12}
+                          />
+                        </span>
+                      </p>
+                    ))}
+                  </div>
+                  <button
+                    className={styles.addStateButton}
+                    onClick={handleAddState}
+                  >
+                    Edit
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <h1 className={styles.selectedStateName}>
+                  {selectedStates.map((state) => state.state_name).join(", ")}
+                  &apos;s <span>Best Colleges</span> for you
+                </h1>
+                <div className={styles.addStateWrap}>
+                  <button
+                    className={styles.addStateButton}
+                    onClick={handleAddState}
+                  >
+                    + Another State/UT
+                  </button>
+                </div>
+              </>
+            )}
+
+            <CollegeListing instituteList={instituteList} pagination={pagination} />
+            <div className={styles.navigationButtonWrap}>
               <button
-                className={styles.addStateButton}
-                onClick={handleAddState}
+                className={`${styles.previousButton} ${
+                  pagination.currentPage === 1 ? styles.hideButton : ""
+                }`}
+                onClick={handlePreviousPage}
               >
-                + Another State/UT
+                <Image
+                  src={nextNavigationIcon}
+                  alt="Previous Navigation"
+                  width={24}
+                  height={24}
+                />
+              </button>
+              <button
+                className={`${styles.nextButton} ${
+                  pagination.currentPage === pagination.totalPages
+                    ? styles.hideButton
+                    : ""
+                }`}
+                onClick={handleNextPage}
+              >
+                
+                <span
+                  className={`${
+                    pagination.currentPage !== 1 ? styles.hideText : ""
+                  }`}
+                >
+                  More{" "}
+                </span>
+                <Image
+                  src={nextNavigationIcon}
+                  alt="Next Navigation"
+                  width={24}
+                  height={24}
+                />
               </button>
             </div>
+
+            {addedColleges.length > 0 && (
+              <div id={styles.applicationFormDiv}>
+                <div className={styles.totalApplicationInfo}>
+                  <span>
+                    {addedColleges.length} Colleges Added
+                    <Image
+                      src={whiteCheckIcon}
+                      alt="Application Form"
+                      width={14}
+                      height={14}
+                    />
+                  </span>
+                  <p>Saved ₹{totalSavedMoney} in Total</p>
+                </div>
+                <Link href="/application">
+                  Application Form <Image src={ArrowIcon} alt="Next Navigation" width={18} height={25} />
+                </Link>
+              </div>
+            )}
           </>
-        )}
-
-        <CollegeListing instituteList={instituteList} pagination={pagination} />
-        <div className={styles.navigationButtonWrap}>
-          <button
-            className={`${styles.previousButton} ${
-              pagination.currentPage === 1 ? styles.hideButton : ""
-            }`}
-            onClick={handlePreviousPage}
-          >
-            <Image
-              src={nextNavigationIcon}
-              alt="Previous Navigation"
-              width={24}
-              height={24}
-            />
-          </button>
-          <button
-            className={`${styles.nextButton} ${
-              pagination.currentPage === pagination.totalPages
-                ? styles.hideButton
-                : ""
-            }`}
-            onClick={handleNextPage}
-          >
-            
-            <span
-              className={`${
-                pagination.currentPage !== 1 ? styles.hideText : ""
-              }`}
-            >
-              More{" "}
-            </span>
-            <Image
-              src={nextNavigationIcon}
-              alt="Next Navigation"
-              width={24}
-              height={24}
-            />
-          </button>
-        </div>
-
-        {addedColleges.length > 0 && (
-          <div id={styles.applicationFormDiv}>
-            <div className={styles.totalApplicationInfo}>
-              <span>
-                {addedColleges.length} Colleges Added
-                <Image
-                  src={whiteCheckIcon}
-                  alt="Application Form"
-                  width={14}
-                  height={14}
-                />
-              </span>
-              <p>Saved ₹{totalSavedMoney} in Total</p>
-            </div>
-            <Link href="/application">
-              Application Form <Image src={ArrowIcon} alt="Next Navigation" width={18} height={25} />
-            </Link>
-          </div>
         )}
       </div>
       </div>
