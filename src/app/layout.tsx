@@ -20,6 +20,8 @@ export const metadata: Metadata = {
   description: "Apply. Earn. Get Admitted",
 };
 
+const isProduction = process.env.NODE_ENV === 'production';
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -27,6 +29,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        {!isProduction && (
+          <meta name="robots" content="noindex, nofollow" />
+        )}
+      </head>
       <body className={`${poppins.className}`}>
         <Analytics />
         <div className={styles.desktopMode}>

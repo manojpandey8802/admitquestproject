@@ -1,10 +1,8 @@
 'use client';
 import { GoogleAnalytics } from '@next/third-parties/google';
 export default function Analytics() {
-  if (process.env.NODE_ENV !== 'production') {
-    return null;
+  if (process.env.NODE_ENV === 'production') {
+    return <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID || ''} />;
   }
-  return (
-    <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID || ''} />
-  );
+  return null;
 } 

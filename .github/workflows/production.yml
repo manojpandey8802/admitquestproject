@@ -1,0 +1,68 @@
+name: Nodejs CD Production
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+jobs:
+  build-and-deploy:
+    environment: production
+    runs-on: azure
+    strategy:
+      matrix:
+        node-version: [18.x]
+    steps:
+      - name: Clear repository
+        run: sudo rm -fr $GITHUB_WORKSPACE && mkdir $GITHUB_WORKSPACE
+
+      - name: Checkout Repos
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v3
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Cache dependencies
+        id: cache
+        uses: actions/cache@v3
+        with:
+          path: ./node_modules
+          key: modules-${{secrets.CACHE_VERSION}}-${{ hashFiles('package-lock.json') }}
+
+      - run: echo "INSTALL=false" >> $GITHUB_ENV
+
+      - name: Install dependencies
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: npm ci --ignore-scripts && echo "INSTALL=true" >> $GITHUB_ENV
+
+      - name: Build App
+        run: |
+          npm run build --if-present
+
+      - name: rsync deployments
+        uses: burnett01/rsync-deployments@5.2.1
+        with:
+          switches: -avh --delete-after
+          path: .next/
+          remote_path: "~/apps/frontend/.next/"
+          remote_host: ${{ secrets.SSH_HOST }}
+          remote_port: 22
+          remote_user: ${{ secrets.SSH_USERNAME }}
+          remote_key: ${{ secrets.SSH_KEY }}
+
+      - name: SSH to our server
+        uses: appleboy/ssh-action@master
+        env:
+          INSTALL: ${{ env.INSTALL }}
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USERNAME }}
+          key: ${{ secrets.SSH_KEY }}
+          envs: INSTALL
+          script: |
+            cd ~/apps/frontend
+            chmod +x ./deploy-prod.sh
+            ./deploy-prod.sh

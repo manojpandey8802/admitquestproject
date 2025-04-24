@@ -106,12 +106,12 @@ interface RazorpayResponse {
     const handleVerifyPayment = async (razorpayPaymentId: string, razorpayOrderId: string, razorpaySignature: string) => {
         try {
             const response = await verifyPayment(razorpayPaymentId, razorpayOrderId, razorpaySignature, token);
-            console.log("Razorpay Verification Response:", response.data.order_no);
-            console.log("Payment Status:", response.data.status);
-
+            // Store order number in localStorage
+            localStorage.setItem('lastSuccessfulOrderNo', response.data.order_no);
+            
             switch (response.data.status) {
                 case PaymentStatus.SUCCESS:
-                    window.location.href = `/paymentsuccess?order_no=${response.data.order_no}`;
+                    window.location.href = '/paymentsuccess';
                     break;
                 case PaymentStatus.PENDING:
                     window.location.href = '/paymentpending';
@@ -164,6 +164,7 @@ interface RazorpayResponse {
     const handlePayment = async () => {
         try {
             const amount = applicationsData?.cart.final_amount || 0;
+            // If amount is 0, create order and redirect to success page
             if (amount === 0) {
                 const response = await handleCreateOrder();
                 const orderId = response.data.order.order_no;
@@ -180,7 +181,7 @@ interface RazorpayResponse {
             const response = await handleCreateOrder();
             const order = response.data.order;
             const user = response.data.student_details;
-
+            
             const options = {
                 key: razorpayKey,
                 amount: order.amount,
