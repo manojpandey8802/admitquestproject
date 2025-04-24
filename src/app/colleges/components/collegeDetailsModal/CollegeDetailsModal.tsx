@@ -191,9 +191,7 @@ const CollegeDetailsModal = ({
   const renderApplicationButton = () => {
     if (status !== "authenticated") {
       return (
-        <Link href="#" onClick={handleOpenModal}>
-          <ApplicationButton icon={addApplicationIcon} text="Application Form" />
-        </Link>
+          <ApplicationButton onClick={handleOpenModal} icon={addApplicationIcon} text="Application Form" />
       );
     }
 
