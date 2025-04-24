@@ -21,7 +21,8 @@ export default function EditProfileForm({
   setError,
   loading,
   onClose,
-}: EditProfileFormProps) {
+  preview = false, 
+}: EditProfileFormProps & { preview?: boolean }){
   const { user } = useUser();
   const router = useRouter();
   const { selectedCourse, setSelectedCourse, courses } = useCourse();
@@ -59,6 +60,12 @@ export default function EditProfileForm({
     return isNotEmpty && (nameChanged || emailChanged || courseChanged);
   };
   
+
+
+    useEffect(() => {
+      // Set the flag when coming from Edit Profile
+      localStorage.setItem('fromEditProfile', 'true');
+    }, []);
 
   
   
@@ -182,26 +189,17 @@ export default function EditProfileForm({
   //   router.push('/profile');
   // };
 
-  const handleBackClick = () => {
-    const cameFromEditProfile = localStorage.getItem('fromEditProfile');
-  
-    if (cameFromEditProfile === 'true') {
-      localStorage.removeItem('fromEditProfile');
-      router.push('/');
-    } else {
-      router.back();
-    }
-  };
+
   
   
 
   return (
     <>
  
-    <div className={style.modalOverlay}>
+    <div className={style.editmodalOverlay}>
       <div className={style.editModalContent}>
         <div className={style.EdittopHeader}>
-        <BackButton onClick={handleBackClick} />
+        <BackButton />
 
           <h3>Edit Profile Information</h3>
         </div>
@@ -296,15 +294,17 @@ export default function EditProfileForm({
           </div>
           
 
+          {!preview && (
           <button
-  type="submit"
-  className={style.EditsubmitButton}
-  onClick={handleSubmit}
-  disabled={loading || !isFormChanged()}
-  // Disable if loading or form has not changed
->
-  Done
-</button>
+            type="submit"
+            className={style.EditsubmitButton}
+            onClick={handleSubmit}
+            disabled={loading || !isFormChanged()}
+            // Disable if loading or form has not changed
+          >
+            Done
+          </button>
+          )}
         </form>
       </div>
     </div>
