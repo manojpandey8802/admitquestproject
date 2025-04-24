@@ -20,7 +20,13 @@ npm run build
 
 echo "✅ Build success" 
 
-pm2 start "npm run start" --name frontend --env production || pm2 restart frontend
+# Check if the process exists and handle accordingly
+if pm2 list | grep -q "frontend"; then
+  pm2 restart frontend
+else
+  pm2 start "npm run start" --name frontend --env production
+fi
+
 pm2 save
 
 echo "✅ Frontend running on http://localhost:4000"
