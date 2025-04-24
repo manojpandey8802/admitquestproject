@@ -256,7 +256,7 @@ const CollegesPage = () => {
                           totalPages: response.pagination.totalPages,
                         }));
                       }
-                    } catch (error) {
+                    } catch {
                       setError("Failed to load colleges. Please try again.");
                     } finally {
                       setIsLoading(false);
