@@ -10,60 +10,92 @@ import { createOrder as createOrderService, verifyPayment } from '@/api/services
 import RazorpayScript from '@/components/RazorpayScript';
 import EditProfileForm from '@/components/AuthForm/EditProfileForm';
 import { useUser } from "@/context/UserContext";
-
+import { completeProfile } from "@/api/services/auth";
 interface RazorpayResponse {
-  razorpay_payment_id: string;
-  razorpay_order_id: string;
-  razorpay_signature: string;
-}
-
-interface OrderResponse {
-  message: string;
-  data: {
-    success: boolean;
-    order: {
-      id: string;
-      amount: number;
-      amount_due: number;
-      amount_paid: number;
-      currency: string;
-      receipt: string;
-      status: string;
+    razorpay_payment_id: string;
+    razorpay_order_id: string;
+    razorpay_signature: string;
+  }
+  
+  interface OrderResponse {
+    message: string;
+    data: {
+      success: boolean;
+      order: {
+        id: string;
+        amount: number;
+        amount_due: number;
+        amount_paid: number;
+        currency: string;
+        receipt: string;
+        status: string;
+        order_no: string;
+      };
+      student_details: {
+        name: string;
+        email: string;
+        mobile: string;
+      };
     };
-    student_details: {
-      name: string;
-      email: string;
-      mobile: string;
-    };
-  };
-}
+  }
+  
+  enum PaymentStatus {
+    PENDING = "1",
+    SUCCESS = "2",
+    FAILED = "3",
+    REFUNDED = "4"
+  }
+  
 
-enum PaymentStatus {
-  PENDING = "1",
-  SUCCESS = "2",
-  FAILED = "3",
-  REFUNDED = "4"
-}
-
-export default function PreviewApplication() {
-     const { user } = useUser();
+  export default function PreviewApplication() {
+    const { user } = useUser();
     const [loading, setLoading] = useState(false);
     const { data: session } = useSession();
     const token = session?.accessToken || "";
     const { applicationsData } = useApplications(token);
-   
     const [isModalOpen, setIsModalOpen] = useState(true);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [error, setError] = useState('');
+    const [isSuccess, setIsSuccess] = useState(false);
+    const [fullName, setFullName] = useState<string>(user?.name ?? '');
+    const [email, setEmail] = useState<string>(user?.email ?? '');
+    const [courseId, setCourseId] = useState<number>(user?.course_id ?? 0);
+    const [showToaster, setShowToaster] = useState(false);
+    const [toastMessage, setToastMessage] = useState('');
 
+    const [errors, setErrors] = useState<{
+        fullName?: string;
+        email?: string;
+        course?: string;
+    }>({});
+
+    const handleInputChange = (type: string, value: string) => {
+        if (type === 'fullName') setFullName(value);
+        if (type === 'email') setEmail(value);
+    };
+
+    const handleValidationErrors = (errors: { fullName?: string; email?: string; course?: string }) => {
+        console.log("Received errors from child:", errors);
+        
+        if (errors.fullName) {
+            alert("Full Name error: " + errors.fullName);
+        }
+    };
+
+ 
+
+ 
     const handleCloseModal = useCallback(() => {
-    setIsModalOpen(false);
+        setIsModalOpen(false);
     }, []);
+
     const handleCreateOrder = async () => {
         try {
             setLoading(true);
             const amount = applicationsData?.cart.final_amount || 0;
             const response = await createOrderService(amount, 'INR', token);
             const data: OrderResponse = response;
-           
+
             return data;
         } catch (error) {
             console.error('Error creating order:', error);
@@ -78,7 +110,7 @@ export default function PreviewApplication() {
             const response = await verifyPayment(razorpayPaymentId, razorpayOrderId, razorpaySignature, token);
             console.log("Razorpay Verification Response:", response.data.order_no);
             console.log("Payment Status:", response.data.status);
-            
+
             switch (response.data.status) {
                 case PaymentStatus.SUCCESS:
                     window.location.href = `/paymentsuccess?order_no=${response.data.order_no}`;
@@ -100,8 +132,48 @@ export default function PreviewApplication() {
         }
     };
 
+    const handleSubmit = async (event:any) => {
+        event.preventDefault();
+        setIsSubmitting(true);
+
+
+        // Check form validation before proceeding
+
+
+        try {
+            if (!token) {
+                setError("Please sign in to continue.");
+                setIsSubmitting(false);
+                return;
+            }
+
+            const response = await completeProfile(fullName, email, courseId, token);
+            if (response.success) {
+                setIsSuccess(true);
+                handlePayment()
+             
+            } else {
+                setError(response.message || "Profile update failed.");
+            }
+        } catch (err) {
+            setError("An unexpected error occurred.");
+            setIsSubmitting(false);
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
     const handlePayment = async () => {
         try {
+            const amount = applicationsData?.cart.final_amount || 0;
+            if (amount === 0) {
+                const response = await handleCreateOrder();
+                const orderId = response.data.order.order_no;
+                localStorage.setItem('lastSuccessfulOrderNo', orderId);
+                window.location.href = '/paymentsuccess';
+                return;
+            }
+
             const razorpayKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY;
             if (!razorpayKey) {
                 throw new Error('Razorpay key is not configured');
@@ -110,8 +182,7 @@ export default function PreviewApplication() {
             const response = await handleCreateOrder();
             const order = response.data.order;
             const user = response.data.student_details;
-            console.log("Created Order Data:", user);
-            
+
             const options = {
                 key: razorpayKey,
                 amount: order.amount,
@@ -122,16 +193,10 @@ export default function PreviewApplication() {
                 receipt: order.receipt,
                 handler: function (response: RazorpayResponse) {
                     console.log("Raw Razorpay Payment Response:", response);
-                    
+
                     const razorpayPaymentId = response.razorpay_payment_id;
                     const razorpayOrderId = order.id;
                     const razorpaySignature = response.razorpay_signature;
-
-                    console.log("Processed Razorpay Data:", {
-                        razorpayPaymentId,
-                        razorpayOrderId,
-                        razorpaySignature
-                    });
 
                     if (!razorpayPaymentId || !razorpayOrderId || !razorpaySignature) {
                         console.error('Missing required fields in Razorpay response');
@@ -164,60 +229,68 @@ export default function PreviewApplication() {
 
     return (
         <>
-        <RazorpayScript />
-        <div className={styles.topHeader}>
-        <div className={styles.applicationCartHeader}>
-          <BackButton />
-          <span>Preview</span>
-        </div>
-      </div>
-
-       
-                <EditProfileForm
-                profileData={{
-                    fullName: user?.name ?? "",
-                    email: user?.email ?? "",
-                    selectedCourse: { id: user?.course_id ?? 0 },
-                    selectedCourseName: user?.course_name ?? "",
-                }}
-                setProfileData={(data) => console.log("Updated Profile", data)}
-                setIsSubmitting={(isSubmitting) => console.log("Submitting:", isSubmitting)}
-                error={""}
-                setError={(error) => console.error("Form error:", error)}
-                loading={false}
-                onClose={handleCloseModal}
-                isOpen={isModalOpen}
-                 preview={true}
-                />
-            
-      <div className={styles.scrollableContainer}>
-        <div id={styles.previewApplication}>
-            <p className={styles.previewApplicationHeader}> Applying in</p>
-
-            <div className={styles.previewApplicationBody}>
-                {applicationsData?.applications.map((application) => (
-                <div className={styles.previewApplicationDiv} key={application.id}>
-                    <Image src={application.institute.logo} alt="arrow right" width={32} height={32} />
-                    <p>{application.institute.display_name}</p>
-                    <span>{application.institute_program.institute_course_name}</span>
+            <RazorpayScript />
+            <div className={styles.topHeader}>
+                <div className={styles.applicationCartHeader}>
+                    <BackButton />
+                    <span>Preview</span>
                 </div>
-                ))}
             </div>
-        </div>
-        {applicationsData && <Summary applicationsData={applicationsData} />}
 
-        <div className={styles.paymentButton}>
-        <button 
-          onClick={handlePayment}
+            <div className={styles.scrollableContainer}>
+                <EditProfileForm
+                    onInputChange={handleInputChange}
+                    profileData={{
+                        fullName: fullName,
+                        email: email,
+                        selectedCourse: { id: 1 },
+                    }}
+                    setProfileData={(data) => {
+                        setFullName(data.fullName);
+                        setEmail(data.email);
+                        setCourseId(data.selectedCourse?.id || 1);
+                    }}
+                    setIsSubmitting={(isSubmitting) => console.log("Submitting:", isSubmitting)}
+                    error={errors}
+                    setError={(error) => console.error("Form error:", error)}
+                    loading={false}
+                    onClose={handleCloseModal}
+                    isOpen={isModalOpen}
+                    preview={true}
+                    onValidationError={handleValidationErrors}
+                />
+
+                {Object.values(errors).map((err, index) => (
+                    err && <div key={index} className={styles.errorMessage}>{err}</div>
+                ))}
+
+        
+                <div id={styles.previewApplication}>
+                    <p className={styles.previewApplicationHeader}>Applying in</p>
+
+                    <div className={styles.previewApplicationBody}>
+                        {applicationsData?.applications.map((application) => (
+                            <div className={styles.previewApplicationDiv} key={application.id}>
+                                <Image src={application.institute.logo} alt="arrow right" width={32} height={32} />
+                                <p>{application.institute.display_name}</p>
+                                <span>{application.institute_program.institute_course_name}</span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+                {applicationsData && <Summary applicationsData={applicationsData} />}
+
+                <div className={styles.paymentButton}>
+                <button 
+          onClick={handleSubmit}
           disabled={loading}
           className={styles.payButton}
         >
           {loading ? 'Processing...' : `To pay ₹${applicationsData?.cart.final_amount}`}
         </button>
-        </div>
 
-        </div>
-
+                </div>
+            </div>
         </>
-    )
+    );
 }

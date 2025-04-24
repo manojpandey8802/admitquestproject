@@ -79,6 +79,8 @@ export default function CompleteProfileModal({
     }
 
     setErrors(newErrors);
+
+    
     return Object.keys(newErrors).length === 0;
   };
 

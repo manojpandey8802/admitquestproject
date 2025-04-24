@@ -299,7 +299,6 @@ export default function ProfilePage() {
           }}
           setProfileData={(data) => console.log("Updated Profile", data)}
           setIsSubmitting={(isSubmitting) => console.log("Submitting:", isSubmitting)}
-          error={""}
           setError={(error) => console.error("Form error:", error)}
           loading={false}
           onClose={handleCloseModal}

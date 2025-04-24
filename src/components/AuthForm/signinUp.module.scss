@@ -64,11 +64,6 @@
   
 .editModalContent {
   max-width: inherit !important;
-  margin: 0;
-  position: absolute;
-  right: 0;
-  left: 0;
-  bottom: 0;
   height: 100%;
   box-shadow: 0px -4px 16px 0px rgba(0, 0, 0, 0.8);
   border-radius: 24px 24px 0px 0px;
@@ -82,8 +77,18 @@
   &.closing {
     animation: slideDown 0.5s ease-out forwards;
   }
-    
+}
 
+.previewClass{
+  box-shadow: none!important;
+  background-color: #131313;
+  border-radius: 0px;
+
+  p{
+    color: #fff;
+    text-align: left;
+    @include mixins.font(18px)
+  }
 }
 
 .loginmodal{
@@ -320,10 +325,7 @@
 
 
  
-    .errorBorder{
-      @include mixins.errorBorder;
-    }
-
+  
    
 
   
@@ -482,6 +484,17 @@ border-radius: 4px;
 background-color: #252525;
 margin: 0 auto;
 }
+
+.errorMessage{
+  @include mixins.errorMessage;
+  text-align: left;
+  font-size: 14px;
+}
+
+.errorBorder{
+  @include mixins.errorBorder;
+}
+
 
 // .EditFormwrapper{
 // display: flex;
