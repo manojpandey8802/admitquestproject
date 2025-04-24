@@ -271,8 +271,9 @@
 }
 
 @mixin errorMessage{
-  color: #FA3C3F;
+  color: #FA3C3F!important;
   @include font(13px,500);
+  font-size: 14px!important;
 }
 
 
