@@ -10,7 +10,6 @@ import { CollegeDetailsModalProps, collegeCardTypes } from "../../colleges";
 import varifiedIcon from "../../../../../public/icons/varified.svg";
 import moreDetailsIcon from "../../../../../public/icons/moreDetails.svg";
 import ProgramSelector from "../programsSelector/ProgramSelector";
-import Link from "next/link";
 import { useSession } from "next-auth/react";
 import rightCheckIcon from "../../../../../public/icons/rightCheck.svg";
 import SignupOtpModal from "../../../../components/AuthForm/SignupOtpModal";
