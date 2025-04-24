@@ -21,7 +21,7 @@ npm run build
 echo "✅ Build success" 
 
 # Check if the process exists and handle accordingly
-if pm2 list | grep -q "frontend"; then
+if pm2 list | grep "frontend"; then
   pm2 restart frontend
 else
   pm2 start "npm run start" --name frontend --env production
