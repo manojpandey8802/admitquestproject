@@ -56,12 +56,10 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       const accessToken = session.accessToken as string;
       const response = await getUserProfile(accessToken);
   
-      console.log("API Response:", response);
-  
-      if (response.success && response.data) {
+      if (response.success && response.user) {
         const parsedUser = {
-          ...response.data,
-          id: typeof response.data.id === "string" ? Number(response.data.id) : response.data.id,
+          ...response.user,
+          id: typeof response.user.id === "string" ? Number(response.user.id) : response.user.id,
         };
         setUser(parsedUser);
       } else {

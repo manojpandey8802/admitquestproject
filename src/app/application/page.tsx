@@ -16,27 +16,44 @@ import greenCheck from "../../../public/icons/greenCheck.svg";
 import { useState } from "react";
 import ContactUs from "@/components/Contact/ContactUs";
 import Summary from "./components/summary/Summary";
+import { Application } from "@/types/application";
+
+interface CartApplication {
+  id: number;
+  institute_id: number;
+  course_id: number;
+}
+
+interface Cart {
+  applications: CartApplication[];
+}
 
 const ApplicationCart = () => {
+  const { addedColleges, setAddedColleges } = useAddedColleges();
   const { data: session } = useSession();
-  const { applicationsData, refetch } = useApplications(
-    session?.accessToken || ""
-  );
-  const { addedColleges } = useAddedColleges();
+  const { applicationsData, refetch } = useApplications(session?.accessToken || "");
   const [showToaster, setShowToaster] = useState(false);
   const [isContactUsOpen, setIsContactUsOpen] = useState(false);
 
   const handleRemoveApplication = async (applicationId: number) => {
-    try {
-      const response = await removeApplication(
-        applicationId,
-        session?.accessToken || ""
-      );
-      console.log(`responsedssdsd`, response)
-      setShowToaster(true);
-      await refetch();
-    } catch (error) {
-      console.error("Error removing application:", error);
+    if (session?.accessToken) {
+      try {
+        await removeApplication(applicationId, session.accessToken);
+        refetch();
+        setShowToaster(true);
+        
+        // Update addedColleges in context and localStorage
+        const updatedColleges = addedColleges.filter(
+          (app) => !applicationsData?.applications.some(
+            (application: Application) => application.id === applicationId && 
+            app.instituteId === application.institute_id &&
+            app.courseId === application.course_id
+          )
+        );
+        setAddedColleges(updatedColleges);
+      } catch (error) {
+        console.error('Error removing application:', error);
+      }
     }
   };
 
@@ -92,7 +109,7 @@ const ApplicationCart = () => {
       ) : (
         <div className={styles.noApplications}>No applications found</div>
       )}
-      <Toaster showToaster={showToaster} onClose={() => setShowToaster(false)} image={greenCheck} text="College Removed" spanText={`You’ve just removed a college from your application form.`} />
+      <Toaster showToaster={showToaster} onClose={() => setShowToaster(false)} image={greenCheck} text="College Removed" spanText={`You've just removed a college from your application form.`} />
 
       <ContactUs isOpen={isContactUsOpen} onClose={() => setIsContactUsOpen(false)} />  
     </>

@@ -330,7 +330,7 @@
 
 #summaryWrapper {
     padding: 16px;
-    margin-bottom: 98px;
+    padding-bottom: 98px;
 
     .summaryTitle {
         @include mixins.font(18px, 500);
@@ -442,7 +442,7 @@
         position: absolute;
     }
 
-    a {
+    button {
         @include mixins.button();
         background: #2A6C23;
         width: -webkit-fill-available;

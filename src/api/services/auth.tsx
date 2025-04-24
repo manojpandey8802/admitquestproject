@@ -1,5 +1,6 @@
 import fetchClient from '../utils/fetchClient';
 import { signOut } from "next-auth/react"; // Add this at the top if not already imported
+import { OrderDataResponse } from "@/ types/type";
 
 
 // Define payload and response structures
@@ -159,7 +160,7 @@ export const completeProfile = async (
 
 export const getUserProfile = async (accessToken: string): Promise<{
   success: boolean;
-  data?: {
+  user?: {
     id: string;
     name: string | null;
     mobile?: string;
@@ -177,13 +178,8 @@ export const getUserProfile = async (accessToken: string): Promise<{
       },
     });
 
-    
-
-    // Extract the `data` field from the response
-    const { data, message } = response;
-
-
-    return { success: true, data, message };
+    const { user, message } = response;
+    return { success: true, user, message };
   } catch (error: unknown) {
     console.error("Error fetching user profile:", error);
 
@@ -241,6 +237,44 @@ export const uploadProfilePicture = async (
     };
   }
 };
+
+
+// services/orderService.ts
+
+export const orderDataFetched = async (token: string): Promise<OrderDataResponse> => {
+  try {
+    const response = await fetchClient('/users/order', {
+      method: 'GET',
+      headers: {
+        Authorization: `${token}`,
+      },
+    });
+
+    const { data, message } = response;
+
+    if (!data) {
+      return { success: false, message: 'No data found' };
+    }
+
+    return { success: true, data, message };
+  } catch (error: unknown) {
+    console.error('Error fetching order data:', error);
+
+    if (error instanceof Error) {
+      if (error.message === 'Network Error') {
+        return { success: false, message: 'Network Error' };
+      }
+
+      return { success: false, message: error.message };
+    }
+
+    return { success: false, message: 'An unknown error occurred' };
+  }
+};
+
+
+
+
 
 
 

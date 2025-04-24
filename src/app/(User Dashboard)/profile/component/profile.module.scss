@@ -34,14 +34,25 @@ max-width: inherit !important;
 
 
   .profilewrapper {
+    height: 100%; // take 750px from parent
     padding: 16px;
     position: relative;
-    min-height: 100%; // full screen height by default
     border-bottom: 5px solid #7d1d38;
-    
+
+
+    p{
+      color: #fff;
+      @include mixins.font(14px)
+    }
+
+    h2{
+      color: #fff;
+      @include mixins.font(24px)
+    }
   
     @include mixins.mobile {
-      min-height: 85vh; // full height on mobile also
+      height: auto; // for mobile, use content-based height
+      min-height: 85vh;
     }
   
     &::before {
@@ -63,47 +74,148 @@ max-width: inherit !important;
       z-index: 2;
     }
 
-    .profileheading{   h2 {
-      @include mixins.font(24px);
-      padding-top: 12px;
-      color: #fff;
-    }
-  
-    .profilename {
-      @include mixins.font(14px);
-      color: #fff;
-    }
-  
-    .profileLink {
-      p {
-        @include mixins.font(12px);
-        padding-top: 12px;
-        color: #fff;
-      }
-    }
-
-    }
+   
+  }
   
  
   
-    .profilemidwrapper {
 
+  .userprofilewrapper{
+    display: flex;
+  flex-direction: column;
+  height: 100vh;
+  position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      bottom: 60px;
+      width: 145px;
+      height: 140px;
+      background-image: url('../../../../../public/images/authhomepage.svg');
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+      background-position: bottom;
+      z-index: 1;
+    }
+
+    &::after{
+      content: '';
+      border-bottom: 5px solid #7d1d38;
+      position: absolute;
+      bottom: 0px;
+      z-index: 999;
+      left: 0px;
+      right: 0px;
+      bottom: 60px;
   
-      .newapplication_wrap {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 100%; // ensures inner content fills wrapper
-        flex-direction: column;
-        position: relative;
-        .newapplication {
-          @include mixins.button();
-          position: absolute;
-          top: 360px
+    }
+
+    &.hasOrderProfilewrapper {
+      @include mixins.desktop {
+        &::before {
+          bottom: 80px!important;
+        }
+  
+        &::after {
+          bottom: 80px!important;
+        }
+      }
+  
+      &::before {
+        bottom: 83px;
+      }
+  
+      &::after {
+        bottom: 83px;
+      }
+    }
+
+    .profileheading{
+      padding: 16px;
+      text-align: left;
+      p{
+        color: #fff;
+        @include mixins.font(14px)
+      }
+  
+      h2{
+        color: #fff;
+        @include mixins.font(18px)
+      }
+    }
+
+    .centerWrapper {
+      flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 16px;
+    flex-direction: column;
+  
+      .logowrapper {
+        margin-bottom: 70px;
+  
+        .logolink {
+         display: flex;
+         justify-content: center;
+         align-items: center;
+         margin: 0 auto;
+          width: 100%;
+          margin-left: 24%;
           
         }
       }
+  
+      .newapplication_wrap {
+        .newapplication {
+          @include mixins.button();
+        }
+      }
+
+
     }
+
+
+
+    .hasorderWrapper{
+      padding: 16px;
+      .hasorder{
+        position: absolute;
+        padding: 16px;
+        background: #222227;
+      
+        bottom: 0px;
+        left: 0px!important;
+        right: 0px!important;
+        width: 100%;
+        border-radius: 16px 16px 0px 0px;
+
+       
+      
+        @include mixins.mobile{
+          position: fixed;
+          bottom: 0px;
+        }
+      
+        .newapplication_has_wrap{
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        }
+      
+        .newapplication{
+          width: 100%!important;
+          @include mixins.button();
+        }
+      } 
+      
+    }
+ 
+   
   }
   
 
@@ -139,66 +251,62 @@ max-width: inherit !important;
 
   }
 
-  .profilewrapper_edit{
-      position: absolute;
-      top: 22%;
-      left: 0px;
-      right: 0px;
-      z-index: 2;
-      padding: 0px 16px ;
-
-      .useEditIcon {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        flex-direction: column;
+  .profilewrapper_edit {
+    position: absolute;
+    top: 22%;
+    left: 0px;
+    right: 0px;
+    z-index: 2; /* Can stay as is, since it's within the profile wrapper */
+    padding: 0px 16px;
+  
+    .useEditIcon {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+  
+      .imageWrap {
+        position: relative;
+        width: 110px;
+        height: 110px;
+        img {
+          border-radius: 50%; /* Optional round profile image */
+        }
+  
+        .imageuploadicon {
+          position: absolute;
+          bottom: 0;
+          right: -13px;
+          cursor: pointer;
+        }
+  
+        /* Loader overlay */
        
-      
-        .imageWrap {
-          position: relative;
-          width: 110px;
-          height: 110px;
-          img {
-            border-radius: 50%; // optional round profile image
-          }
-    
-          .imageuploadicon{
-            position: absolute;
-            bottom: 0;
-            right: -13px;
-            cursor: pointer;
-        
-          }
-        }
       }
-      
-    
-      .profileText {
-        display: flex;
-            justify-content: center;
-            flex-direction: column;
-            align-items: center;
-            padding-top: 26px;
-            z-index: 99;
-          
-        
-    
-        h3{
-          @include mixins.font(22px);
-          color: #fff;
-        
-        }
-    
-        p{
-          @include mixins.font(14px);
-          color: #fff;
-          padding-top: 4px;
-        }
-    
     }
-
-   
+  
+    .profileText {
+      display: flex;
+      justify-content: center;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 26px;
+      z-index: 99; /* Ensure text is above the image and loader */
+  
+      h3 {
+        @include mixins.font(22px);
+        color: #fff;
+      }
+  
+      p {
+        @include mixins.font(14px);
+        color: #fff;
+        padding-top: 4px;
+      }
+    }
   }
+
+ 
   
   .profileeditmid{
     display: flex;
@@ -257,19 +365,12 @@ top:0px;
 
 
 
-.logowrapper {
-  position: absolute;
-  top: 50%;
-  left: 70%;
-  right: 50%;
-  transform: translate(-50%, -50%); // centers the element
-  width: 300px; // or any desired width
-  height: 180px; // or any desired height
-}
+
 
 
 .ProfilecontrolWrapper{
   padding-top: 40px;
+  padding-bottom: 32px;
     h3{
       @include mixins.font(18px);
       color: #fff;
@@ -307,13 +408,16 @@ top:0px;
   }
 
   .applicationprocesswrapper_mid_all {
-    border-radius: 16px;
-    background: #000;
     display: flex;
+    gap: 16px;
     flex-direction: column;
-    padding: 16px;
-    gap: 12px;
-
+    .applicationprocesswrapper_key{
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 12px;
+      border-radius: 16px;
+      background: #2B2B2B;
     h4 {
       @include mixins.font(14px, 500);
       color: #fff;
@@ -340,16 +444,16 @@ top:0px;
         gap: 12px;
 
         .applicationprocesswrapper_mid_card_logo {
-          outline: 1px solid #fff;
+       
           border-radius: 50%;
-          width: 32px;
-          height: 32px;
+          width: 50px;
+          height: 50px;
 
           img {
-            width: 100%;
-            height: 100%;
+            width: 50px;
+            height: 50px;
             border-radius: 50%;
-            padding: 2px;
+          
           }
         }
 
@@ -392,6 +496,97 @@ top:0px;
           }
         }
       }
+
+      &:last-child{
+        border-bottom: none;
+      }
     }
+
+  }
+  }
+
+  .noapplicationprocesswrapper_key{
+    border-radius: 16px;
+    background: #000;
+    display: flex;
+    height: 186px;
+    padding: 16px 16px 16px 16px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+
+    p{
+      @include mixins.font(14px);
+      color: #fff;
+    }
+    
   }
 }
+
+.loaderOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 110px;
+  height: 110px;
+  background-color: rgb(239, 20, 20); /* Semi-transparent background */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  z-index: 3; /* Ensure the loader sits above the image */
+}
+
+/* Spinner styles */
+.loader {
+  width: 24px;
+  height: 24px;
+  border: 3px solid #ccc;
+  border-top: 3px solid #000;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.LogOutScreen {
+  position: fixed;
+  background-color: #131313;
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+
+  h4 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #fff;
+    text-align: center;
+  }
+
+  svg {
+    width: 120px !important;
+    height: 120px !important;
+    margin: 0 auto;
+    display: flex;
+    text-align: center;
+  }
+
+  @include mixins.desktop {
+    position: absolute;
+    z-index: 999;
+  }
+}
+
+
+
+

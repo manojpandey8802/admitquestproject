@@ -29,3 +29,60 @@ export interface CourseData {
   display_name?: string;
   short_name?: string;
 }
+
+
+
+
+
+export type Institute = {
+  display_name: string;
+  city_name: { name: string };
+  state_name: { name: string };
+  logo : string;
+
+
+};
+
+export type Course = {
+  name: string;
+};
+
+
+
+export type Application = {
+    id: string;
+    institute_program_id: number;
+    institute_id: number;
+    course_id: number;
+    institute_program: {
+      institute_course_name: string;
+    };
+    institute: {
+      name: string;
+      city_name: { name: string };
+      state_name: { name: string };
+      logo : string;
+    };
+    course: {
+      name: string;
+    };
+  };
+
+export type Cart = {
+  applications: Application[];
+};
+
+export type Order = {
+  id: number;
+  order_no: string | null;
+  cart: Cart;
+};
+
+export type OrderDataResponse = {
+    success: boolean;
+    data?: {
+      orders: Order[];
+    };
+    message?: string;
+  };
+

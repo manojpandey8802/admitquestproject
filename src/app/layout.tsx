@@ -10,6 +10,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { StateProvider } from "@/context/StateContext";
 import { Providers } from "../app/providers";
 import { AddedCollegesProvider } from "@/context/AddedCollegesContext";
+import Analytics from "@/components/GoogleAnalytics";
 
 
 
@@ -27,6 +28,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${poppins.className}`}>
+        <Analytics />
         <div className={styles.desktopMode}>
           <div className={styles.desktopLeftView}>
             <div className="topImageText">
@@ -44,7 +46,7 @@ export default function RootLayout({
 
             <div className="bottomScanner">
               <QRCodeSVG
-                value="http://dev.admitquest.ai"
+                value={process.env.NEXT_PUBLIC_APP_BASE_URL || ''}
                 size={80}
                 level="H"
                 includeMargin={true}

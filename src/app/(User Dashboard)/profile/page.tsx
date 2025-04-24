@@ -12,8 +12,10 @@ import { uploadProfilePicture } from "@/api/services/auth";
 import ContactUs from "../../../components/Contact/ContactUs";
 import LogoutButton from "../../../components/LogoutButton";
 import Link from "next/link";
-import ClientRouteTracker from "../../../app/ClientRouteTracker";
 import CONFIG from "@/config";
+import OrderList from "../profile/component/orderdatafetched";
+import ClientRouteTracker from "../../../app/ClientRouteTracker"
+
 
 
 export default function ProfilePage() {
@@ -33,8 +35,9 @@ export default function ProfilePage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isContactModalOpen, setContactModalOpen] = useState(false);
 
-
   const [loading, setLoadings] = useState(false);
+  const [, setHasOrders] = useState<boolean>(true); // default true
+
 
   const handleCloseModal = useCallback(() => {
     setShowEditModal(false);
@@ -45,13 +48,9 @@ export default function ProfilePage() {
   useEffect(() => {
     fetchUser(); // This triggers your API call on page load
   }, [fetchUser]);
+  
 
-  // useEffect(() => {
-  //   if (loading) return;
-  //   if (status === "authenticated") {
-  //     router.push("/login");
-  //   }
-  // }, [user, loading, router, status]);
+
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -107,14 +106,27 @@ export default function ProfilePage() {
     fileInputRef.current?.click();
   };
   
+  const handleBackClick = () => {
+    const cameFromEditProfile = localStorage.getItem('fromEditProfile');
+  
+    if (cameFromEditProfile === 'true') {
+      localStorage.removeItem('fromEditProfile'); 
+      router.push('/'); 
+    } else {
+      router.back(); // Default behavior (go to previous page)
+    }
+  };
 
   if (loading) return;
+
+  
   
  
 
   return (
     <>
-       <ClientRouteTracker />
+     <ClientRouteTracker />
+ 
     {/* ...all your JSX content... */}
       <div className={style.profileedit_wrap}>
         <div className={style.profileeditOverlay}>
@@ -130,7 +142,7 @@ export default function ProfilePage() {
 
       <div className={style.Editformwrapper}>
         <div className={style.EdittopHeader}>
-          <BackButton onClick={() => router.push('/')}  />
+        <BackButton onClick={handleBackClick} />
           <Image
             src="/icons/horizontalLogo.svg"
             alt="Admit Quest"
@@ -144,6 +156,10 @@ export default function ProfilePage() {
       <div className={style.profilewrapper_edit}>
         <div className={style.useEditIcon}>
           <div className={style.imageWrap}>
+
+             
+            
+            
             <Image
               src={profileImage}
               alt="User Icon"
@@ -184,71 +200,7 @@ export default function ProfilePage() {
             <h4>Applications</h4>
             <span className={style.Progress}>In Progress</span>
           </div>
-         
-
-          <div className={style.applicationprocesswrapper_mid_all}>
-            <h4>Application ID: C2502492</h4>
-              <div className={style.applicationprocesswrapper_mid_card_wrap}>
-                <div className={style.applicationprocesswrapper_mid_card}>
-                  <div className={style.applicationprocesswrapper_mid_card_logo}>
-                    <Image
-                      src="/icons/collegelogo.svg"
-                      alt="College Logo"
-                      width={50}
-                      height={50}
-                      priority
-                    />
-                  </div>
-                  <div className={style.applicationprocesswrapper_mid_card_text}>
-                    <h4>University of Toronto</h4>
-                    <p className={style.locationwrap}>
-                      <span className={style.locationIcon}>
-                      <Image
-                        src="/icons/location-dot-regular1.svg"
-                        alt="College Logo"
-                        width={12}
-                        height={12}
-                        priority
-                      />
-                      </span>Jalandhar 
-                    </p>
-                  </div>
-                
-                </div>
-                <p>BTech - Computer Science</p>
-              </div>
-
-              <div className={style.applicationprocesswrapper_mid_card_wrap}>
-                <div className={style.applicationprocesswrapper_mid_card}>
-                  <div className={style.applicationprocesswrapper_mid_card_logo}>
-                    <Image
-                      src="/icons/collegelogo.svg"
-                      alt="College Logo"
-                      width={50}
-                      height={50}
-                      priority
-                    />
-                  </div>
-                  <div className={style.applicationprocesswrapper_mid_card_text}>
-                    <h4>University of Toronto</h4>
-                    <p className={style.locationwrap}>
-                      <span className={style.locationIcon}>
-                      <Image
-                        src="/icons/location-dot-regular1.svg"
-                        alt="College Logo"
-                        width={12}
-                        height={12}
-                        priority
-                      />
-                      </span>Jalandhar 
-                    </p>
-                  </div>
-                
-                </div>
-                <p>BTech - Computer Science</p>
-              </div>
-          {/* <p>No applications received  yet.</p> */}
-          </div>
+          <OrderList setHasOrders={setHasOrders} />
         </div>
 
         <div className={style.ProfilecontrolWrapper}>

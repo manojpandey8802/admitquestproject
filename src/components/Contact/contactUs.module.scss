@@ -5,8 +5,12 @@
 
 #ContactUswrapper {
   @include mixins.modalDesign();
+ 
+  @include mixins.mobile{
+    position: fixed;
+    transform: translateY(0%)!important;
+  }
   & {
-  position: fixed;
   z-index: 11;
   }
 

@@ -23,7 +23,7 @@ const Coupon = ({ onUpdate }: { onUpdate: () => void }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const { data: session } = useSession();
-  const { applicationsData } = useApplications(
+  const { applicationsData, refetch } = useApplications(
     session?.accessToken || ""
   );
   const [activeCoupon, setActiveCoupon] = useState<string | null>(null);
@@ -47,7 +47,6 @@ const Coupon = ({ onUpdate }: { onUpdate: () => void }) => {
     const fetchCoupons = async () => {
       const response = await getCoupon(session?.accessToken || "");
       setCoupons(response.data);
-      console.log(response);
     };
     fetchCoupons();
   }, [session?.accessToken]);
@@ -67,6 +66,7 @@ const Coupon = ({ onUpdate }: { onUpdate: () => void }) => {
         setShowToaster(true);
       }
       onUpdate();
+      await refetch();
       setIsOpen(false);
     } catch (error: unknown) {
       if (error instanceof Error) {
@@ -84,6 +84,7 @@ const Coupon = ({ onUpdate }: { onUpdate: () => void }) => {
     try {
       await removeCoupon(session?.accessToken || "");
       onUpdate();
+      await refetch();
       setToasterMessage({
         text: "Success",
         spanText: "Coupon removed successfully",
