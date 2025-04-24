@@ -257,7 +257,7 @@ const CollegeDetailsModal = ({
             )}
             {data.institute_rank[0] && (
               <span>
-                <b>#{data.institute_rank[0].out_of}</b> &nbsp;
+                <b>#{data.institute_rank[0].rank}/{data.institute_rank[0].out_of}</b> &nbsp;
                 {data.institute_rank[0].ranking_body} Ranking
               </span>
             )}
