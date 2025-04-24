@@ -57,6 +57,8 @@ export type Course = {
 
 export type Application = {
     id: string;
+    institute_id: number;
+    course_id : number;
     institute_program: {
       institute_course_name: string;
     };

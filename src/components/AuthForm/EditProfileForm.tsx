@@ -39,7 +39,6 @@ export default function EditProfileForm({
   // State for form fields
   const [fullName, setFullName] = useState(initialFullName);
   const [email, setEmail] = useState(initialEmail);
-  const [courseId, setCourseId] = useState<number>(selectedCourse?.id ?? 0);
 
 
   useEffect(() => {
@@ -58,8 +57,6 @@ export default function EditProfileForm({
       setFullName(value);
     } else if (field === "email") {
       setEmail(value);
-    } else if (field === "course") {
-      setCourseId(Number(value)); // ⬅️ convert to number here
     }
   
     if (onInputChange) {
@@ -109,12 +106,14 @@ export default function EditProfileForm({
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
 
+ 
   const handleCourseSelect = (course: Course) => {
     console.log("Selected Course:", course); // Log selected course for debugging
     setSelectedCourse(course); // Ensure this is updating correctly
     setErrors((prev) => ({ ...prev, course: "" }));
     handleCloseModal();
   };
+  
   
 
   const validateField = (field: keyof typeof errors, value: string) => {
@@ -144,7 +143,7 @@ export default function EditProfileForm({
     setErrors((prev) => ({ ...prev, [field]: error }));
   };
   
-
+  const courseId = selectedCourse?.id;
   const validateForm = () => {
     const newErrors: typeof errors = {};
 
@@ -342,12 +341,12 @@ export default function EditProfileForm({
     </div>
 
     <SelectCoursePopup
-              isOpen={isModalOpen}
-              onClose={handleCloseModal}
-              onCourseSelect={handleCourseSelect}
-              selectedCourse={selectedCourse}
-              courses={courses}
-            />
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        onCourseSelect={handleCourseSelect}
+        selectedCourse={selectedCourse}
+        courses={courses}
+      />
     </>
 
     

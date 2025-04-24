@@ -54,16 +54,14 @@ interface RazorpayResponse {
     const token = session?.accessToken || "";
     const { applicationsData } = useApplications(token);
     const [isModalOpen, setIsModalOpen] = useState(true);
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [error, setError] = useState('');
-    const [isSuccess, setIsSuccess] = useState(false);
+    const [,setIsSubmitting] = useState(false);
+    const [ , setError] = useState('');
     const [fullName, setFullName] = useState<string>(user?.name ?? '');
     const [email, setEmail] = useState<string>(user?.email ?? '');
     const [courseId, setCourseId] = useState<number>(user?.course_id ?? 0);
-    const [showToaster, setShowToaster] = useState(false);
-    const [toastMessage, setToastMessage] = useState('');
 
-    const [errors, setErrors] = useState<{
+
+    const [errors] = useState<{
         fullName?: string;
         email?: string;
         course?: string;
@@ -132,7 +130,7 @@ interface RazorpayResponse {
         }
     };
 
-    const handleSubmit = async (event:any) => {
+    const handleSubmit = async (event: React.MouseEvent<HTMLButtonElement>) => {
         event.preventDefault();
         setIsSubmitting(true);
 
@@ -149,13 +147,13 @@ interface RazorpayResponse {
 
             const response = await completeProfile(fullName, email, courseId, token);
             if (response.success) {
-                setIsSuccess(true);
                 handlePayment()
              
             } else {
                 setError(response.message || "Profile update failed.");
             }
         } catch (err) {
+            console.log("error", err)
             setError("An unexpected error occurred.");
             setIsSubmitting(false);
         } finally {
