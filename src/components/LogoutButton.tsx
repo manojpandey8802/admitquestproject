@@ -17,7 +17,9 @@ const LogoutButton = ({ showText = true, showIcon = true }) => {
     setIsLoggingOut(true); // Show animation
     localStorage.clear();
     setTimeout(async () => {
-      await signOut({ callbackUrl: '/' });
+      await signOut({ 
+        callbackUrl: `${process.env.NEXT_PUBLIC_APP_BASE_URL || '/'}`  // Use this for client-side redirect
+      });
     }, 2000);
   };
 
