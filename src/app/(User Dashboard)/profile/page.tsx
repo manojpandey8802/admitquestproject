@@ -36,7 +36,7 @@ export default function ProfilePage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isContactModalOpen, setContactModalOpen] = useState(false);
 
-  const [loading, setLoadings] = useState(false);
+  const [loading] = useState(false);
   const [isImageUploading, setIsImageUploading] = useState(false);
 
   const [, setHasOrders] = useState<boolean>(true); // default true
