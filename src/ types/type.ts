@@ -11,13 +11,19 @@ export interface ProfileData {
 
 export interface EditProfileFormProps {
   profileData: ProfileData;
-  setProfileData: React.Dispatch<React.SetStateAction<ProfileData>>;
+  setProfileData: (data: ProfileData) => void; // ✅ Custom setter function
   setIsSubmitting: React.Dispatch<React.SetStateAction<boolean>>;
-  error: string;
+  error?: {
+    fullName?: string;
+    email?: string;
+    course?: string;
+  };
   setError: React.Dispatch<React.SetStateAction<string>>;
   loading: boolean;
   onClose: () => void;
   isOpen?: boolean;
+  onInputChange?: (type: string, value: string) => void;
+  onValidationError?: (errors: { fullName?: string; email?: string; course?: string }) => void;
 
 }
 
@@ -51,9 +57,8 @@ export type Course = {
 
 export type Application = {
     id: string;
-    institute_program_id: number;
     institute_id: number;
-    course_id: number;
+    course_id : number;
     institute_program: {
       institute_course_name: string;
     };

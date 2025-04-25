@@ -16,6 +16,7 @@ import { useRouter } from "next/navigation";
 
 
 export default function EditProfileForm({
+  onInputChange,
   profileData,
   setIsSubmitting,
   setError,
@@ -30,6 +31,7 @@ export default function EditProfileForm({
   const { data: session } = useSession();
   const token = session?.accessToken;
   const [isModalOpen, setIsModalOpen] = useState(false);
+ 
   const [isSuccess, setIsSuccess] = useState(false);
   // Extract initial values once
   const initialFullName = profileData.fullName || user?.name || "";
@@ -37,7 +39,6 @@ export default function EditProfileForm({
   // State for form fields
   const [fullName, setFullName] = useState(initialFullName);
   const [email, setEmail] = useState(initialEmail);
-  const courseId = selectedCourse?.id;
 
 
   useEffect(() => {
@@ -49,7 +50,21 @@ export default function EditProfileForm({
     }
   }, [selectedCourse]);
   
- 
+  type FieldKey = "fullName" | "email" | "course";
+
+  const handleInputChange = (field: FieldKey, value: string) => {
+    if (field === "fullName") {
+      setFullName(value);
+    } else if (field === "email") {
+      setEmail(value);
+    }
+  
+    if (onInputChange) {
+      onInputChange(field, value);
+    }
+    validateField(field, value);
+  };
+  
   const isFormChanged = () => {
     const nameChanged = fullName.trim() !== initialFullName.trim();
     const emailChanged = email.trim() !== initialEmail.trim();
@@ -91,6 +106,7 @@ export default function EditProfileForm({
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
 
+ 
   const handleCourseSelect = (course: Course) => {
     console.log("Selected Course:", course); // Log selected course for debugging
     setSelectedCourse(course); // Ensure this is updating correctly
@@ -98,26 +114,36 @@ export default function EditProfileForm({
     handleCloseModal();
   };
   
+  
 
   const validateField = (field: keyof typeof errors, value: string) => {
     let error = "";
-
-    if (field === "fullName" && /\d/.test(value)) {
-      error = "Full name must not contain numbers.";
-    }
-
-    if (field === "email") {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(value)) {
-        error = "Email format is invalid";
-      } else if (value.length > 255) {
-        error = "Email should not exceed 255 characters";
+  
+    if (field === "fullName") {
+      if (!value.trim()) {
+        error = "Full name is required.";
+      } else if (/\d/.test(value)) {
+        error = "Full name must not contain numbers.";
       }
     }
-
+  
+    if (field === "email") {
+      if (!value.trim()) {
+        error = "Email is required.";
+      } else {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(value)) {
+          error = "Email format is invalid.";
+        } else if (value.length > 255) {
+          error = "Email should not exceed 255 characters.";
+        }
+      }
+    }
+  
     setErrors((prev) => ({ ...prev, [field]: error }));
   };
-
+  
+  const courseId = selectedCourse?.id;
   const validateForm = () => {
     const newErrors: typeof errors = {};
 
@@ -138,7 +164,7 @@ export default function EditProfileForm({
     return Object.keys(newErrors).length === 0;
   };
 
- const handleSubmit = async (event: React.FormEvent) => {
+  const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setIsSubmitting(true);
 
@@ -148,30 +174,34 @@ export default function EditProfileForm({
     }
 
     try {
-  
       if (!token) {
         setError("Please sign in to continue.");
         setIsSubmitting(false);
         return;
       }
-  
-   
+
       if (!courseId) {
         setError("Please select a course.");
         setIsSubmitting(false);
         return;
       }
+
       const response = await completeProfile(fullName, email, courseId, token);
 
-
       if (response.success) {
-        setIsSuccess(true);  
-          setTimeout(() => {
-            onClose(); // This will call handleCloseModal from parent
-            setIsSuccess(false); // Optional: reset the success state
-            router.push('/profile');
-          }, 2000);
-          
+        console.log("Updated Profile Data:", {
+          fullName: fullName,
+          email: email,
+          selectedCourse: { id: courseId },
+        });
+
+        setIsSuccess(true);
+
+        setTimeout(() => {
+          onClose(); // This will close the modal
+          setIsSuccess(false); // Reset the success state after timeout
+          router.push('/profile'); // Navigate to the profile page
+        }, 2000);
       } else {
         setError(response.message || "Profile update failed.");
       }
@@ -181,7 +211,7 @@ export default function EditProfileForm({
     } finally {
       setIsSubmitting(false);
     }
-  }; 
+  };
 
   // const handleformCloseModal = () => {
   //   setIsModalOpen(false);
@@ -197,12 +227,13 @@ export default function EditProfileForm({
     <>
  
     <div className={style.editmodalOverlay}>
-      <div className={style.editModalContent}>
-        <div className={style.EdittopHeader}>
-        <BackButton />
-
-          <h3>Edit Profile Information</h3>
-        </div>
+      <div className={`${style.editModalContent} ${preview ? style.previewClass : ''}`}>
+        {!preview && (
+            <div className={style.EdittopHeader}>
+              <BackButton />
+              <h3>Edit Profile Information</h3>
+            </div>
+          )}
         {isSuccess ? (
             <div className={`${style.sucesstoast} ${style.show}`}>
              <Image src={SuccessIcon} alt="Error" className={style.warningIcon} />
@@ -214,9 +245,15 @@ export default function EditProfileForm({
            </div>
         ) : null}
 
-        <p className={style.updatepara}>
-          Update your details to keep your profile accurate and up to date.
-        </p>
+          {!preview ? (
+            <>
+              <p className={style.updatepara}>
+                Update your details to keep your profile accurate and up to date.
+              </p>
+            </>
+          ) : (
+            <p>Verify Applicant’s Details</p>
+          )}
 
         <form className={style.form}>
           <div className={style.inputmidWrapper}>
@@ -225,10 +262,7 @@ export default function EditProfileForm({
               type="text"
               placeholder="Full Name"
               value={fullName}
-              onChange={(e) => {
-                setFullName(e.target.value);
-                validateField("fullName", e.target.value);
-              }}
+              onChange={(e) => handleInputChange('fullName', e.target.value)}
               className={`${style.inputField} ${errors.fullName ? style.errorBorder : ""}`}
             />
             {errors.fullName && (
@@ -247,10 +281,7 @@ export default function EditProfileForm({
               type="email"
               placeholder="Email Address"
               value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                validateField("email", e.target.value);
-              }}
+              onChange={(e) => handleInputChange('email', e.target.value)}
               className={`${style.inputField} ${errors.email ? style.errorBorder : ""}`}
             />
             {errors.email && (
@@ -273,25 +304,25 @@ export default function EditProfileForm({
               className={style.inputField}
             />
           </div>
-
-          <div className={style.inputmidWrapper}>
-            <label className={style.label}>Which course are you interested in?*</label>
-            <ul
-              className={`${style.selectcourse} ${errors.course ? style.errorBorder : ""}`}
-              onClick={handleOpenModal}
-            >
-              <li>{selectedCourse?.name || "Select course"}</li>
-            </ul>
-            {errors.course && (
-              <>
-                <span className={style.errorprofileIcon}>
-                  <Image src={Errorcross} alt="ErrorIcon" priority />
-                </span>
-                <p className={style.errorMessage}>{errors.course}</p>
-              </>
+          {!preview && (
+              <div className={style.inputmidWrapper}>
+                <label className={style.label}>Which course are you interested in?*</label>
+                <ul
+                  className={`${style.selectcourse} ${errors.course ? style.errorBorder : ""}`}
+                  onClick={handleOpenModal}
+                >
+                  <li>{selectedCourse?.name || "Select course"}</li>
+                </ul>
+                {errors.course && (
+                  <>
+                    <span className={style.errorprofileIcon}>
+                      <Image src={Errorcross} alt="ErrorIcon" priority />
+                    </span>
+                    <p className={style.errorMessage}>{errors.course}</p>
+                  </>
+                )}
+              </div>
             )}
-          
-          </div>
           
 
           {!preview && (
@@ -310,12 +341,12 @@ export default function EditProfileForm({
     </div>
 
     <SelectCoursePopup
-              isOpen={isModalOpen}
-              onClose={handleCloseModal}
-              onCourseSelect={handleCourseSelect}
-              selectedCourse={selectedCourse}
-              courses={courses}
-            />
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        onCourseSelect={handleCourseSelect}
+        selectedCourse={selectedCourse}
+        courses={courses}
+      />
     </>
 
     
