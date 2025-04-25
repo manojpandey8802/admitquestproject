@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { poppins } from "@/ui/fonts";
 import "../styles/base/_reset.scss";
 import "../styles/utils/_mixins.scss";
@@ -11,16 +10,15 @@ import { StateProvider } from "@/context/StateContext";
 import { Providers } from "../app/providers";
 import { AddedCollegesProvider } from "@/context/AddedCollegesContext";
 import Analytics from "@/components/GoogleAnalytics";
+import { createMetadata } from "@/components/SEO";
 
-
-
-
-export const metadata: Metadata = {
-  title: "Admit Quest",
-  description: "Apply. Earn. Get Admitted",
-};
 
 const isProduction = process.env.NODE_ENV === 'production';
+
+export const metadata = createMetadata({
+  title: "AdmitQuest – Your College Admission Companion",
+  description: "Start your journey to top colleges with AdmitQuest. Easy applications, smart recommendations, and more.",
+});
 
 export default function RootLayout({
   children,

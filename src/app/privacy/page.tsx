@@ -1,8 +1,12 @@
-"use client";
-
 import Style from "../privacy/privacy.module.scss";
 import BackButton from "../../components/BackButton/BackButton";
 import CONFIG from "@/config";
+import { createMetadata } from "../../components/SEO";
+
+export const metadata = createMetadata({
+  title: "Privacy Policy",
+  description: "Read Admit Quest's privacy policy to understand how we collect, use, and protect your personal information.",
+});
 
 const PrivacyPolicy = () => {
   return (
