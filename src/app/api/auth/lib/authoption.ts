@@ -60,7 +60,6 @@ export const authOptions = {
           const data = await res.json();
           token.accessToken = data.accessToken;
           token.accessTokenExpires = currentTime + 24 * 60 * 60 * 1000;  // Reset expiration to 1 day
-      
         } catch (err) {
           console.error("Token refresh failed:", err);
           token.accessToken = undefined;

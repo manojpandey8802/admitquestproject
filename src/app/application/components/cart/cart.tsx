@@ -24,14 +24,14 @@ interface ProgramData {
   }>;
 }
 
-const Cart = ({ onRemove, applicationsData }: { onRemove: (applicationId: number) => void, applicationsData: Data  }) => {
+const Cart = ({ onRemove, applicationsData, onProgramUpdate }: { onRemove: (applicationId: number) => void, applicationsData: Data, onProgramUpdate: () => void }) => {
 
   const [institutePrograms, setInstitutePrograms] = useState<ProgramData>({ count: 0, list: [] });
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [selectedApplication, setSelectedApplication] = useState<Application | null>(null);
   const [showToaster, setShowToaster] = useState<boolean>(false);
 
-
+console.log(selectedApplication)
   const fetchInstitutePrograms = async (instituteId: number, courseId: number) => {
     try {
       const response = await getInstituteProgram(instituteId, courseId);
@@ -84,6 +84,7 @@ const Cart = ({ onRemove, applicationsData }: { onRemove: (applicationId: number
             {application.institute.city_name.name}
           </p>
           <span>
+            
             ₹<del>{application.institute_course_summary.total_amount}</del> <br /> ₹{application.final_amount}
           </span>
         </div>
@@ -106,7 +107,7 @@ const Cart = ({ onRemove, applicationsData }: { onRemove: (applicationId: number
             height={10}
           />{" "}
           <Image src={infoIcon} alt="course image" width={16} height={16} />
-          Last date to apply in this College is Tomorrow.
+          Last date to apply in this College is {new Date(application.institute_course_summary.last_date_to_apply).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}.
         </span>
         )}
         {application.status === "2" && (
@@ -142,6 +143,8 @@ const Cart = ({ onRemove, applicationsData }: { onRemove: (applicationId: number
         savedMoney={null}
         buttonType="updateProgram"
         applicationId={selectedApplication.id}
+        instituteProgramId={selectedApplication.institute_program.id}
+        onProgramUpdate={onProgramUpdate}
       />
     )}
 

@@ -16,6 +16,7 @@ import { signIn } from "next-auth/react";
 import { getSession } from "next-auth/react"; // Import getSession
 import { ProfileData } from "../../ types/type"; // or just "@/types" if you have index.ts
 import Link from "next/link";
+import ClientRouteTracker from "../../app/ClientRouteTracker"
 
 const DynamicLottie = dynamic(() => import("lottie-react"), { ssr: false });
 
@@ -93,9 +94,11 @@ export default function SignupOtpModal({
       const response = await completeProfile(fullName, email, courseId, token);
   
       if (response.success) {
-        setVerified(true);
+        setVerified(true); // show animation
         localStorage.removeItem("user_mobile");
-        router.push('/profile');
+        setTimeout(() => {
+          router.push(redirectUrl)
+        }, 3000);
       } else {
         setError("Failed to complete profile. Please try again.");
       }
@@ -106,7 +109,7 @@ export default function SignupOtpModal({
       setLoading(false);
       setIsSubmitting(false); // reset submission flag
     }
-  }, [profileData, router]); // Removed redirectUrl from dependencies
+  }, [profileData, router, redirectUrl]); // Removed redirectUrl from dependencies
 
   useEffect(() => {
     if (isSubmitting) {
@@ -154,8 +157,6 @@ export default function SignupOtpModal({
 
   // Handle mobile submit (signup or signin)
   const handleSubmit = async (e: React.FormEvent) => {
-    console.log("Received from child:", profileData);
-
 
     e.preventDefault();
     if (loading || mobile.length !== 10) {
@@ -211,6 +212,7 @@ export default function SignupOtpModal({
       });
   
       const token = response?.data?.accessToken;
+      console.log('tokenlogin', token);
       if (!token) throw new Error("Token not found");
   
       const result = await signIn("credentials", {
@@ -223,17 +225,23 @@ export default function SignupOtpModal({
 
       if (result?.ok) {
         const studentData = response?.data?.student;
-  
+        const name = studentData?.name?.trim() || "";
         const emailMissing = !studentData?.email?.trim();
         const nameMissing = !studentData?.name?.trim();
-        const courseMissing = !studentData?.course_id;
-  
-        if (emailMissing || nameMissing || courseMissing) {
+
+        setProfileData((prev) => ({
+          ...prev,
+          fullName: name,
+        }));
+        if (emailMissing || nameMissing) {
           setStep(3);
           Step?.(3);
        
         } else {
-          router.push("/completeprofile");
+          setVerified(true); 
+          setTimeout(() => {
+            router.push(redirectUrl)
+          }, 3000);
         }
       } else {
         throw new Error("SignIn failed");
@@ -304,6 +312,8 @@ export default function SignupOtpModal({
   if (!isOpen) return null;
   
   return (
+    <>
+  
     <div className={style.modalOverlay} onClick={onClose}>
       <div
         className={`${style.modalContent} ${isOpen ? style.active : ""} 
@@ -339,8 +349,8 @@ export default function SignupOtpModal({
      
             <DynamicLottie animationData={animationSuccess} loop={false} />
 
-            <p>Login Successful </p>
-            <p>Time to Explore, {profileData?.fullName}</p>
+            <p style={{ color: '#F7F7F7', fontSize: '20px', fontWeight: '600' }}>Login Successful</p>
+            <p style={{ color: '#F7F7F7', fontSize: '14px', fontWeight: '600' }}>Time to Explore, {profileData.fullName}</p>
           </div>
                  
         ) : (
@@ -432,5 +442,7 @@ export default function SignupOtpModal({
         )}
       </div>
     </div>
+    <ClientRouteTracker />
+    </>
   );
 }

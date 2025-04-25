@@ -28,7 +28,7 @@ export interface CollegeDetailsModalProps {
         fees_avg: number;
         average_package: number;
         highest_package: number;
-        last_date_to_apply: Date;
+        last_date_to_apply: string;
         discount_amount: number;
         total_amount: number;
         final_amount: number;

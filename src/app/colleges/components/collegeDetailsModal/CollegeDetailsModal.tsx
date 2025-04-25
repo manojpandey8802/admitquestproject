@@ -5,7 +5,6 @@ import closeButtonIcon from "../../../../../public/icons/closeButton.svg";
 import { useEffect, useState, useMemo } from "react";
 import { getCollegeCardDetails } from "@/api/services/collegeCardDetails";
 import { useCourse } from "@/context/CourseContext";
-import collegeTempLogo from "../../../../../public/images/collegeTempLogo.png";
 import { CollegeDetailsModalProps, collegeCardTypes } from "../../colleges";
 import varifiedIcon from "../../../../../public/icons/varified.svg";
 import moreDetailsIcon from "../../../../../public/icons/moreDetails.svg";
@@ -257,7 +256,7 @@ const CollegeDetailsModal = ({
             )}
             {data.institute_rank[0] && (
               <span>
-                <b>#{data.institute_rank[0].out_of}</b> &nbsp;
+                <b>#{data.institute_rank[0].rank}/{data.institute_rank[0].out_of}</b> &nbsp;
                 {data.institute_rank[0].ranking_body} Ranking
               </span>
             )}
@@ -370,9 +369,7 @@ const CollegeDetailsModal = ({
         instituteName={collegeCardData.name}
         courseName={collegeCardData.course.display_name}
         instituteLogo={
-          collegeCardData.logo === "string"
-            ? collegeCardData.logo
-            : collegeTempLogo.src
+          collegeCardData.logo
         }
         instituteCity={collegeCardData.city_name.name}
         instituteState={collegeCardData.state_name.name}
@@ -380,6 +377,8 @@ const CollegeDetailsModal = ({
         savedMoney={courseSummary.total_amount - courseSummary.final_amount}
         buttonType="addApplication"
         applicationId={null}
+        instituteProgramId={null}
+        onProgramUpdate={() => {}}
       />
     );
   };
@@ -391,6 +390,10 @@ const CollegeDetailsModal = ({
           <button onClick={onClose} className={styles.closeButton}>
             <Image alt="Close" src={closeButtonIcon} width={24} height={24} />
           </button>
+
+          {collegeCardData?.courseSummaries[0]?.last_date_to_apply && (
+            <div className={styles.lastDateApply}>Last date to apply {new Date(collegeCardData?.courseSummaries[0]?.last_date_to_apply).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}</div>
+          )}
 
           {isLoading ? (
             <div className={styles.loadingContainer}>

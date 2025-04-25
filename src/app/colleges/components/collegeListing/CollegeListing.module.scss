@@ -184,6 +184,17 @@
     gap: 24px;
     position: relative;
 
+    .lastDateApply{
+        @include mixins.font(12px, 500);
+        position: absolute;
+        top: -50px;
+        right: -16px;
+        padding: 4px 8px;
+        background: #7D1D38;
+        color: #fff;
+        border-radius: 12px;
+    }
+
     .collegeBasicDetails {
         text-align: center;
 
@@ -367,6 +378,8 @@
 #applicationFormDiv {
     @include mixins.border();
 
+    
+
     & {
         position: absolute;
         left: 0;
@@ -380,6 +393,10 @@
         gap: 12px;
         align-self: stretch;
         background: #1C1C1C;
+    }
+
+    @include mixins.mobile{
+        position: fixed;
     }
 
     .totalApplicationInfo {

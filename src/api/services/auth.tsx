@@ -33,7 +33,7 @@ interface AuthResponse {
 type ProfileData = {
   fullName: string;
   email: string;
-  selectedCourse: {
+  selectedCourse?: {
     id: number;
     name: string; // Add other relevant fields as necessary
   };
