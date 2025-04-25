@@ -118,8 +118,7 @@ export default function ProfilePage() {
                 </div>
               </div>
             )}
-
-            <div className={style.applicationprocesswrapper}>
+            <div className={`${style.applicationprocesswrapper} ${style.applicationprocessuserwrapper}`}>
               <OrderList setHasOrders={setHasOrders} />
             </div>
           </div>

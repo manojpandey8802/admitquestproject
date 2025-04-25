@@ -6,7 +6,6 @@ import dynamic from "next/dynamic";
 import animationLogout from "../../public/images/Logout.json";
 import Style  from "../app/(User Dashboard)/profile/component/profile.module.scss";
 const DynamicLottie = dynamic(() => import("lottie-react"), { ssr: false });
-
 const LogoutButton = ({ showText = true, showIcon = true }) => {
   const { status } = useSession();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -17,7 +16,9 @@ const LogoutButton = ({ showText = true, showIcon = true }) => {
     setIsLoggingOut(true); // Show animation
     localStorage.clear();
     setTimeout(async () => {
-      await signOut({ callbackUrl: '/' });
+      await signOut({ 
+        callbackUrl: `${process.env.NEXT_PUBLIC_APP_BASE_URL || '/'}`  // Use this for client-side redirect
+      });
     }, 2000);
   };
 
