@@ -5,7 +5,6 @@ import closeButtonIcon from "../../../../../public/icons/closeButton.svg";
 import { useEffect, useState, useMemo } from "react";
 import { getCollegeCardDetails } from "@/api/services/collegeCardDetails";
 import { useCourse } from "@/context/CourseContext";
-import collegeTempLogo from "../../../../../public/images/collegeTempLogo.png";
 import { CollegeDetailsModalProps, collegeCardTypes } from "../../colleges";
 import varifiedIcon from "../../../../../public/icons/varified.svg";
 import moreDetailsIcon from "../../../../../public/icons/moreDetails.svg";
