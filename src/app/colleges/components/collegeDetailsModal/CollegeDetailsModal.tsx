@@ -370,9 +370,7 @@ const CollegeDetailsModal = ({
         instituteName={collegeCardData.name}
         courseName={collegeCardData.course.display_name}
         instituteLogo={
-          collegeCardData.logo === "string"
-            ? collegeCardData.logo
-            : collegeTempLogo.src
+          collegeCardData.logo
         }
         instituteCity={collegeCardData.city_name.name}
         instituteState={collegeCardData.state_name.name}
