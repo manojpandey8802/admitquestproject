@@ -121,7 +121,7 @@ max-width: inherit !important;
       top: 0;
       left: 0;
       right: 0;
-      height: 100vh; // Use dynamic viewport height for mobile
+       height: 100dvh; // Use dynamic viewport height for mobile
     }
 
     &.hasOrderProfilewrapper {
