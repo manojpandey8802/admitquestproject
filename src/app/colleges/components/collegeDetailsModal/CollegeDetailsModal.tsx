@@ -392,6 +392,10 @@ const CollegeDetailsModal = ({
             <Image alt="Close" src={closeButtonIcon} width={24} height={24} />
           </button>
 
+          {collegeCardData?.courseSummaries[0]?.last_date_to_apply && (
+            <div className={styles.lastDateApply}>Last date to apply {new Date(collegeCardData?.courseSummaries[0]?.last_date_to_apply).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}</div>
+          )}
+
           {isLoading ? (
             <div className={styles.loadingContainer}>
               <div className={styles.simpleLoader}></div>

@@ -107,7 +107,7 @@ const Cart = ({ onRemove, applicationsData }: { onRemove: (applicationId: number
             height={10}
           />{" "}
           <Image src={infoIcon} alt="course image" width={16} height={16} />
-          Last date to apply in this College is Tomorrow.
+          Last date to apply in this College is {new Date(application.institute_course_summary.last_date_to_apply).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}.
         </span>
         )}
         {application.status === "2" && (
