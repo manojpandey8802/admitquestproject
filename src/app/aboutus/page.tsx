@@ -1,7 +1,11 @@
-"use client";
-
 import Style from '../privacy/privacy.module.scss';
 import BackButton from "../../components/BackButton/BackButton";
+import { createMetadata } from "@/components/SEO";
+
+export const metadata = createMetadata({
+  title: "About Us",
+  description: "Learn more about AdmitQuest's mission, vision, and how we're simplifying college admissions for students.",
+});
 
 const AboutUs = () => {
   return (

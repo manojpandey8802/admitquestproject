@@ -1,10 +1,12 @@
-// pages/privacy-policy.js
-
-"use client"
-
 import Style from '../privacy/privacy.module.scss';
 import BackButton from "../../components/BackButton/BackButton";
 import CONFIG from "@/config";
+import { createMetadata } from "@/components/SEO";
+
+export const metadata = createMetadata({
+  title: "Terms & Conditions – AdmitQuest",
+  description: "Read the terms and conditions for using the AdmitQuest platform and its services.",
+});
 
 const TermsandConditions = () => {
   return (
