@@ -24,14 +24,14 @@ interface ProgramData {
   }>;
 }
 
-const Cart = ({ onRemove, applicationsData }: { onRemove: (applicationId: number) => void, applicationsData: Data  }) => {
+const Cart = ({ onRemove, applicationsData, onProgramUpdate }: { onRemove: (applicationId: number) => void, applicationsData: Data, onProgramUpdate: () => void }) => {
 
   const [institutePrograms, setInstitutePrograms] = useState<ProgramData>({ count: 0, list: [] });
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [selectedApplication, setSelectedApplication] = useState<Application | null>(null);
   const [showToaster, setShowToaster] = useState<boolean>(false);
 
-
+console.log(selectedApplication)
   const fetchInstitutePrograms = async (instituteId: number, courseId: number) => {
     try {
       const response = await getInstituteProgram(instituteId, courseId);
@@ -143,6 +143,8 @@ const Cart = ({ onRemove, applicationsData }: { onRemove: (applicationId: number
         savedMoney={null}
         buttonType="updateProgram"
         applicationId={selectedApplication.id}
+        instituteProgramId={selectedApplication.institute_program.id}
+        onProgramUpdate={onProgramUpdate}
       />
     )}
 

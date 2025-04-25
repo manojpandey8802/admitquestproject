@@ -380,6 +380,8 @@ const CollegeDetailsModal = ({
         savedMoney={courseSummary.total_amount - courseSummary.final_amount}
         buttonType="addApplication"
         applicationId={null}
+        instituteProgramId={null}
+        onProgramUpdate={() => {}}
       />
     );
   };

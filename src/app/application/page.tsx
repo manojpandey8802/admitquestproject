@@ -61,6 +61,10 @@ const ApplicationCart = () => {
     await refetch();
   };
 
+  const handleProgramUpdate = async () => {
+    await refetch();
+  };
+
   return (
     <>
       <div className={styles.topHeader}>
@@ -85,6 +89,7 @@ const ApplicationCart = () => {
                 <Cart
                   onRemove={handleRemoveApplication}
                   applicationsData={applicationsData}
+                  onProgramUpdate={handleProgramUpdate}
                 />
               )}
             </div>
