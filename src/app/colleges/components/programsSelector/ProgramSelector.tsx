@@ -11,6 +11,7 @@ import { createCart } from "@/api/services/createCart";
 import { useSession } from "next-auth/react";
 import { useApplications } from "@/hooks/useApplications";
 import { updateInstituteProgram } from "@/api/services/updateInstituteProgram";
+import Link from "next/link";
 
 interface ProgramSelectorProps {
   isOpen: boolean;
@@ -35,6 +36,8 @@ interface ProgramSelectorProps {
   savedMoney: number | null;
   buttonType: "addApplication" | "updateProgram";
   applicationId: number | null;
+  instituteProgramId: number | null;
+  onProgramUpdate: () => void;
 }
 
 const ProgramSelector = ({
@@ -49,9 +52,11 @@ const ProgramSelector = ({
   instituteCourseSummaryId,
   savedMoney,
   buttonType,
-  applicationId,
+  applicationId,  
+  instituteProgramId,
+  onProgramUpdate,
 }: ProgramSelectorProps) => {
-  const [selectedProgram, setSelectedProgram] = useState<number | null>(null);
+  const [selectedProgram, setSelectedProgram] = useState<number | null>(instituteProgramId);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const { data: session } = useSession();
   const { refetch } = useApplications(session?.accessToken || "");
@@ -67,9 +72,10 @@ const ProgramSelector = ({
       try {
         const response = await updateInstituteProgram(applicationId, selectedProgram, session.accessToken);
         if (response) {
-          console.log(`response`, response)
+          // window.location.reload();
           refetch();
           onClose(true);
+          onProgramUpdate();
         }
       } catch (error) {
         console.error('Error updating institute program:', error);
@@ -148,6 +154,7 @@ const ProgramSelector = ({
                     id={`programName-${index}`}
                     value={ buttonType === "addApplication" ? course.institute_program_id : course.id }
                     onChange={() => handleProgramSelect(course.institute_program_id || course.id)}
+                    checked={(buttonType === "addApplication" ? course.institute_program_id : course.id) === selectedProgram}
                   />
                 </div>
               ))}
@@ -197,7 +204,10 @@ const ProgramSelector = ({
             </span>
           </div>
         </div>
+
       )}
+        <Link href="/application" className={styles.applicationLink}>View Application</Link>
+
     </>
   );
 };
