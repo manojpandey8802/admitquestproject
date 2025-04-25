@@ -11,6 +11,7 @@ import RazorpayScript from '@/components/RazorpayScript';
 import EditProfileForm from '@/components/AuthForm/EditProfileForm';
 import { useUser } from "@/context/UserContext";
 import { completeProfile } from "@/api/services/auth";
+import { useCourse } from "@/context/CourseContext";
 interface RazorpayResponse {
     razorpay_payment_id: string;
     razorpay_order_id: string;
@@ -49,6 +50,7 @@ interface RazorpayResponse {
 
   export default function PreviewApplication() {
     const { user } = useUser();
+    const { selectedCourse} = useCourse();
     const [loading, setLoading] = useState(false);
     const { data: session } = useSession();
     const token = session?.accessToken || "";
@@ -58,7 +60,8 @@ interface RazorpayResponse {
     const [ , setError] = useState('');
     const [fullName, setFullName] = useState<string>(user?.name ?? '');
     const [email, setEmail] = useState<string>(user?.email ?? '');
-    const [courseId, setCourseId] = useState<number>(user?.course_id ?? 0);
+    const [courseId, setCourseId] = useState<number>(user?.course_id ?? selectedCourse?.id ?? 0);
+ 
 
 
     const [errors] = useState<{
