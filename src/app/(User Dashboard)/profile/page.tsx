@@ -18,6 +18,7 @@ import ClientRouteTracker from "../../../app/ClientRouteTracker"
 
 
 
+
 export default function ProfilePage() {
 
   console.log("profilepagecalll")
@@ -229,6 +230,7 @@ export default function ProfilePage() {
             </Link>
 
           <div className={style.profileeditmid}>
+          <Link href="/privacy">
             <div className={style.profileditmidleft}>
               <Image
                 src="/icons/privacypolicy.svg"
@@ -239,6 +241,7 @@ export default function ProfilePage() {
               />
               <p>Privacy Policy</p>
             </div>
+            </Link>
             <div className={style.profileditmidright}>
               <Image
                 src="/icons/arrowright.svg"
