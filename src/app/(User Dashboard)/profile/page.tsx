@@ -37,6 +37,8 @@ export default function ProfilePage() {
   const [isContactModalOpen, setContactModalOpen] = useState(false);
 
   const [loading, setLoadings] = useState(false);
+  const [isImageUploading, setIsImageUploading] = useState(false);
+
   const [, setHasOrders] = useState<boolean>(true); // default true
 
 
@@ -59,6 +61,8 @@ export default function ProfilePage() {
       console.log("Please select a file to upload.");
       return;
     }
+
+    setIsImageUploading(true); 
   
     if (!token) {
       console.log("Authentication error. Please try logging in again.");
@@ -69,6 +73,7 @@ export default function ProfilePage() {
     const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'];
     if (!allowedTypes.includes(file.type)) {
       console.log("Please upload an image file (JPEG, PNG, WebP, or SVG).");
+      setIsImageUploading(false); 
       return;
     }
   
@@ -76,11 +81,12 @@ export default function ProfilePage() {
     const maxSize = 5 * 1024 * 1024; // 5MB
     if (file.size > maxSize) {
       console.log("File size too large. Maximum allowed size is 5MB.");
+      setIsImageUploading(false); 
       return;
     }
   
     try {
-      setLoadings(true);
+      setIsImageUploading(true); 
   
       const response = await uploadProfilePicture(file, token);
   
@@ -95,7 +101,7 @@ export default function ProfilePage() {
       console.error("Error uploading file:", err);
       
     } finally {
-      setLoadings(false);
+      setIsImageUploading(false); 
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
       }
@@ -127,6 +133,7 @@ export default function ProfilePage() {
   return (
     <>
      <ClientRouteTracker />
+
  
     {/* ...all your JSX content... */}
       <div className={style.profileedit_wrap}>
@@ -157,10 +164,11 @@ export default function ProfilePage() {
       <div className={style.profilewrapper_edit}>
         <div className={style.useEditIcon}>
           <div className={style.imageWrap}>
-
-             
-            
-            
+            {isImageUploading && (
+              <div className={style.loaderOverlay}>
+                <div className={style.spinner}></div>
+              </div>
+            )}
             <Image
               src={profileImage}
               alt="User Icon"
@@ -313,6 +321,7 @@ export default function ProfilePage() {
         isOpen={isContactModalOpen}
         onClose={() => setContactModalOpen(false)}
       />
+
     </>
   );
 }
