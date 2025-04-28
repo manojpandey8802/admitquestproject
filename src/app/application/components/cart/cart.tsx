@@ -12,6 +12,7 @@ import ProgramSelector from "@/app/colleges/components/programsSelector/ProgramS
 import { useState } from "react";
 import Toaster from "@/components/toaster/Toaster";
 import greenCheck from "../../../../../public/icons/greenCheck.svg";
+import CollegeLogo from "@/components/LogoErrorHandle";
 
 interface ProgramData {
   count: number;
@@ -30,8 +31,7 @@ const Cart = ({ onRemove, applicationsData, onProgramUpdate }: { onRemove: (appl
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [selectedApplication, setSelectedApplication] = useState<Application | null>(null);
   const [showToaster, setShowToaster] = useState<boolean>(false);
-
-console.log(selectedApplication)
+  
   const fetchInstitutePrograms = async (instituteId: number, courseId: number) => {
     try {
       const response = await getInstituteProgram(instituteId, courseId);
@@ -67,7 +67,12 @@ console.log(selectedApplication)
       {applicationsData.applications.map((application: Application) => (
       <div className={`${styles.cartDiv} ${application.status === "2" ? styles.removed : ""}`} key={application.id}>
         <div className={styles.imageWrapper}>
-          <Image src={application.institute.logo} alt="course image" width={32} height={32} />
+          <CollegeLogo
+            logo={application.institute.logo}
+            name={application.institute.name}
+            width={32}
+            height={32}
+          />
           <span onClick={() => onRemove(application.id)}>
             <Image src={removeIcon} alt="course image" width={20} height={20} />
             {application.status === "2" && (

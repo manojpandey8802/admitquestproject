@@ -6,7 +6,7 @@ const nextConfig = {
     includePaths: [path.join(__dirname, 'styles')],
   },
   images: {
-    domains: ['d8b3huk0hg8ab.cloudfront.net'],
+    domains: [process.env.NEXT_PUBLIC_CLOUDFRONT_BASE_URL],
   },
 }
 

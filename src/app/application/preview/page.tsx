@@ -4,7 +4,6 @@ import { useApplications } from "@/hooks/useApplications";
 import { useSession } from "next-auth/react";
 import BackButton from "@/components/BackButton/BackButton";
 import styles from "../applicationCart.module.scss";
-import Image from "next/image";
 import Summary from "../components/summary/Summary";
 import { createOrder as createOrderService, verifyPayment } from '@/api/services/payment';
 import RazorpayScript from '@/components/RazorpayScript';
@@ -12,6 +11,7 @@ import EditProfileForm from '@/components/AuthForm/EditProfileForm';
 import { useUser } from "@/context/UserContext";
 import { completeProfile } from "@/api/services/auth";
 import { useCourse } from "@/context/CourseContext";
+import CollegeLogo from '@/components/LogoErrorHandle';
 interface RazorpayResponse {
     razorpay_payment_id: string;
     razorpay_order_id: string;
@@ -273,7 +273,12 @@ interface RazorpayResponse {
                     <div className={styles.previewApplicationBody}>
                         {applicationsData?.applications.map((application) => (
                             <div className={styles.previewApplicationDiv} key={application.id}>
-                                <Image src={application.institute.logo} alt="arrow right" width={32} height={32} />
+                                <CollegeLogo
+                                logo={application.institute.logo}
+                                name={application.institute.display_name}
+                                width={32}
+                                height={32}
+                                />
                                 <p>{application.institute.display_name}</p>
                                 <span>{application.institute_program.institute_course_name}</span>
                             </div>

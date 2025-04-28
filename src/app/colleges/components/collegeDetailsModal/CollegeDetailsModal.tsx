@@ -15,6 +15,7 @@ import SignupOtpModal from "../../../../components/AuthForm/SignupOtpModal";
 import ClientRouteTracker from "../../../../app/ClientRouteTracker";
 import { orderDataFetched } from "../../../../api/services/auth";
 import { Order } from "@/ types/type";
+import CollegeLogo from "@/components/LogoErrorHandle";
 
 interface Application {
   instituteId: number;
@@ -228,12 +229,11 @@ const CollegeDetailsModal = ({
     return (
       <>
         <div className={styles.collegeBasicDetails}>
-          <Image
-            alt="College Logo"
-            src={data.logo}
+          <CollegeLogo
+            logo={data.logo}
+            name={data.name}
             width={64}
             height={64}
-            priority
           />
           <div className={styles.collegeNameLocation}>
             <p>{data.name}</p>
