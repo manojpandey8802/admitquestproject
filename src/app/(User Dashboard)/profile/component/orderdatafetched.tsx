@@ -5,6 +5,7 @@ import style from "../component/profile.module.scss";
 import { orderDataFetched } from "../../../../api/services/auth";
 import { Order } from "@/ types/type";
 import { usePathname } from 'next/navigation';
+import CollegeLogo from "@/components/LogoErrorHandle";
 
 
 
@@ -70,12 +71,11 @@ const pathname = usePathname();
               >
                 <div className={style.applicationprocesswrapper_mid_card}>
                   <div className={style.applicationprocesswrapper_mid_card_logo}>
-                    <Image
-                    src={app.institute?.logo || "/images/collegeDefaultLogo.svg"}
-                    alt="Institute Logo"
+                    <CollegeLogo
+                    logo={app.institute?.logo || "/images/collegeDefaultLogo.svg"}
+                    name={app.institute?.name}
                     width={50}
                     height={50}
-                    priority
                     />
                   </div>
 
