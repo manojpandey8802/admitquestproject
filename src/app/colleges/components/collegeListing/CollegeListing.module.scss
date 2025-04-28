@@ -254,8 +254,16 @@
             align-items: center;
             gap: 4px;
 
-            &.varified {
+            &.admitquest {
                 color: #FB283D;
+            }
+
+            &.portals {
+                color: #075983;
+            }
+
+            &.college {
+                color: #7D1D38;
             }
 
             &:last-child {
@@ -347,6 +355,18 @@
                 flex-wrap: wrap;
                 gap: 8px;
 
+                &.admitquest {
+                    color: #FB283D;
+                }
+
+                &.portals {
+                    color: #075983;
+                }
+
+                &.college {
+                    color: #7D1D38;
+                }
+
                 span {
                     @include mixins.font(12px, 600);
                     display: flex;
@@ -356,17 +376,17 @@
                     border-radius: 8px;
                     background: #FFEAEC;
 
-                    &.varifiedAdmitquest {
-                        color: #FB283D;
-                    }
+                    // &.varifiedAdmitquest {
+                    //     color: #FB283D;
+                    // }
 
-                    &.varifiedPortals {
-                        color: #075983;
-                    }
+                    // &.varifiedPortals {
+                    //     color: #075983;
+                    // }
 
-                    &.varifiedCollege {
-                        color: #7D1D38;
-                    }
+                    // &.college {
+                    //     color: #7D1D38;
+                    // }
                 }
             }
         }

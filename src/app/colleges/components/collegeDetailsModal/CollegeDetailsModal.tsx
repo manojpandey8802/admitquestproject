@@ -45,6 +45,48 @@ const ApplicationButton = ({
   </button>
 );
 
+const FeatureSection = ({ title, features, icons, featureType }: { 
+  title: string; 
+  features: string[]; 
+  icons: string[];
+  featureType: 'admitquest' | 'portals' | 'college';
+}) => {
+  if (features.length === 0) return null;
+  
+  return (
+    <div className={styles.collegeFeatureDiv}>
+      <p>
+        <Image
+          alt="Verified"
+          src={varifiedIcon}
+          width={12}
+          height={12}
+          priority
+        />
+        {title}
+      </p>
+
+      <div className={`${styles.featureTypesDiv} ${styles[featureType]}`}>
+        {features.map((feature, index) => (
+          console.log(feature),
+          <span
+            key={index}
+          >
+            <Image
+              alt="logo"
+              src={`/icons/features/${featureType}/${icons[index]}.svg`}
+              width={12}
+              height={12}
+              priority
+            />
+            {feature}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 const CollegeDetailsModal = ({
   instituteId,
   onClose,
@@ -65,6 +107,8 @@ const CollegeDetailsModal = ({
   const [orders, setOrders] = useState<Order[]>([]);
   const { data: session } = useSession();
   const token = session?.accessToken;
+
+  console.log(collegeCardData?.instituteFeatures)
 
   // Store applied colleges from orders in localStorage
   useEffect(() => {
@@ -269,11 +313,16 @@ const CollegeDetailsModal = ({
               <span
                 key={features.id}
                 className={`${styles.collegeListingDiv} ${
-                  features.certified_by === "admitquest"
-                    ? styles.varified
-                    : ""
+                  styles[features.certified_by]
                 }`}
               >
+              <Image
+                alt="More Details"
+                src={`/icons/features/${features.certified_by}/${features.feature.type}.svg`}
+                width={12}
+                height={10}
+                priority
+              />
                 {features.feature.name}
               </span>
             ))}
@@ -436,102 +485,24 @@ const CollegeDetailsModal = ({
               <h3>College Features</h3>
 
               <div className={styles.collegeFeatureWrapper}>
-                {collegeCardData.instituteFeatures.length > 0 && (
-                  <div className={styles.collegeFeatureDiv}>
-                    <p>
-                      <Image
-                        alt="Verified"
-                        src={varifiedIcon}
-                        width={12}
-                        height={12}
-                        priority
-                      />
-                      Verified by Admitquest
-                    </p>
-
-                    <div className={styles.featureTypesDiv}>
-                      {collegeCardData.features.admitquest.map(
-                        (features, index) => (
-                          <span
-                            key={index}
-                            className={styles.varifiedAdmitquest}
-                          >
-                            <Image
-                              alt="logo"
-                              src={varifiedIcon}
-                              width={12}
-                              height={12}
-                              priority
-                            />
-                            {features}
-                          </span>
-                        )
-                      )}
-                    </div>
-                  </div>
-                )}
-                {collegeCardData.features.portals.length > 0 && (
-                  <div className={styles.collegeFeatureDiv}>
-                    <p>
-                      <Image
-                        alt="Verified"
-                        src={varifiedIcon}
-                        width={12}
-                        height={12}
-                        priority
-                      />
-                      Verified by Portals
-                    </p>
-
-                    <div className={styles.featureTypesDiv}>
-                      {collegeCardData.features.portals.map(
-                        (features, index) => (
-                          <span key={index} className={styles.varifiedPortals}>
-                            <Image
-                              alt="logo"
-                              src={varifiedIcon}
-                              width={12}
-                              height={12}
-                              priority
-                            />
-                            {features}
-                          </span>
-                        )
-                      )}
-                    </div>
-                  </div>
-                )}
-                {collegeCardData.features.college.length > 0 && (
-                  <div className={styles.collegeFeatureDiv}>
-                    <p>
-                      <Image
-                        alt="Verified"
-                        src={varifiedIcon}
-                        width={12}
-                        height={12}
-                        priority
-                      />
-                      Verified by College
-                    </p>
-
-                    <div className={styles.featureTypesDiv}>
-                      {collegeCardData.features.college.map(
-                        (features, index) => (
-                          <span key={index} className={styles.varifiedPortals}>
-                            <Image
-                              alt="logo"
-                              src={varifiedIcon}
-                              width={12}
-                              height={12}
-                              priority
-                            />
-                            {features}
-                          </span>
-                        )
-                      )}
-                    </div>
-                  </div>
-                )}
+                <FeatureSection
+                  title="Verified by Admitquest"
+                  features={collegeCardData.features.admitquest}
+                  icons={collegeCardData.instituteFeatures.filter(feature => feature.certified_by === "admitquest").map(feature => feature.feature.type)}
+                  featureType="admitquest"
+                />
+                <FeatureSection
+                  title="Verified by Portals"
+                  features={collegeCardData.features.portals}
+                  icons={collegeCardData.instituteFeatures.filter(feature => feature.certified_by === "portals").map(feature => feature.feature.type)}
+                  featureType="portals"
+                />
+                <FeatureSection
+                  title="Verified by College"
+                  features={collegeCardData.features.college}
+                  icons={collegeCardData.instituteFeatures.filter(feature => feature.certified_by === "college").map(feature => feature.feature.type)}
+                  featureType="college"
+                />
               </div>
             </div>
           </div>
