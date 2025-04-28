@@ -1,7 +1,6 @@
 import styles from "./programSelector.module.scss";
 import Image from "next/image";
 import closeButtonIcon from "../../../../../public/icons/closeButton.svg";
-import collegeTempLogo from "../../../../../public/images/collegeTempLogo.png";
 import plusIcon from "../../../../../public/icons/plusIcon.svg";
 import { useState } from "react";
 import dynamic from "next/dynamic";
@@ -12,6 +11,7 @@ import { useSession } from "next-auth/react";
 import { useApplications } from "@/hooks/useApplications";
 import { updateInstituteProgram } from "@/api/services/updateInstituteProgram";
 import Link from "next/link";
+import CollegeLogo from "@/components/LogoErrorHandle";
 
 interface ProgramSelectorProps {
   isOpen: boolean;
@@ -117,12 +117,11 @@ const ProgramSelector = ({
           </button>
 
           <div className={styles.collegeNameLocation}>
-            <Image
-              src={instituteLogo || collegeTempLogo}
-              alt="college"
+            <CollegeLogo
+              logo={instituteLogo}
+              name={instituteName}
               width={64}
               height={64}
-              priority
             />
             <div>
               <p>{instituteName}</p>
