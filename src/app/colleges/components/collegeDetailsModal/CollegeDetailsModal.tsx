@@ -16,6 +16,8 @@ import ClientRouteTracker from "../../../../app/ClientRouteTracker";
 import { orderDataFetched } from "../../../../api/services/auth";
 import { Order } from "@/ types/type";
 import CollegeLogo from "@/components/LogoErrorHandle";
+import infoIcon from "../../../../../public/icons/couponInfo.svg";
+import Link from "next/link";
 
 interface Application {
   instituteId: number;
@@ -27,24 +29,75 @@ const ApplicationButton = ({
   icon, 
   text, 
   className, 
-  onClick 
+  onClick,
+  isApplied,
+  collegeName
 }: { 
   icon: string; 
   text: string; 
   className?: string; 
   onClick?: () => void;
-}) => (
-  <button className={className} onClick={onClick}>
-    <Image
-      alt="Application Button"
-      src={icon}
-      width={16}
-      height={16}
-      priority
-    />
-    {text}
-  </button>
-);
+  isApplied?: boolean;
+  collegeName?: string;
+}) => {
+  const [isAppliedModalOpen, setAppliedModalOpen] = useState(false);
+
+  const handleCloseAppliedModal = () => {
+    setAppliedModalOpen(false);
+  };
+
+  return (
+    <>
+      <div className={styles.applicationButtonWrapper}>
+        <button className={className} onClick={onClick}>
+          <Image
+            alt="Application Button"
+            src={icon}
+            width={16}
+            height={16}
+            priority
+          />
+          {text}
+        </button>
+        {isApplied && (
+          <span className={styles.appliedStatus}>
+            Already applied earlier
+            <Image
+              onClick={() => setAppliedModalOpen(true)}
+              src={infoIcon}
+              alt="Applied Successfully"
+              width={14}
+              height={14}
+            />
+          </span>
+        )}
+      </div>
+
+      {isAppliedModalOpen && (
+        <div id={styles.appliedStatusModal}>
+          <div className={styles.modalDiv}>
+            <button
+              className={styles.closeModalButton}
+              onClick={handleCloseAppliedModal}
+            >
+              <Image
+                src={closeButtonIcon}
+                alt="close"
+                width={20}
+                height={20}
+              />
+            </button>
+            <h3>Application Status</h3>
+            <span className={styles.appliedDate}>on 23rd Sept</span>
+            <p>You have already applied to <b>{collegeName}</b></p>
+            <p>To avoid duplicate submissions, please review your previous application before proceeding.</p>
+            <Link href="/colleges/applied-colleges">View application details</Link>
+          </div>
+        </div>
+      )}
+    </>
+  );
+};
 
 const CollegeDetailsModal = ({
   instituteId,
@@ -66,6 +119,8 @@ const CollegeDetailsModal = ({
   const [orders, setOrders] = useState<Order[]>([]);
   const { data: session } = useSession();
   const token = session?.accessToken;
+
+  console.log("ksmdksmkd", orders)
 
   // Store applied colleges from orders in localStorage
   useEffect(() => {
@@ -200,6 +255,8 @@ const CollegeDetailsModal = ({
           icon={rightCheckIcon} 
           text="Already Applied" 
           className={styles.addedSuccessfully} 
+          isApplied={true}
+          collegeName={collegeCardData?.name}
         />
       );
     }
@@ -377,7 +434,7 @@ const CollegeDetailsModal = ({
         savedMoney={courseSummary.total_amount - courseSummary.final_amount}
         buttonType="addApplication"
         applicationId={null}
-        instituteProgramId={null}
+        instituteProgramIds={null}
         onProgramUpdate={() => {}}
       />
     );
@@ -540,7 +597,7 @@ const CollegeDetailsModal = ({
           ></div>
         </>
       )}
-      <div className={styles.fadeLayer}></div>
+      <div className={styles.fadeLayer}></div>   
 
       {renderProgramSelector()}
 

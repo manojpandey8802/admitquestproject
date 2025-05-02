@@ -2,7 +2,7 @@ import fetchClient from '../utils/fetchClient';
 
 export const updateInstituteProgram = async (
   application_id: number,
-  institute_program_id: number,
+  institute_program_ids: number[],
   token: string
 ) => {
   try {
@@ -18,7 +18,7 @@ export const updateInstituteProgram = async (
       },
       body: JSON.stringify({
         application_id,
-        institute_program_id
+        institute_program_ids
       })
     };
 

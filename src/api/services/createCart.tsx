@@ -2,7 +2,7 @@ import fetchClient from '../utils/fetchClient';
 
 export const createCart = async (
   institute_course_summary_id: number, 
-  institute_program_id: number,
+  institute_program_ids: number[],
   token: string
 ) => {
   try {
@@ -18,7 +18,7 @@ export const createCart = async (
       },
       body: JSON.stringify({
         institute_course_summary_id,
-        institute_program_id
+        institute_program_ids
       })
     };
 
