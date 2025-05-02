@@ -8,6 +8,7 @@ import { Errorcross } from "@/constants/images";
 import Image from "next/image";
 import { ProfileData } from "../../ types/type";
 import style from "../AuthForm/signinUp.module.scss";
+import { formValidationSchema } from "../../types/validationschema"; // Import the schema
 
 interface CompleteProfileModalProps {
   profileData: ProfileData;
@@ -39,54 +40,56 @@ export default function CompleteProfileModal({
     setErrors((prev) => ({ ...prev, course: "" }));
     handleCloseModal();
   };
-  const validateField = (field: keyof typeof errors, value: string) => {
-    let error = "";
-
-    if (field === "fullName") {
-      if (/\d/.test(value)) {
-        error = "Full name must not contain numbers.";
-      }
-    }
-
-    if (field === "email") {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(value)) {
-        error = "Email format is invalid";
-      } else if (value.length > 255) {
-        error = "Email should not exceed 255 characters";
-      }
-    }
-
-    setErrors((prev) => ({ ...prev, [field]: error }));
+  const cleanedSelectedCourse = {
+    id: selectedCourse?.id,
+    name: selectedCourse?.name,
   };
 
+  const validateField = (field: keyof typeof errors, value: string) => {
+    const { error } = formValidationSchema.validate(
+      { [field]: value },
+      { abortEarly: false } 
+    );
+  
+    let errorMessage = "";
+  
+    if (error) {
+      const fieldError = error.details.find((detail) => detail.path[0] === field);
+      if (fieldError) {
+        errorMessage = fieldError.message;
+      }
+    }
+    setErrors((prev) => ({ ...prev, [field]: errorMessage }));
+  };
   const validateForm = () => {
-    const newErrors: typeof errors = {};
-
-    if (/\d/.test(fullName)) {
-      newErrors.fullName = "Full name must not contain numbers.";
+    const { error } = formValidationSchema.validate(
+      {
+        fullName,
+        email,
+        selectedCourse: cleanedSelectedCourse, 
+      },
+      { abortEarly: false }
+    );
+  
+    if (error) {
+ 
+      const newErrors: typeof errors = {};
+      error.details.forEach((detail) => {
+        let field = detail.path[0];
+        if (field === "selectedCourse") field = "course";
+        newErrors[field as keyof typeof errors] = detail.message;
+      });
+  
+      setErrors(newErrors);
+      return false;
     }
-
-    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-    if (!emailRegex.test(email)) {
-      newErrors.email = "Email format is invalid";
-    } else if (email.length > 255) {
-      newErrors.email = "Email should not exceed 255 characters";
-    }
-
-    if (!selectedCourse || selectedCourse.name === "Select course") {
-      newErrors.course = "Please select a valid course.";
-    }
-
-    setErrors(newErrors);
-
-    
-    return Object.keys(newErrors).length === 0;
+    setErrors({});
+    return true;
   };
 
   const handleFormSubmit = () => {
-    if (!validateForm()) return;
-
+    const isValid = validateForm();
+    if (!isValid) return;
     const updatedProfile: ProfileData = {
       fullName,
       email,
@@ -94,7 +97,6 @@ export default function CompleteProfileModal({
         id: selectedCourse?.id ?? 0,
       },
     };
-
     setProfileData(updatedProfile);
     setIsSubmitting(true);
   };

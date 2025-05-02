@@ -13,6 +13,7 @@ import BackButton from "@/components/BackButton/BackButton";
 import { completeProfile } from "@/api/services/auth";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import { formValidationSchema } from "../../types/validationschema"; // Import the schema
 
 
 export default function EditProfileForm({
@@ -42,9 +43,7 @@ export default function EditProfileForm({
 
 
   useEffect(() => {
-    console.log("Selected course ID:", selectedCourse?.id);
-    console.log("Initial course ID:", initialCourseIdRef.current);
-    console.log("Course changed:", selectedCourse?.id !== initialCourseIdRef.current);
+
     if (selectedCourse?.id && initialCourseIdRef.current === null) {
       initialCourseIdRef.current = selectedCourse.id;
     }
@@ -106,7 +105,6 @@ export default function EditProfileForm({
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
 
- 
   const handleCourseSelect = (course: Course) => {
     console.log("Selected Course:", course); // Log selected course for debugging
     setSelectedCourse(course); // Ensure this is updating correctly
@@ -117,52 +115,62 @@ export default function EditProfileForm({
   
 
   const validateField = (field: keyof typeof errors, value: string) => {
-    let error = "";
+    let fieldSchema;
   
     if (field === "fullName") {
-      if (!value.trim()) {
-        error = "Full name is required.";
-      } else if (/\d/.test(value)) {
-        error = "Full name must not contain numbers.";
+      fieldSchema = formValidationSchema.extract("fullName");
+    } else if (field === "email") {
+      fieldSchema = formValidationSchema.extract("email");
+    }
+  
+    let errorMessage = "";
+  
+    if (fieldSchema) {
+      const { error } = fieldSchema.validate(value);
+      if (error) {
+        errorMessage = error.message;
       }
     }
   
-    if (field === "email") {
-      if (!value.trim()) {
-        error = "Email is required.";
-      } else {
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(value)) {
-          error = "Email format is invalid.";
-        } else if (value.length > 255) {
-          error = "Email should not exceed 255 characters.";
-        }
-      }
-    }
-  
-    setErrors((prev) => ({ ...prev, [field]: error }));
+    setErrors((prev) => ({ ...prev, [field]: errorMessage }));
   };
+  
   
   const courseId = selectedCourse?.id;
-  const validateForm = () => {
-    const newErrors: typeof errors = {};
-
-    if (/\d/.test(fullName)) newErrors.fullName = "Full name must not contain numbers.";
-
-    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-    if (!emailRegex.test(email)) {
-      newErrors.email = "Email format is invalid";
-    } else if (email.length > 255) {
-      newErrors.email = "Email should not exceed 255 characters";
-    }
-
-    if (!selectedCourse?.id) {
-      newErrors.course = "Please select a course.";
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+ 
+  const cleanedSelectedCourse = {
+    id: selectedCourse?.id,
+    name: selectedCourse?.name,
   };
+ 
+  const validateForm = () => {
+    const { error } = formValidationSchema.validate(
+      {
+        fullName,
+        email,
+        selectedCourse: cleanedSelectedCourse, 
+      },
+      { abortEarly: false }
+    );
+  
+    if (error) {
+      console.log("Validation Errors:", error.details);
+  
+      const newErrors: typeof errors = {};
+      error.details.forEach((detail) => {
+        let field = detail.path[0];
+        if (field === "selectedCourse") field = "course"; // UI mapping
+        newErrors[field as keyof typeof errors] = detail.message;
+      });
+  
+      setErrors(newErrors);
+      return false;
+    }
+  
+    setErrors({});
+    return true;
+  };
+  
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -212,7 +220,6 @@ export default function EditProfileForm({
       setIsSubmitting(false);
     }
   };
-
   // const handleformCloseModal = () => {
   //   setIsModalOpen(false);
   //   sessionStorage.setItem('fromEditProfile', 'true'); // Flag set
