@@ -102,7 +102,7 @@
 
         .choosedProgram {
             @include mixins.font(12px, 500);
-            display: flex;
+            display: inline-grid;
             align-items: center;
             gap: 4px;
             color: #fff;

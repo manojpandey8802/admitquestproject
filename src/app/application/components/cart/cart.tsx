@@ -89,19 +89,22 @@ const Cart = ({ onRemove, applicationsData, onProgramUpdate }: { onRemove: (appl
             {application.institute.city_name.name}
           </p>
           <span>
-            
             ₹<del>{application.institute_course_summary.total_amount}</del> <br /> ₹{application.final_amount}
           </span>
         </div>
-        <span className={styles.choosedProgram} onClick={() => handleProgramClick(application)}>
-          {application.institute_program.institute_course_name}
-          <Image
+        <span className={styles.choosedProgram}>
+          {application.institutePrograms.map((program) => (
+            <p key={program.id}>{program.institute_course_name}</p>
+          ))}
+        </span>
+        <p onClick={() => handleProgramClick(application)}>View selection or Modify 
+        <Image
             src={arrowRightIcon}
             alt="course image"
             width={20}
             height={20}
           />
-        </span>
+        </p>
         {application.institute_course_summary.last_date_to_apply && (
         <span className={styles.lastDateToApply}>
           <Image
@@ -148,7 +151,7 @@ const Cart = ({ onRemove, applicationsData, onProgramUpdate }: { onRemove: (appl
         savedMoney={null}
         buttonType="updateProgram"
         applicationId={selectedApplication.id}
-        instituteProgramId={selectedApplication.institute_program.id}
+        instituteProgramIds={selectedApplication.institutePrograms.map((program) => program.id)}
         onProgramUpdate={onProgramUpdate}
       />
     )}

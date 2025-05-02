@@ -75,6 +75,11 @@ const AboutUs = () => {
             Together, let&apos;s turn your college dreams into reality.
 
         </p>
+
+        <h2>Office Operational Address</h2>
+        <p>
+           9th Floor, Tower-B, Unitech Cyber Park , Sector-39 , Gurgaon, Haryana, India, 122003
+        </p>
       </div>
     </>
   );

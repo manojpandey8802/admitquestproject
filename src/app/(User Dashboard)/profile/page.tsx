@@ -209,7 +209,11 @@ export default function ProfilePage() {
             <h4>Applications</h4>
             <span className={style.Progress}>In Progress</span>
           </div>
-          <OrderList setHasOrders={setHasOrders} />
+          <OrderList setHasOrders={setHasOrders} allApplications={false} />
+
+          <Link href="/profile/applications" className={style.applicationprocesswrapper_viewall}>View All Applications
+          <Image src="/icons/arrowright.svg" alt="Arrow" width={20} height={20} priority />
+          </Link>
         </div>
 
         <div className={style.ProfilecontrolWrapper}>
