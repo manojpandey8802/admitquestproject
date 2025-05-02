@@ -59,6 +59,7 @@ export default function RootLayout({
               <span className={styles.homeSpan}>
                 Scan this QR with your mobile device for better experience
               </span>
+              <p className="copyright">Copyright © 2025 SET EDUCATION TECHNOLOGY PRIVATE LIMITED All rights reserved</p>
             </div>
           </div>
 
