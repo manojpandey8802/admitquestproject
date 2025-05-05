@@ -1,6 +1,17 @@
 @use "../../../../styles/utils//mixins";
 
 
+.viewAllPrograms{
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #fff;
+  text-align: left;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
 
 .editmodal {
   transform: translateY(-100%) !important;
@@ -488,17 +499,45 @@
       border-radius: 16px;
       background: #2B2B2B;
 
+      .applicationStatus{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+
+        span{
+          @include mixins.font(12px, 400);
+          padding: 2px 8px;
+          border-radius: 12px;
+          background: rgba(255, 255, 255, 0.20);
+        }
+      }
+
       h4 {
         @include mixins.font(14px, 500);
         color: #fff;
         text-align: left;
       }
 
+      .applicationprocesswrapper_mid_card_text_program{
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+
+        p{
+          font-size: 10px !important;
+          font-weight: 400 !important;
+          color: #fff;
+        }
+
+        &.marginBottom{
+          margin-bottom: 12px;
+        }
+      }
+
       p {
-        border-radius: 12px;
         @include mixins.font(12px);
         color: #fff;
-        padding: 0px 0px 12px;
       }
 
       .applicationprocesswrapper_mid_card_wrap {
@@ -586,8 +625,22 @@
           @include mixins.font(12px, 400);
           border-radius: 12px;
           padding: 2px 8px;
-          background: #00BA88;
+          display: flex;
+          align-items: center;
+          gap: 4px;
           color: #fff;
+
+          &.paid{
+            background: #00BA88;
+          }
+
+          &.pending{
+            background: #F0720F;
+          }
+
+          &.failed{
+            background: #A71316;
+          }
         }
       }
 
@@ -596,7 +649,7 @@
         .paymentSummary_wrap{
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 4px;
         }
 
         .paymentSummary_wrap_item{
@@ -629,6 +682,7 @@
         align-items: center;
         justify-content: center;
         gap: 4px;
+        cursor: pointer;
 
         .rotatedArrow{
           transform: rotate(180deg);
@@ -691,4 +745,83 @@
     position: absolute;
     z-index: 999;
   }
+}
+
+
+#allAppliedProgramsModal{
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  @include mixins.modalDesign();
+
+
+  .modalDiv{
+    padding: 0;
+  }
+
+  .collegeNameLocation{
+    display: flex;
+    align-items: center;
+    padding: 16px;
+    gap: 12px;
+    background-color: #1C1C1C;
+    border-radius: 24px 24px 0 0;
+    p{
+        @include mixins.font(16px, 600);
+        color: #fff;
+    }
+    span{
+        @include mixins.font(12px, 400);
+        color: #C7C7C7;
+    }
+
+    img{
+        border-radius: 50%;
+    }
+}
+
+.programAndCourseWrap{
+  max-height: 400px;
+  overflow-y: scroll;
+  padding: 16px;
+  background: #111;
+  box-shadow: 0px -4px 16px 0px rgba(17, 17, 17, 0.30);
+}
+
+.choosenCourseName{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  p{
+      @include mixins.font(16px, 500);
+      color: #fff;
+  }
+
+  span{
+      display: flex;
+      align-items: center;
+      gap: 4px;
+
+      @include mixins.font(14px, 500);
+      color: #B6B6B6;
+      
+  }
+}
+
+.allProgramWrap{
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 8px;
+
+  p{
+    @include mixins.font(12px, 400);
+    color: #fff;
+  }
+}
+  
 }

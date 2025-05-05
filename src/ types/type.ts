@@ -86,6 +86,7 @@ export type Order = {
   id: number;
   order_no: string | null;
   cart: Cart;
+  status: string;
 };
 
 export type OrderDataResponse = {

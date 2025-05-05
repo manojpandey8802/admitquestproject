@@ -24,6 +24,11 @@ interface Application {
   courseId: number;
 }
 
+// Update the Order type to include updated_at
+interface OrderWithDate extends Order {
+  updated_at: string;
+}
+
 // Extracted components
 const ApplicationButton = ({ 
   icon, 
@@ -31,71 +36,73 @@ const ApplicationButton = ({
   className, 
   onClick,
   isApplied,
-  collegeName
+  onOpenAppliedModal
 }: { 
   icon: string; 
   text: string; 
   className?: string; 
   onClick?: () => void;
   isApplied?: boolean;
-  collegeName?: string;
+  onOpenAppliedModal?: () => void;
 }) => {
-  const [isAppliedModalOpen, setAppliedModalOpen] = useState(false);
-
-  const handleCloseAppliedModal = () => {
-    setAppliedModalOpen(false);
-  };
-
   return (
-    <>
-      <div className={styles.applicationButtonWrapper}>
-        <button className={className} onClick={onClick}>
+    <div className={styles.applicationButtonWrapper}>
+      <button className={className} onClick={onClick}>
+        <Image
+          alt="Application Button"
+          src={icon}
+          width={16}
+          height={16}
+          priority
+        />
+        {text}
+      </button>
+      {isApplied && (
+        <span className={styles.appliedStatus}>
+          Already applied earlier
           <Image
-            alt="Application Button"
-            src={icon}
-            width={16}
-            height={16}
-            priority
+            onClick={onOpenAppliedModal}
+            src={infoIcon}
+            alt="Applied Successfully"
+            width={14}
+            height={14}
           />
-          {text}
-        </button>
-        {isApplied && (
-          <span className={styles.appliedStatus}>
-            Already applied earlier
-            <Image
-              onClick={() => setAppliedModalOpen(true)}
-              src={infoIcon}
-              alt="Applied Successfully"
-              width={14}
-              height={14}
-            />
-          </span>
-        )}
-      </div>
-
-      {isAppliedModalOpen && (
-        <div id={styles.appliedStatusModal}>
-          <div className={styles.modalDiv}>
-            <button
-              className={styles.closeModalButton}
-              onClick={handleCloseAppliedModal}
-            >
-              <Image
-                src={closeButtonIcon}
-                alt="close"
-                width={20}
-                height={20}
-              />
-            </button>
-            <h3>Application Status</h3>
-            <span className={styles.appliedDate}>on 23rd Sept</span>
-            <p>You have already applied to <b>{collegeName}</b></p>
-            <p>To avoid duplicate submissions, please review your previous application before proceeding.</p>
-            <Link href="/colleges/applied-colleges">View application details</Link>
-          </div>
-        </div>
+        </span>
       )}
-    </>
+    </div>
+  );
+};
+
+const ApplicationStatusModalContent = ({
+  onClose,
+  collegeName,
+  appliedDate
+}: {
+  onClose: () => void;
+  collegeName: string;
+  appliedDate?: string;
+}) => {
+  return (
+    <div id={styles.appliedStatusModal}>
+      <div className={styles.modalDiv}>
+        <button
+          className={styles.closeModalButton}
+          onClick={onClose}
+        >
+          <Image
+            src={closeButtonIcon}
+            alt="close"
+            width={20}
+            height={20}
+          />
+        </button>
+        <h3>Application Status</h3>
+        <span className={styles.appliedDate}>on {appliedDate}</span>
+        <p>You have already applied to <b>{collegeName}</b></p>
+        <p>To avoid duplicate submissions, please review your previous application before proceeding.</p>
+        <Link href="/profile/applications">View application details</Link>
+      </div>
+    </div>
   );
 };
 
@@ -111,16 +118,21 @@ const CollegeDetailsModal = ({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isAppliedModalOpen, setAppliedModalOpen] = useState(false);
   const course = useCourse();
   const courseID = course.selectedCourse?.id;
   const { status } = useSession();
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
-  const [orders, setOrders] = useState<Order[]>([]);
+  const [orders, setOrders] = useState<OrderWithDate[]>([]);
   const { data: session } = useSession();
   const token = session?.accessToken;
 
-  console.log("ksmdksmkd", orders)
+  console.log("hello  aan", orders)
+
+  const handleCloseAppliedModal = () => {
+    setAppliedModalOpen(false);
+  };
 
   // Store applied colleges from orders in localStorage
   useEffect(() => {
@@ -245,18 +257,23 @@ const CollegeDetailsModal = ({
   const renderApplicationButton = () => {
     if (status !== "authenticated") {
       return (
-          <ApplicationButton onClick={handleOpenModal} icon={addApplicationIcon} text="Application Form" />
+        <ApplicationButton 
+          onClick={handleOpenModal} 
+          icon={addApplicationIcon} 
+          text="Application Form" 
+        />
       );
     }
 
     if (isAlreadyApplied) {
       return (
         <ApplicationButton 
-          icon={rightCheckIcon} 
-          text="Already Applied" 
-          className={styles.addedSuccessfully} 
+          icon={addApplicationIcon} 
           isApplied={true}
-          collegeName={collegeCardData?.name}
+          text="Application Form" 
+          onClick={() => setIsProgramModalOpen(true)} 
+      
+          onOpenAppliedModal={() => setAppliedModalOpen(true)}
         />
       );
     }
@@ -278,6 +295,26 @@ const CollegeDetailsModal = ({
         onClick={() => setIsProgramModalOpen(true)} 
       />
     );
+  };
+
+  const getAppliedDate = () => {
+    if (!orders.length || !instituteId || !courseID) return "23rd Sept";
+    
+    const relevantOrder = orders.find(order => 
+      order.cart?.applications?.some(app => 
+        app.institute_id === instituteId && app.course_id === courseID
+      )
+    );
+
+    if (relevantOrder?.updated_at) {
+      const date = new Date(relevantOrder.updated_at);
+      return date.toLocaleDateString('en-US', { 
+        day: 'numeric',
+        month: 'long'
+      });
+    }
+
+    return "23rd Sept";
   };
 
   if (!instituteId) return null;
@@ -607,6 +644,14 @@ const CollegeDetailsModal = ({
           step={1}
           isOpen={isModalOpen}
           onClose={handleCloseModal}
+        />
+      )}
+
+      {isAppliedModalOpen && (
+        <ApplicationStatusModalContent 
+          onClose={handleCloseAppliedModal}
+          collegeName={collegeCardData?.name || ""}
+          appliedDate={getAppliedDate()}
         />
       )}
 

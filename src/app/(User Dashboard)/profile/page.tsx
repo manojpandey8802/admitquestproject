@@ -207,7 +207,6 @@ export default function ProfilePage() {
         <div className={style.applicationprocesswrapper}>
           <div className={style.applicationprocesswrapper_heading}>
             <h4>Applications</h4>
-            <span className={style.Progress}>In Progress</span>
           </div>
           <OrderList setHasOrders={setHasOrders} allApplications={false} />
 

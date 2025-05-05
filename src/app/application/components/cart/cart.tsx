@@ -97,7 +97,7 @@ const Cart = ({ onRemove, applicationsData, onProgramUpdate }: { onRemove: (appl
             <p key={program.id}>{program.institute_course_name}</p>
           ))}
         </span>
-        <p onClick={() => handleProgramClick(application)}>View selection or Modify 
+        <p onClick={() => handleProgramClick(application)} className={styles.viewSelection}>View selection or Modify 
         <Image
             src={arrowRightIcon}
             alt="course image"
