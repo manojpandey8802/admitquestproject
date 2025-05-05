@@ -2,14 +2,8 @@
 @use "../../../../styles/utils/variables";
 
 #appliedStatusModal{
+    z-index: 11;
     @include mixins.modalDesign();
-    &{
-        position: fixed;
-        z-index: 11;
-        left: -13px;
-        right: -13px;
-        // bottom: -85px;
-    }
 
     .appliedDate{
         @include mixins.font(12px, 500);
@@ -29,8 +23,9 @@
     }
 
     a{
+        @include mixins.button(#fff, 8px 20px, variables.$gradientRed);
         width: -webkit-fill-available;
-    text-align: center;
+        text-align: center;
     }
 }
 

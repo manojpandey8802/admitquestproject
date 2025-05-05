@@ -280,7 +280,11 @@ interface RazorpayResponse {
                                 height={32}
                                 />
                                 <p>{application.institute.display_name}</p>
-                                <span>{application.institutePrograms.map((program) => program.institute_course_name).join(', ')}</span>
+                                <div className={styles.courseName}>
+                                {application.institutePrograms.map((program) =>
+                                <span key={program.id}> {program.institute_course_name}</span>
+                                )}
+                                </div>
                             </div>
                         ))}
                     </div>
