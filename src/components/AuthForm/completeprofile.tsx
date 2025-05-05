@@ -9,7 +9,6 @@ import Image from "next/image";
 import { ProfileData } from "../../ types/type";
 import style from "../AuthForm/signinUp.module.scss";
 import { formValidationSchema } from "../../types/validationschema"; // Import the schema
-
 interface CompleteProfileModalProps {
   profileData: ProfileData;
   setProfileData: React.Dispatch<React.SetStateAction<ProfileData>>;
@@ -29,17 +28,15 @@ export default function CompleteProfileModal({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
-  const [errors, setErrors] = useState<{ fullName?: string; email?: string; course?: string }>({});
-
+ const [errors, setErrors] = useState<{ fullName?: string; email?: string; course?: string }>({});
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
-
-
   const handleCourseSelect = (course: Course) => {
     setSelectedCourse(course);
     setErrors((prev) => ({ ...prev, course: "" }));
     handleCloseModal();
   };
+  
   const cleanedSelectedCourse = {
     id: selectedCourse?.id,
     name: selectedCourse?.name,
@@ -100,7 +97,6 @@ export default function CompleteProfileModal({
     setProfileData(updatedProfile);
     setIsSubmitting(true);
   };
-
   return (
     <>
       {/* Full Name Field */}
@@ -166,14 +162,13 @@ export default function CompleteProfileModal({
       </div>
 
       <button
-        type="submit"
+        type="button" // Change from submit to button
+        onClick={handleFormSubmit} // Call your validation+submit function
         className={style.verifyButton}
         disabled={loading || !fullName.trim() || !email.trim() || !selectedCourse}
-        onClick={handleFormSubmit}
       >
         {loading ? "Completing..." : "Complete my Profile"}
       </button>
-
 
       <SelectCoursePopup
           isOpen={isModalOpen}
