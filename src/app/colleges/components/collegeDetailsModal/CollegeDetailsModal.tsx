@@ -18,6 +18,7 @@ import { Order } from "@/ types/type";
 import CollegeLogo from "@/components/LogoErrorHandle";
 import infoIcon from "../../../../../public/icons/couponInfo.svg";
 import Link from "next/link";
+import { useSearchParams, useRouter } from "next/navigation";
 
 interface Application {
   instituteId: number;
@@ -107,9 +108,14 @@ const ApplicationStatusModalContent = ({
 };
 
 const CollegeDetailsModal = ({
-  instituteId,
+  instituteId: propInstituteId,
   onClose,
 }: CollegeDetailsModalProps) => {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const urlInstituteId = searchParams?.get('instituteid');
+  const instituteId = urlInstituteId ? parseInt(urlInstituteId) : propInstituteId;
+  
   const [collegeCardData, setCollegeCardData] = useState<collegeCardTypes | null>(null);
   const [isFeatureModalOpen, setIsFeatureModalOpen] = useState(false);
   const [isProgramModalOpen, setIsProgramModalOpen] = useState(false);
@@ -317,6 +323,18 @@ const CollegeDetailsModal = ({
     return "23rd Sept";
   };
 
+  const handleClose = () => {
+    if (urlInstituteId) {
+      // If opened via URL, remove the parameter and stay on the same page
+      const newUrl = new URL(window.location.href);
+      newUrl.searchParams.delete('instituteid');
+      router.replace(newUrl.pathname + newUrl.search);
+    } else {
+      // If opened via props, use the original onClose
+      onClose();
+    }
+  };
+
   if (!instituteId) return null;
 
   const renderCollegeDetails = (data: collegeCardTypes) => {
@@ -481,7 +499,7 @@ const CollegeDetailsModal = ({
     <>
       <div id={styles.collegeDetailsModalWrapper}>
         <div className={styles.collegeDetailsModalDiv}>
-          <button onClick={onClose} className={styles.closeButton}>
+          <button onClick={handleClose} className={styles.closeButton}>
             <Image alt="Close" src={closeButtonIcon} width={24} height={24} />
           </button>
 
