@@ -51,7 +51,7 @@
 
     .findButton {
         @include mixins.button();
-        margin: 32px 0 52px 0;
+        margin: 32px 0 32px 0;
     }
 
     .alreadyRegister {
@@ -92,5 +92,17 @@
         100% {
             top: 0px
         }
+    }
+}
+
+.copyrightMobile{
+    
+    font-size: 12px !important;
+    font-weight: 400 !important;
+    color: #acacac !important;
+    text-align: center !important;
+    margin-top: 16px !important;
+    @include mixins.desktop{
+        display: none;
     }
 }

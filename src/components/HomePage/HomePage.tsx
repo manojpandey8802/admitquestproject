@@ -69,7 +69,10 @@ const HomePage = () => {
             onClose={handleCloseModal}
           />
         )}
+      <p className={styles.copyrightMobile}>Copyright © 2025 SET EDUCATION TECHNOLOGY PRIVATE LIMITED All rights reserved</p>
+
       </div>
+
     </div>
   );
 };
