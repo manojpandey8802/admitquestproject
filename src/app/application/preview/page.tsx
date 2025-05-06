@@ -194,8 +194,6 @@ interface RazorpayResponse {
                 order_id: order.id,
                 receipt: order.receipt,
                 handler: function (response: RazorpayResponse) {
-                    console.log("Raw Razorpay Payment Response:", response);
-
                     const razorpayPaymentId = response.razorpay_payment_id;
                     const razorpayOrderId = order.id;
                     const razorpaySignature = response.razorpay_signature;
@@ -280,7 +278,11 @@ interface RazorpayResponse {
                                 height={32}
                                 />
                                 <p>{application.institute.display_name}</p>
-                                <span>{application.institute_program.institute_course_name}</span>
+                                <div className={styles.courseName}>
+                                {application.institutePrograms.map((program) =>
+                                <span key={program.id}> {program.institute_course_name}</span>
+                                )}
+                                </div>
                             </div>
                         ))}
                     </div>

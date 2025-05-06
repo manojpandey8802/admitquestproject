@@ -43,7 +43,6 @@ export default function EditProfileForm({
 
 
   useEffect(() => {
-
     if (selectedCourse?.id && initialCourseIdRef.current === null) {
       initialCourseIdRef.current = selectedCourse.id;
     }

@@ -59,9 +59,10 @@ export type Application = {
     id: string;
     institute_id: number;
     course_id : number;
-    institute_program: {
+    institutePrograms: {
+      id: number;
       institute_course_name: string;
-    };
+    }[];
     institute: {
       name: string;
       city_name: { name: string };
@@ -75,12 +76,20 @@ export type Application = {
 
 export type Cart = {
   applications: Application[];
+  final_amount: number;
+  discount_amount: number;
+  platform_fees: string;
+  platform_fees_discount: string;
+  total_amount: number;
+  application_discount_amount: number;
 };
 
 export type Order = {
   id: number;
   order_no: string | null;
+  amount: number;
   cart: Cart;
+  status: string;
 };
 
 export type OrderDataResponse = {
