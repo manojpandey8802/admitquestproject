@@ -28,6 +28,8 @@ const OrderList = ({
   const [appliedModalOpen, setAppliedModalOpen] = useState(false);
   const [selectedAppId, setSelectedAppId] = useState<string | null>(null);
 
+  console.log(orders)
+
   const togglePaymentSummary = (orderId: string) => {
     setExpandedOrders((prev) => {
       const newSet = new Set(prev);
@@ -237,7 +239,7 @@ const OrderList = ({
 
               <div className={style.totalAmountDiv}>
                 <p className={style.paymentAmount}>
-                  Payment Amount: <strong>₹{order.cart.final_amount}</strong>
+                  Payment Amount: <strong>₹{order.amount}</strong>
                 </p>
 
                 {order.status === "2" && (
@@ -266,7 +268,7 @@ const OrderList = ({
                         </div>
                         <div className={style.paymentSummary_wrap_item}>
                           <p>Discount</p>
-                          <span>₹{order.cart.discount_amount}</span>
+                          <span>₹{order.cart.application_discount_amount}</span>
                         </div>
                         <div className={style.paymentSummary_wrap_item}>
                           <p>Platform Fees</p>
@@ -277,7 +279,7 @@ const OrderList = ({
                             <strong>Paid</strong>
                           </p>
                           <span>
-                            <strong>₹{order.cart.final_amount} </strong>
+                            <strong>₹{order.amount} </strong>
                           </span>
                         </div>
                       </div>

@@ -80,11 +80,13 @@ export type Cart = {
   discount_amount: number;
   platform_fees: number;
   total_amount: number;
+  application_discount_amount: number;
 };
 
 export type Order = {
   id: number;
   order_no: string | null;
+  amount: number;
   cart: Cart;
   status: string;
 };
