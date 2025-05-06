@@ -450,8 +450,6 @@
   padding-top: 40px;
 
   &.applicationprocesswrapperAll{
-    height: 70vh;
-  overflow-x: scroll;
     padding: 16px;
   }
 
@@ -755,8 +753,10 @@
 
 
 #allAppliedProgramsModal{
-  position: fixed;
   @include mixins.modalDesign();
+  &{
+  position: fixed;
+  }
 
   @include mixins.desktop{
     position: absolute;
