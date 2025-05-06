@@ -42,9 +42,6 @@ export default function EditProfileForm({
 
 
   useEffect(() => {
-    console.log("Selected course ID:", selectedCourse?.id);
-    console.log("Initial course ID:", initialCourseIdRef.current);
-    console.log("Course changed:", selectedCourse?.id !== initialCourseIdRef.current);
     if (selectedCourse?.id && initialCourseIdRef.current === null) {
       initialCourseIdRef.current = selectedCourse.id;
     }

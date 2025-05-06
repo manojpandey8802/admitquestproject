@@ -134,7 +134,6 @@ const CollegeDetailsModal = ({
   const { data: session } = useSession();
   const token = session?.accessToken;
 
-  console.log("hello  aan", orders)
 
   const handleCloseAppliedModal = () => {
     setAppliedModalOpen(false);
@@ -271,6 +270,20 @@ const CollegeDetailsModal = ({
       );
     }
 
+    // If already applied and added to form
+    if (isAlreadyApplied && isApplicationAdded) {
+      return (
+        <ApplicationButton 
+          icon={rightCheckIcon} 
+          text="Added to Form" 
+          className={styles.addedSuccessfully} 
+          isApplied={true}
+          onOpenAppliedModal={() => setAppliedModalOpen(true)}
+        />
+      );
+    }
+
+    // If already applied but not added to form
     if (isAlreadyApplied) {
       return (
         <ApplicationButton 
@@ -278,12 +291,12 @@ const CollegeDetailsModal = ({
           isApplied={true}
           text="Application Form" 
           onClick={() => setIsProgramModalOpen(true)} 
-      
           onOpenAppliedModal={() => setAppliedModalOpen(true)}
         />
       );
     }
 
+    // If just added to form
     if (isApplicationAdded) {
       return (
         <ApplicationButton 
@@ -294,6 +307,7 @@ const CollegeDetailsModal = ({
       );
     }
 
+    // Default case - not applied and not added
     return (
       <ApplicationButton 
         icon={addApplicationIcon} 
