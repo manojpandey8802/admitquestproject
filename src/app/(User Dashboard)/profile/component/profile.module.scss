@@ -450,6 +450,8 @@
   padding-top: 40px;
 
   &.applicationprocesswrapperAll{
+    height: 70vh;
+  overflow-x: scroll;
     padding: 16px;
   }
 
@@ -498,6 +500,10 @@
       gap: 12px;
       border-radius: 16px;
       background: #2B2B2B;
+
+      @include mixins.desktop{
+        position: relative;
+      }
 
       .applicationStatus{
         display: flex;
@@ -750,11 +756,11 @@
 
 #allAppliedProgramsModal{
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
   @include mixins.modalDesign();
 
+  @include mixins.desktop{
+    position: absolute;
+  }
 
   .modalDiv{
     padding: 0;

@@ -106,7 +106,6 @@ const OrderList = ({
 
               {order.cart?.applications?.map(
                 (app) => (
-                  console.log(app),
                   (
                     <div
                       key={app.id}

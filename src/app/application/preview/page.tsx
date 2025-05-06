@@ -194,8 +194,6 @@ interface RazorpayResponse {
                 order_id: order.id,
                 receipt: order.receipt,
                 handler: function (response: RazorpayResponse) {
-                    console.log("Raw Razorpay Payment Response:", response);
-
                     const razorpayPaymentId = response.razorpay_payment_id;
                     const razorpayOrderId = order.id;
                     const razorpaySignature = response.razorpay_signature;
