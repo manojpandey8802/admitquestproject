@@ -38,8 +38,16 @@
 .topHeader {
   @include mixins.topHeader();
 
+  &{
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
   img {
     z-index: 1;
+  }
+  span{
+    color: #fff;
   }
 }
 
