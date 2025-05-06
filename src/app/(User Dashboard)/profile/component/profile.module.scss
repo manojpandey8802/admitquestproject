@@ -38,7 +38,7 @@
 .topHeader {
   @include mixins.topHeader();
 
-  &{
+  &#allApplications{
     justify-content: flex-start;
     gap: 12px;
   }
@@ -449,9 +449,12 @@
 
 // application process
 
-.applicationprocessuserwrapper {
+.applicationprocessuserwrapper{
   height: 450px;
   overflow-x: scroll;
+  @media (min-width: 320px) and (max-width: 400px) {
+    height: 260px;
+  }
 }
 
 .applicationprocesswrapper {

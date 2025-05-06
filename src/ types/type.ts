@@ -78,7 +78,8 @@ export type Cart = {
   applications: Application[];
   final_amount: number;
   discount_amount: number;
-  platform_fees: number;
+  platform_fees: string;
+  platform_fees_discount: string;
   total_amount: number;
   application_discount_amount: number;
 };

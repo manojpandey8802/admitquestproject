@@ -9,7 +9,7 @@ const Applications = () => {
 
   return (
     <>
-      <div className={style.topHeader}>
+      <div className={style.topHeader} id={style.allApplications}>
         <BackButton />
         <span>Applications</span>
       </div>
