@@ -272,7 +272,18 @@ const OrderList = ({
                         </div>
                         <div className={style.paymentSummary_wrap_item}>
                           <p>Platform Fees</p>
-                          <span>₹{order.cart.platform_fees}</span>
+                          <span>
+                          {order.cart.platform_fees === order.cart.platform_fees_discount ? (
+                            <>
+                            <del>₹{order.cart.platform_fees}</del> Free
+                            </>
+                        ): (
+                            <>
+                            ₹{order.cart.platform_fees} 
+                            </>
+                        )}
+                            
+                            </span>
                         </div>
                         <div className={style.paymentSummary_wrap_item}>
                           <p>
