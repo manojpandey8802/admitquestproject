@@ -432,7 +432,7 @@ const CollegeDetailsModal = ({
 
         {data.instituteFeatures.length > 0 && (
           <div className={styles.collegeFeatureDetails}>
-            {data.instituteFeatures.map((features) => (
+            {data.instituteFeatures.slice(0, 6).map((features) => (
               <span
                 key={features.id}
                 className={`${styles.collegeListingDiv} ${
@@ -449,10 +449,10 @@ const CollegeDetailsModal = ({
                 {features.feature.name}
               </span>
             ))}
-            <span className={styles.varified} onClick={handleFeatureModal}>
-              More
+            <span className={styles.moreInfo} onClick={handleFeatureModal}>
+              More..
             </span>
-            <span onClick={handleFeatureModal}>
+            {/* <span onClick={handleFeatureModal}>
               <Image
                 alt="More Details"
                 src={moreDetailsIcon}
@@ -460,7 +460,7 @@ const CollegeDetailsModal = ({
                 height={18}
                 priority
               />
-            </span>
+            </span> */}
           </div>
         )}
 
