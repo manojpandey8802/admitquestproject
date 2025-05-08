@@ -21,7 +21,6 @@ import ClientRouteTracker from "../../../app/ClientRouteTracker"
 
 export default function ProfilePage() {
 
-  console.log("profilepagecalll")
   const { user, fetchUser } = useUser();
 
   const { data: session } = useSession();
@@ -207,9 +206,12 @@ export default function ProfilePage() {
         <div className={style.applicationprocesswrapper}>
           <div className={style.applicationprocesswrapper_heading}>
             <h4>Applications</h4>
-            <span className={style.Progress}>In Progress</span>
           </div>
-          <OrderList setHasOrders={setHasOrders} />
+          <OrderList setHasOrders={setHasOrders} allApplications={false} />
+
+          <Link href="/profile/applications" className={style.applicationprocesswrapper_viewall}>View All Applications
+          <Image src="/icons/arrowright.svg" alt="Arrow" width={20} height={20} priority />
+          </Link>
         </div>
 
         <div className={style.ProfilecontrolWrapper}>

@@ -1,7 +1,6 @@
 import styles from "./programSelector.module.scss";
 import Image from "next/image";
 import closeButtonIcon from "../../../../../public/icons/closeButton.svg";
-import collegeTempLogo from "../../../../../public/images/collegeTempLogo.png";
 import plusIcon from "../../../../../public/icons/plusIcon.svg";
 import { useState } from "react";
 import dynamic from "next/dynamic";
@@ -12,6 +11,7 @@ import { useSession } from "next-auth/react";
 import { useApplications } from "@/hooks/useApplications";
 import { updateInstituteProgram } from "@/api/services/updateInstituteProgram";
 import Link from "next/link";
+import CollegeLogo from "@/components/LogoErrorHandle";
 
 interface ProgramSelectorProps {
   isOpen: boolean;
@@ -36,7 +36,7 @@ interface ProgramSelectorProps {
   savedMoney: number | null;
   buttonType: "addApplication" | "updateProgram";
   applicationId: number | null;
-  instituteProgramId: number | null;
+  instituteProgramIds: number[] | null;
   onProgramUpdate: () => void;
 }
 
@@ -53,10 +53,10 @@ const ProgramSelector = ({
   savedMoney,
   buttonType,
   applicationId,  
-  instituteProgramId,
+  instituteProgramIds,
   onProgramUpdate,
 }: ProgramSelectorProps) => {
-  const [selectedProgram, setSelectedProgram] = useState<number | null>(instituteProgramId);
+  const [selectedPrograms, setSelectedPrograms] = useState<number[]>(instituteProgramIds || []);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const { data: session } = useSession();
   const { refetch } = useApplications(session?.accessToken || "");
@@ -64,15 +64,24 @@ const ProgramSelector = ({
   if (!isOpen) return null;
 
   const handleProgramSelect = (programId: number) => {
-    setSelectedProgram(programId);
+    setSelectedPrograms(prev => {
+      if (prev.includes(programId)) {
+        return prev.filter(id => id !== programId);
+      } else {
+        return [...prev, programId];
+      }
+    });
   };
 
+  console.log("ndkdndk", selectedPrograms)
+
   const handleUpdateInstituteProgram = async () => {
-    if (selectedProgram && session?.accessToken && applicationId !== null) {
+    if (selectedPrograms.length > 0 && session?.accessToken && applicationId !== null) {
+      console.log("selectedPrograms", selectedPrograms)
+
       try {
-        const response = await updateInstituteProgram(applicationId, selectedProgram, session.accessToken);
+        const response = await updateInstituteProgram(applicationId, selectedPrograms, session.accessToken);
         if (response) {
-          // window.location.reload();
           refetch();
           onClose(true);
           onProgramUpdate();
@@ -84,14 +93,13 @@ const ProgramSelector = ({
   };
 
   const handleConfirm = async () => {
-    if (selectedProgram && session?.accessToken) {
+    if (selectedPrograms.length > 0 && session?.accessToken) {
       try {
-        const response = await createCart(instituteCourseSummaryId, selectedProgram, session.accessToken);
+        const response = await createCart(instituteCourseSummaryId, selectedPrograms, session.accessToken);
         if (response) {
           localStorage.setItem('totalSavedMoney', JSON.stringify(response.data.cart.total_discount_amount));
           setShowSuccessModal(true);
           refetch();
-          // Auto close after 3 seconds
           setTimeout(() => {
             setShowSuccessModal(false);
             onClose(true);
@@ -117,12 +125,11 @@ const ProgramSelector = ({
           </button>
 
           <div className={styles.collegeNameLocation}>
-            <Image
-              src={instituteLogo || collegeTempLogo}
-              alt="college"
+            <CollegeLogo
+              logo={instituteLogo}
+              name={instituteName}
               width={64}
               height={64}
-              priority
             />
             <div>
               <p>{instituteName}</p>
@@ -146,15 +153,20 @@ const ProgramSelector = ({
 
             <div className={styles.programsList}>
               {courses.list.map((course, index) => (
+                // console.log("course", course),
                 <div className={styles.programItem} key={index}>
                   <label htmlFor={`programName-${index}`}>{course.name || course.institute_course_name}</label>
                   <input
-                    type="radio"
+                    type="checkbox"
                     name="programName"
                     id={`programName-${index}`}
-                    value={ buttonType === "addApplication" ? course.institute_program_id : course.id }
-                    onChange={() => handleProgramSelect(course.institute_program_id || course.id)}
-                    checked={(buttonType === "addApplication" ? course.institute_program_id : course.id) === selectedProgram}
+                    // value={buttonType === "addApplication" ? course.program_id : course.program_id}
+                    // onChange={() => handleProgramSelect(buttonType === "addApplication" ? course.program_id : course.program_id)}
+                    // checked={selectedPrograms.includes(buttonType === "addApplication" ? course.program_id : course.program_id)}
+
+                    value={buttonType === "addApplication" ? course.institute_program_id : course.id}
+                    onChange={() => handleProgramSelect(buttonType === "addApplication" ? course.institute_program_id : course.id)}
+                    checked={selectedPrograms.includes(buttonType === "addApplication" ? course.institute_program_id : course.id)}
                   />
                 </div>
               ))}
@@ -165,7 +177,7 @@ const ProgramSelector = ({
             {buttonType === "addApplication" ? (
               <button 
                 className={styles.nextButton}
-                disabled={selectedProgram === null}
+                disabled={selectedPrograms.length === 0}
                 onClick={handleConfirm}
               >
                 <Image
@@ -180,7 +192,7 @@ const ProgramSelector = ({
             ) : (
               <button 
                 className={styles.nextButton}
-                disabled={selectedProgram === null}
+                disabled={selectedPrograms.length === 0}
                 onClick={handleUpdateInstituteProgram}
               >
                 <p>Update my program</p>

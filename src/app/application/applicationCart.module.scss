@@ -86,7 +86,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 16px;
-            margin: 16px 0;
+            margin-top: 16px;
 
             p {
                 @include mixins.font(14px, 500);
@@ -101,8 +101,8 @@
         }
 
         .choosedProgram {
-            @include mixins.font(12px, 500);
-            display: flex;
+            @include mixins.font(10px, 400);
+            display: inline-grid;
             align-items: center;
             gap: 4px;
             color: #fff;
@@ -139,6 +139,16 @@
             .lastDateArrow {
                 fill: #7D1D38;
             }
+        }
+
+        .viewSelection{
+            @include mixins.font(12px, 500);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: #fff;
+            cursor: pointer;
+            margin-top: 8px;
         }
     }
 }
@@ -418,9 +428,16 @@
             border-radius: 50%;
         }
 
-        span{
-            @include mixins.font(12px, 700);
-            color: #fff;
+        .courseName{
+            display: flex;
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 4px;
+
+            span{
+                @include mixins.font(10px, 400);
+                color: #fff;
+            }
         }
         
     }

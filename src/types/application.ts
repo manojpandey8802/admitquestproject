@@ -74,7 +74,7 @@ export interface Application {
     };
     institute_course_summary_id: number;
     institute_id: number;
-    institute_program: {
+    institutePrograms: [{
         id: number;
         course_id: number;
         program_id: number;
@@ -82,7 +82,8 @@ export interface Application {
         institute_course_name: string;
         created_at: string;
         updated_at: string;
-    };
+        institute_program_id: number;
+    }];
     institute_program_id: number;
     payable_amount: string;
     status: string;

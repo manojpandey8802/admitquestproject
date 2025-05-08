@@ -15,10 +15,19 @@ import SignupOtpModal from "../../../../components/AuthForm/SignupOtpModal";
 import ClientRouteTracker from "../../../../app/ClientRouteTracker";
 import { orderDataFetched } from "../../../../api/services/auth";
 import { Order } from "@/ types/type";
+import CollegeLogo from "@/components/LogoErrorHandle";
+import infoIcon from "../../../../../public/icons/couponInfo.svg";
+import Link from "next/link";
+import { useSearchParams, useRouter } from "next/navigation";
 
 interface Application {
   instituteId: number;
   courseId: number;
+}
+
+// Update the Order type to include updated_at
+interface OrderWithDate extends Order {
+  updated_at: string;
 }
 
 // Extracted components
@@ -26,24 +35,77 @@ const ApplicationButton = ({
   icon, 
   text, 
   className, 
-  onClick 
+  onClick,
+  isApplied,
+  onOpenAppliedModal
 }: { 
   icon: string; 
   text: string; 
   className?: string; 
   onClick?: () => void;
-}) => (
-  <button className={className} onClick={onClick}>
-    <Image
-      alt="Application Button"
-      src={icon}
-      width={16}
-      height={16}
-      priority
-    />
-    {text}
-  </button>
-);
+  isApplied?: boolean;
+  onOpenAppliedModal?: () => void;
+}) => {
+  return (
+    <div className={styles.applicationButtonWrapper}>
+      <button className={className} onClick={onClick}>
+        <Image
+          alt="Application Button"
+          src={icon}
+          width={16}
+          height={16}
+          priority
+        />
+        {text}
+      </button>
+      {isApplied && (
+        <span className={styles.appliedStatus}>
+          Already applied earlier
+          <Image
+            onClick={onOpenAppliedModal}
+            src={infoIcon}
+            alt="Applied Successfully"
+            width={14}
+            height={14}
+          />
+        </span>
+      )}
+    </div>
+  );
+};
+
+const ApplicationStatusModalContent = ({
+  onClose,
+  collegeName,
+  appliedDate
+}: {
+  onClose: () => void;
+  collegeName: string;
+  appliedDate?: string;
+}) => {
+  return (
+    <div id={styles.appliedStatusModal}>
+      <div className={styles.modalDiv}>
+        <button
+          className={styles.closeModalButton}
+          onClick={onClose}
+        >
+          <Image
+            src={closeButtonIcon}
+            alt="close"
+            width={20}
+            height={20}
+          />
+        </button>
+        <h3>Application Status</h3>
+        <span className={styles.appliedDate}>on {appliedDate}</span>
+        <p>You have already applied to <b>{collegeName}</b></p>
+        <p>To avoid duplicate submissions, please review your previous application before proceeding.</p>
+        <Link href="/profile/applications">View application details</Link>
+      </div>
+    </div>
+  );
+};
 
 const FeatureSection = ({ title, features, icons, featureType }: { 
   title: string; 
@@ -88,9 +150,14 @@ const FeatureSection = ({ title, features, icons, featureType }: {
 };
 
 const CollegeDetailsModal = ({
-  instituteId,
+  instituteId: propInstituteId,
   onClose,
 }: CollegeDetailsModalProps) => {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const urlInstituteId = searchParams?.get('instituteid');
+  const instituteId = urlInstituteId ? parseInt(urlInstituteId) : propInstituteId;
+  
   const [collegeCardData, setCollegeCardData] = useState<collegeCardTypes | null>(null);
   const [isFeatureModalOpen, setIsFeatureModalOpen] = useState(false);
   const [isProgramModalOpen, setIsProgramModalOpen] = useState(false);
@@ -99,16 +166,19 @@ const CollegeDetailsModal = ({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isAppliedModalOpen, setAppliedModalOpen] = useState(false);
   const course = useCourse();
   const courseID = course.selectedCourse?.id;
   const { status } = useSession();
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
-  const [orders, setOrders] = useState<Order[]>([]);
+  const [orders, setOrders] = useState<OrderWithDate[]>([]);
   const { data: session } = useSession();
   const token = session?.accessToken;
 
-  console.log(collegeCardData?.instituteFeatures)
+  const handleCloseAppliedModal = () => {
+    setAppliedModalOpen(false);
+  };
 
   // Store applied colleges from orders in localStorage
   useEffect(() => {
@@ -233,20 +303,41 @@ const CollegeDetailsModal = ({
   const renderApplicationButton = () => {
     if (status !== "authenticated") {
       return (
-          <ApplicationButton onClick={handleOpenModal} icon={addApplicationIcon} text="Application Form" />
-      );
-    }
-
-    if (isAlreadyApplied) {
-      return (
         <ApplicationButton 
-          icon={rightCheckIcon} 
-          text="Already Applied" 
-          className={styles.addedSuccessfully} 
+          onClick={handleOpenModal} 
+          icon={addApplicationIcon} 
+          text="Application Form" 
         />
       );
     }
 
+    // If already applied and added to form
+    if (isAlreadyApplied && isApplicationAdded) {
+      return (
+        <ApplicationButton 
+          icon={rightCheckIcon} 
+          text="Added to Form" 
+          className={styles.addedSuccessfully} 
+          isApplied={true}
+          onOpenAppliedModal={() => setAppliedModalOpen(true)}
+        />
+      );
+    }
+
+    // If already applied but not added to form
+    if (isAlreadyApplied) {
+      return (
+        <ApplicationButton 
+          icon={addApplicationIcon} 
+          isApplied={true}
+          text="Application Form" 
+          onClick={() => setIsProgramModalOpen(true)} 
+          onOpenAppliedModal={() => setAppliedModalOpen(true)}
+        />
+      );
+    }
+
+    // If just added to form
     if (isApplicationAdded) {
       return (
         <ApplicationButton 
@@ -257,6 +348,7 @@ const CollegeDetailsModal = ({
       );
     }
 
+    // Default case - not applied and not added
     return (
       <ApplicationButton 
         icon={addApplicationIcon} 
@@ -266,18 +358,49 @@ const CollegeDetailsModal = ({
     );
   };
 
+  const getAppliedDate = () => {
+    if (!orders.length || !instituteId || !courseID) return "23rd Sept";
+    
+    const relevantOrder = orders.find(order => 
+      order.cart?.applications?.some(app => 
+        app.institute_id === instituteId && app.course_id === courseID
+      )
+    );
+
+    if (relevantOrder?.updated_at) {
+      const date = new Date(relevantOrder.updated_at);
+      return date.toLocaleDateString('en-US', { 
+        day: 'numeric',
+        month: 'long'
+      });
+    }
+
+    return "23rd Sept";
+  };
+
+  const handleClose = () => {
+    if (urlInstituteId) {
+      // If opened via URL, remove the parameter and stay on the same page
+      const newUrl = new URL(window.location.href);
+      newUrl.searchParams.delete('instituteid');
+      router.replace(newUrl.pathname + newUrl.search);
+    } else {
+      // If opened via props, use the original onClose
+      onClose();
+    }
+  };
+
   if (!instituteId) return null;
 
   const renderCollegeDetails = (data: collegeCardTypes) => {
     return (
       <>
         <div className={styles.collegeBasicDetails}>
-          <Image
-            alt="College Logo"
-            src={data.logo}
+          <CollegeLogo
+            logo={data.logo}
+            name={data.name}
             width={64}
             height={64}
-            priority
           />
           <div className={styles.collegeNameLocation}>
             <p>{data.name}</p>
@@ -426,7 +549,7 @@ const CollegeDetailsModal = ({
         savedMoney={courseSummary.total_amount - courseSummary.final_amount}
         buttonType="addApplication"
         applicationId={null}
-        instituteProgramId={null}
+        instituteProgramIds={null}
         onProgramUpdate={() => {}}
       />
     );
@@ -436,7 +559,7 @@ const CollegeDetailsModal = ({
     <>
       <div id={styles.collegeDetailsModalWrapper}>
         <div className={styles.collegeDetailsModalDiv}>
-          <button onClick={onClose} className={styles.closeButton}>
+          <button onClick={handleClose} className={styles.closeButton}>
             <Image alt="Close" src={closeButtonIcon} width={24} height={24} />
           </button>
 
@@ -511,7 +634,7 @@ const CollegeDetailsModal = ({
           ></div>
         </>
       )}
-      <div className={styles.fadeLayer}></div>
+      <div className={styles.fadeLayer}></div>   
 
       {renderProgramSelector()}
 
@@ -521,6 +644,14 @@ const CollegeDetailsModal = ({
           step={1}
           isOpen={isModalOpen}
           onClose={handleCloseModal}
+        />
+      )}
+
+      {isAppliedModalOpen && (
+        <ApplicationStatusModalContent 
+          onClose={handleCloseAppliedModal}
+          collegeName={collegeCardData?.name || ""}
+          appliedDate={getAppliedDate()}
         />
       )}
 

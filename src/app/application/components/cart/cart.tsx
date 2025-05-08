@@ -12,6 +12,7 @@ import ProgramSelector from "@/app/colleges/components/programsSelector/ProgramS
 import { useState } from "react";
 import Toaster from "@/components/toaster/Toaster";
 import greenCheck from "../../../../../public/icons/greenCheck.svg";
+import CollegeLogo from "@/components/LogoErrorHandle";
 
 interface ProgramData {
   count: number;
@@ -30,8 +31,7 @@ const Cart = ({ onRemove, applicationsData, onProgramUpdate }: { onRemove: (appl
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [selectedApplication, setSelectedApplication] = useState<Application | null>(null);
   const [showToaster, setShowToaster] = useState<boolean>(false);
-
-console.log(selectedApplication)
+  
   const fetchInstitutePrograms = async (instituteId: number, courseId: number) => {
     try {
       const response = await getInstituteProgram(instituteId, courseId);
@@ -67,7 +67,12 @@ console.log(selectedApplication)
       {applicationsData.applications.map((application: Application) => (
       <div className={`${styles.cartDiv} ${application.status === "2" ? styles.removed : ""}`} key={application.id}>
         <div className={styles.imageWrapper}>
-          <Image src={application.institute.logo} alt="course image" width={32} height={32} />
+          <CollegeLogo
+            logo={application.institute.logo}
+            name={application.institute.name}
+            width={32}
+            height={32}
+          />
           <span onClick={() => onRemove(application.id)}>
             <Image src={removeIcon} alt="course image" width={20} height={20} />
             {application.status === "2" && (
@@ -84,19 +89,22 @@ console.log(selectedApplication)
             {application.institute.city_name.name}
           </p>
           <span>
-            
             ₹<del>{application.institute_course_summary.total_amount}</del> <br /> ₹{application.final_amount}
           </span>
         </div>
-        <span className={styles.choosedProgram} onClick={() => handleProgramClick(application)}>
-          {application.institute_program.institute_course_name}
-          <Image
+        <span className={styles.choosedProgram}>
+          {application.institutePrograms.map((program) => (
+            <p key={program.id}>{program.institute_course_name}</p>
+          ))}
+        </span>
+        <p onClick={() => handleProgramClick(application)} className={styles.viewSelection}>View selection or Modify 
+        <Image
             src={arrowRightIcon}
             alt="course image"
             width={20}
             height={20}
           />
-        </span>
+        </p>
         {application.institute_course_summary.last_date_to_apply && (
         <span className={styles.lastDateToApply}>
           <Image
@@ -143,7 +151,7 @@ console.log(selectedApplication)
         savedMoney={null}
         buttonType="updateProgram"
         applicationId={selectedApplication.id}
-        instituteProgramId={selectedApplication.institute_program.id}
+        instituteProgramIds={selectedApplication.institutePrograms.map((program) => program.id)}
         onProgramUpdate={onProgramUpdate}
       />
     )}
