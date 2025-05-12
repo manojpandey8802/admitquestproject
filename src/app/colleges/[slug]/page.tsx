@@ -22,7 +22,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   // Await the params object before accessing slug
   const awaitedParams = await params;
-  const response: ApiResponse = await getInstituteList(awaitedParams.slug);
+
+// Decode URI component first
+const decodedSlug = decodeURIComponent(awaitedParams.slug);
+// Remove any additional params like "&page=2"
+const cleanSlug = decodedSlug.split('&')[0];
+
+  const response: ApiResponse = await getInstituteList(cleanSlug);
 
   const courseName = response?.course?.display_name || 'Colleges';
   const states = response?.states;
