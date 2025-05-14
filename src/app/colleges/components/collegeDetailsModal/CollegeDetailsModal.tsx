@@ -129,13 +129,16 @@ const FeatureSection = ({ title, features, icons, featureType }: {
 
       <div className={`${styles.featureTypesDiv} ${styles[featureType]}`}>
         {features.map((feature, index) => (
-          console.log(feature),
           <span
             key={index}
           >
             <Image
               alt="logo"
-              src={`/icons/features/${featureType}/${icons[index]}.svg`}
+              src={`/icons/features/${featureType}/${
+                ['ac_hostels', 'best_labs', 'faculties', 'scholarships', 'world_class_library'].includes(icons[index])
+                  ? icons[index]
+                  : 'default'
+              }.svg`}
               width={12}
               height={12}
               priority
@@ -440,7 +443,11 @@ const CollegeDetailsModal = ({
               >
               <Image
                 alt="More Details"
-                src={`/icons/features/${features.certified_by}/${features.feature.type}.svg`}
+                src={`/icons/features/${features.certified_by}/${
+                  ['ac_hostels', 'best_labs', 'faculties', 'scholarships', 'world_class_library'].includes(features.feature.type)
+                    ? features.feature.type
+                    : 'default'
+                }.svg`}
                 width={12}
                 height={10}
                 priority
@@ -451,15 +458,6 @@ const CollegeDetailsModal = ({
             <span className={styles.moreInfo} onClick={handleFeatureModal}>
               More..
             </span>
-            {/* <span onClick={handleFeatureModal}>
-              <Image
-                alt="More Details"
-                src={moreDetailsIcon}
-                width={18}
-                height={18}
-                priority
-              />
-            </span> */}
           </div>
         )}
 
