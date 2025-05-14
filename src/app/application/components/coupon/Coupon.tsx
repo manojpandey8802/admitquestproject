@@ -34,6 +34,8 @@ const Coupon = ({ onUpdate }: { onUpdate: () => void }) => {
     spanText: "",
     isError: false,
   });
+  const [instituteIds, setInstituteIds] = useState<number[]>([]);
+
 
   const handleCloseModal = () => {
     setIsOpen(false);
@@ -44,12 +46,20 @@ const Coupon = ({ onUpdate }: { onUpdate: () => void }) => {
   };
 
   useEffect(() => {
+    setInstituteIds(
+      applicationsData?.applications?.map((item) => item.institute_id) || []
+    )
+  },[applicationsData]);
+
+  useEffect(() => {
     const fetchCoupons = async () => {
-      const response = await getCoupon(session?.accessToken || "");
-      setCoupons(response.data);
+      if (instituteIds.length > 0) { // Wait until instituteIds is populated
+        const response = await getCoupon(session?.accessToken || "", instituteIds);
+        setCoupons(response.data);
+      }
     };
     fetchCoupons();
-  }, [session?.accessToken]);
+  }, [session?.accessToken, instituteIds]);
 
   const handleApplyCoupon = async (couponCode: string) => {
     try {
