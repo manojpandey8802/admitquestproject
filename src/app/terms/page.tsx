@@ -117,6 +117,8 @@ const TermsandConditions = () => {
       
 
         <p>By using our Service, you acknowledge that you’ve read and agree to these Terms and Conditions.</p>
+
+        <p>By accessing the Website or placing an order or sending any information, you are communicating with the Company electronically and you agree to receive communications (including transactional, promotional and/or commercial messages) from the Company periodically and as and when required. We may communicate with you by e-mail, SMS, phone call or by posting notices on the Website or by any other mode of communication</p>
       </div>
     </>
   );
