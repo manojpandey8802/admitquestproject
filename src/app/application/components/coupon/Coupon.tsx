@@ -8,6 +8,7 @@ import { getCoupon, applyCoupon, removeCoupon } from "@/api/services/coupon";
 import { useSession } from "next-auth/react";
 import { useApplications } from "@/hooks/useApplications";
 import greenCheck from "../../../../../public/icons/greenCheck.svg";
+import couponInfo from "../../../../../public/icons/warningIcon.svg";
 import Toaster from "../../../../components/toaster/Toaster";
 interface Coupon {
   id: number;
@@ -260,7 +261,7 @@ const Coupon = ({ onUpdate }: { onUpdate: () => void }) => {
 
       <Toaster
         showToaster={showToaster}
-        image={toasterMessage.isError ? greenCheck : greenCheck}
+        image={toasterMessage.isError ? couponInfo : greenCheck}
         text={toasterMessage.text}
         spanText={toasterMessage.spanText}
         onClose={() => setShowToaster(false)}
