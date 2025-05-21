@@ -137,6 +137,8 @@ const PrivacyPolicy = () => {
         <p>
           This Privacy Policy shall be governed by and construed in accordance with the laws of the jurisdiction in which Set Education Technology Private Limited operates, without regard to its conflict of law provisions.
         </p>
+
+        <p>By accessing the Website or placing an order or sending any information, you are communicating with the Company electronically and you agree to receive communications (including transactional, promotional and/or commercial messages) from the Company periodically and as and when required. We may communicate with you by e-mail, SMS, phone call or by posting notices on the Website or by any other mode of communication</p>
       </div>
     </>
   );
