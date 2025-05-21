@@ -18,6 +18,7 @@ interface Coupon {
   min_amount: number;
   max_discount: number;
   type_discount: string;
+  capping: number;
 }
 
 const Coupon = ({ onUpdate }: { onUpdate: () => void }) => {
@@ -128,7 +129,15 @@ const Coupon = ({ onUpdate }: { onUpdate: () => void }) => {
             {applicationsData?.cart.coupon_id ? (
               <>
                 <div className={styles.couponNameAndMoney}>
-                  <p>{applicationsData?.cart.coupon.code}</p>
+                  <p className={styles.appliedCouponName}>
+                  {applicationsData?.cart.coupon.code}
+                  <Image
+                    src={greenCheck}
+                    alt="green check"
+                    width={12}
+                    height={12}
+                  />
+                  </p>
                   <button onClick={handleOpenModal}>
                     View all Coupons
                     <Image
@@ -149,9 +158,15 @@ const Coupon = ({ onUpdate }: { onUpdate: () => void }) => {
             ) : (
               <>
                 <div className={styles.couponNameAndMoney}>
-                  <p>
-                    Save ₹{coupons[0]?.discount} with {coupons[0]?.code}
-                  </p>
+                  {coupons[0]?.type_discount === "percentage" ? (
+                    <p>
+                      Save {Math.trunc(coupons[0]?.discount)}% with {coupons[0]?.code}
+                    </p>
+                  ) : (
+                    <p>
+                      Save ₹{coupons[0]?.discount} with {coupons[0]?.code}
+                    </p>
+                  )}
                   <button onClick={handleOpenModal}>
                     View all Coupons
                     <Image
@@ -211,6 +226,7 @@ const Coupon = ({ onUpdate }: { onUpdate: () => void }) => {
               <p className={styles.couponListTitle}>Available Coupons</p>
               <div className={styles.couponListDiv}>
                 {coupons.map((coupon) => (
+                  console.log(coupon),
                   <div className={styles.couponItem} key={coupon.id}>
                     <label htmlFor={`coupon${coupon.id}`}>
                       <p
@@ -222,9 +238,15 @@ const Coupon = ({ onUpdate }: { onUpdate: () => void }) => {
                       >
                         {coupon.code}
                       </p>
-                      <p className={styles.couponDescription}>
-                        {coupon.type_discount} {coupon.discount} off
-                      </p>
+                      {coupon.type_discount === "percentage" ? (
+                        <p className={styles.couponDescription}>
+                          {Math.trunc(coupon.discount)}% off up to ₹{coupon.capping}
+                        </p>
+                      ) : (
+                        <p className={styles.couponDescription}>
+                          {coupon.type_discount} ₹{coupon.discount} off
+                        </p>
+                      )}
                     </label>
 
                     {activeCoupon == String(coupon.id) ? (
