@@ -297,7 +297,7 @@
         flex-direction: column;
 
         p {
-            @include mixins.font(12px, 400);
+            @include mixins.font(12px, 500);
             color: #fff;
         }
 
@@ -308,6 +308,13 @@
             gap: 4px;
             color: #fff;
             cursor: pointer;
+        }
+
+        .appliedCouponName{
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: #18C07A;
         }
     }
 
@@ -365,13 +372,13 @@
             }
 
             span {
-                @include mixins.font(14px, 600);
+                @include mixins.font(14px, 400);
                 color: #fff;
             }
 
             &.summaryItemToPay {
                 * {
-                    @include mixins.font(16px, 700);
+                    @include mixins.font(16px, 800);
                     color: #fff;
                 }
             }

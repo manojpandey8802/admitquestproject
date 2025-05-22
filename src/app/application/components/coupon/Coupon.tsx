@@ -8,6 +8,7 @@ import { getCoupon, applyCoupon, removeCoupon } from "@/api/services/coupon";
 import { useSession } from "next-auth/react";
 import { useApplications } from "@/hooks/useApplications";
 import greenCheck from "../../../../../public/icons/greenCheck.svg";
+import couponInfo from "../../../../../public/icons/warningIcon.svg";
 import Toaster from "../../../../components/toaster/Toaster";
 interface Coupon {
   id: number;
@@ -17,6 +18,7 @@ interface Coupon {
   min_amount: number;
   max_discount: number;
   type_discount: string;
+  capping: number;
 }
 
 const Coupon = ({ onUpdate }: { onUpdate: () => void }) => {
@@ -34,6 +36,8 @@ const Coupon = ({ onUpdate }: { onUpdate: () => void }) => {
     spanText: "",
     isError: false,
   });
+  const [instituteIds, setInstituteIds] = useState<number[]>([]);
+
 
   const handleCloseModal = () => {
     setIsOpen(false);
@@ -44,12 +48,20 @@ const Coupon = ({ onUpdate }: { onUpdate: () => void }) => {
   };
 
   useEffect(() => {
+    setInstituteIds(
+      applicationsData?.applications?.map((item) => item.institute_id) || []
+    )
+  },[applicationsData]);
+
+  useEffect(() => {
     const fetchCoupons = async () => {
-      const response = await getCoupon(session?.accessToken || "");
-      setCoupons(response.data);
+      if (instituteIds.length > 0) { // Wait until instituteIds is populated
+        const response = await getCoupon(session?.accessToken || "", instituteIds);
+        setCoupons(response.data);
+      }
     };
     fetchCoupons();
-  }, [session?.accessToken]);
+  }, [session?.accessToken, instituteIds]);
 
   const handleApplyCoupon = async (couponCode: string) => {
     try {
@@ -117,7 +129,15 @@ const Coupon = ({ onUpdate }: { onUpdate: () => void }) => {
             {applicationsData?.cart.coupon_id ? (
               <>
                 <div className={styles.couponNameAndMoney}>
-                  <p>{applicationsData?.cart.coupon.code}</p>
+                  <p className={styles.appliedCouponName}>
+                  {applicationsData?.cart.coupon.code}
+                  <Image
+                    src={greenCheck}
+                    alt="green check"
+                    width={12}
+                    height={12}
+                  />
+                  </p>
                   <button onClick={handleOpenModal}>
                     View all Coupons
                     <Image
@@ -138,9 +158,15 @@ const Coupon = ({ onUpdate }: { onUpdate: () => void }) => {
             ) : (
               <>
                 <div className={styles.couponNameAndMoney}>
-                  <p>
-                    Save ₹{coupons[0]?.discount} with {coupons[0]?.code}
-                  </p>
+                  {coupons[0]?.type_discount === "percentage" ? (
+                    <p>
+                      Save {Math.trunc(coupons[0]?.discount)}% with {coupons[0]?.code}
+                    </p>
+                  ) : (
+                    <p>
+                      Save ₹{coupons[0]?.discount} with {coupons[0]?.code}
+                    </p>
+                  )}
                   <button onClick={handleOpenModal}>
                     View all Coupons
                     <Image
@@ -200,6 +226,7 @@ const Coupon = ({ onUpdate }: { onUpdate: () => void }) => {
               <p className={styles.couponListTitle}>Available Coupons</p>
               <div className={styles.couponListDiv}>
                 {coupons.map((coupon) => (
+                  console.log(coupon),
                   <div className={styles.couponItem} key={coupon.id}>
                     <label htmlFor={`coupon${coupon.id}`}>
                       <p
@@ -211,9 +238,15 @@ const Coupon = ({ onUpdate }: { onUpdate: () => void }) => {
                       >
                         {coupon.code}
                       </p>
-                      <p className={styles.couponDescription}>
-                        {coupon.type_discount} {coupon.discount} off
-                      </p>
+                      {coupon.type_discount === "percentage" ? (
+                        <p className={styles.couponDescription}>
+                          {Math.trunc(coupon.discount)}% off up to ₹{coupon.capping}
+                        </p>
+                      ) : (
+                        <p className={styles.couponDescription}>
+                          {coupon.type_discount} ₹{coupon.discount} off
+                        </p>
+                      )}
                     </label>
 
                     {activeCoupon == String(coupon.id) ? (
@@ -250,7 +283,7 @@ const Coupon = ({ onUpdate }: { onUpdate: () => void }) => {
 
       <Toaster
         showToaster={showToaster}
-        image={toasterMessage.isError ? greenCheck : greenCheck}
+        image={toasterMessage.isError ? couponInfo : greenCheck}
         text={toasterMessage.text}
         spanText={toasterMessage.spanText}
         onClose={() => setShowToaster(false)}

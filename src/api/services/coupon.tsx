@@ -2,7 +2,8 @@ import fetchClient from '../utils/fetchClient';
 
 // get all coupons
 export const getCoupon = async (
-  token: string
+  token: string,
+  institute_ids: number | number[]
 ) => {
   try {
     if (!token) {
@@ -17,7 +18,7 @@ export const getCoupon = async (
       },
     };
 
-    const response = await fetchClient('/users/coupons', requestOptions);
+    const response = await fetchClient(`/users/coupons?applyingInstituteIds=${institute_ids}`, requestOptions);
     return response;
   } catch (error) {
     console.error('Error getting coupons:', error);
