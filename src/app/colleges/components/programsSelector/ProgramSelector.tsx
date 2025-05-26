@@ -73,8 +73,6 @@ const ProgramSelector = ({
     });
   };
 
-  console.log("ndkdndk", selectedPrograms)
-
   const handleUpdateInstituteProgram = async () => {
     if (selectedPrograms.length > 0 && session?.accessToken && applicationId !== null) {
       console.log("selectedPrograms", selectedPrograms)
