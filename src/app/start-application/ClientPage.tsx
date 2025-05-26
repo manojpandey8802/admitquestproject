@@ -9,6 +9,7 @@ import { useCourse } from "@/context/CourseContext";
 import Link from "next/link";
 import nextArrowIcon from "../../../public/icons/arrow.svg";
 import BackIcon from '../../../public/icons/backButton.svg';
+import HowthisWork from "@/components/howThisWork/HowthisWork";
 
 const StartApplication = () => {
   const { selectedCourse, setSelectedCourse, courses } = useCourse(); // Use courses from context
@@ -149,6 +150,7 @@ const StartApplication = () => {
                 <span>You need to select a course to continue.</span>
               </div>
             </div>
+            <HowthisWork/>
           </div>
         </div>
       </div>
