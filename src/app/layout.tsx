@@ -11,6 +11,7 @@ import { Providers } from "../app/providers";
 import { AddedCollegesProvider } from "@/context/AddedCollegesContext";
 import Analytics from "@/components/GoogleAnalytics";
 import { createMetadata } from "@/components/SEO";
+import Clarity from "@/components/Clarity";
 
 
 const isProduction = process.env.NODE_ENV === 'production';
@@ -31,6 +32,7 @@ export default function RootLayout({
         {!isProduction && (
           <meta name="robots" content="noindex, nofollow" />
         )}
+        <Clarity/>
       </head>
       <body className={`${poppins.className}`}>
         <Analytics />
