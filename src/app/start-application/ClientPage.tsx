@@ -10,10 +10,12 @@ import Link from "next/link";
 import nextArrowIcon from "../../../public/icons/arrow.svg";
 import BackIcon from '../../../public/icons/backButton.svg';
 import HowthisWork from "@/components/howThisWork/HowthisWork";
+import howitworkIcon from "../../../public/icons/howitworkIcon.svg";
 
 const StartApplication = () => {
   const { selectedCourse, setSelectedCourse, courses } = useCourse(); // Use courses from context
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [howItWorkModalOpen, setHowItWorkModalOpen] = useState(false);
   const [showWarning, setShowWarning] = useState(false);
   const [modalSelectedCourse, setModalSelectedCourse] = useState<Course | null>(null); // Course selected from modal
 
@@ -35,6 +37,14 @@ const StartApplication = () => {
     setModalSelectedCourse(course); // Update modal-selected course
     setSelectedCourse(course); // Update global selected course
     setIsModalOpen(false); // Close modal
+  };
+
+  const handleHowItWorkOpenModal = () => {
+    setHowItWorkModalOpen(true);
+  };
+
+  const handleHowItWorkCloseModal = () => {
+    setHowItWorkModalOpen(false);
   };
 
   const handleOpenModal = () => {
@@ -150,11 +160,22 @@ const StartApplication = () => {
                 <span>You need to select a course to continue.</span>
               </div>
             </div>
-            <HowthisWork/>
           </div>
+            <button onClick={handleHowItWorkOpenModal} className={styles.howItWorksButton}>
+              How it Works
+              <Image
+              src={howitworkIcon}
+              alt="How it works"
+              width={12}
+              height={12}
+              />
+            </button>
         </div>
       </div>
-
+      <HowthisWork
+        isOpen={howItWorkModalOpen}
+        onClose={handleHowItWorkCloseModal}
+      />
       <SelectCoursePopup
         isOpen={isModalOpen}
         onClose={handleCloseModal}

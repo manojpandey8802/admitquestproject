@@ -2,9 +2,12 @@
 
 #howThisWorkModal{
 @include mixins.modalDesign();
+&{
+    z-index: 9;
+}
 
 .howThisWorkDiv{
-    text-align: left;
+    text-align: left;;
 
     h2{
     @include mixins.font(24px,500);
@@ -19,6 +22,8 @@
     }
 
     .faqListDiv{
+        height: 250px;
+        overflow-y: auto;
         .faqList{
             list-style-type: none;
             position: relative;
@@ -58,6 +63,19 @@
                 @include mixins.font(16px, 400);
                 color: #A8A8A8;
             }
+        }
+    }
+
+    .callHelperDiv{
+        padding-top: 16px;
+        p{
+            @include mixins.font(14px, 400);
+            color: #fff;
+            margin-bottom: 12px;
+        }
+        a{
+            @include mixins.button();
+            width: 100%;
         }
     }
 }

@@ -14,7 +14,9 @@ import LogoutButton from "../../../components/LogoutButton";
 import Link from "next/link";
 import CONFIG from "@/config";
 import OrderList from "../profile/component/orderdatafetched";
-import ClientRouteTracker from "../../../app/ClientRouteTracker"
+import ClientRouteTracker from "../../../app/ClientRouteTracker";
+import howadmitQuest from "../../../../public/icons/howadmitQuest.svg";
+import  HowthisWork  from "@/components/howThisWork/HowthisWork";
 
 
 
@@ -34,6 +36,7 @@ export default function ProfilePage() {
   const [profileImage, setProfileImage] = useState<string>(getImageUrl(user?.image || ''));
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isContactModalOpen, setContactModalOpen] = useState(false);
+  const [howItWorkModalOpen, setHowItWorkModalOpen] = useState(false);
 
   const [loading] = useState(false);
   const [isImageUploading, setIsImageUploading] = useState(false);
@@ -46,6 +49,13 @@ export default function ProfilePage() {
     setIsModalOpen(false);
   }, []);
 
+  const handleHowItWorkOpenModal = () => {
+    setHowItWorkModalOpen(true);
+  };
+
+  const handleHowItWorkCloseModal = () => {
+    setHowItWorkModalOpen(false);
+  };
 
   useEffect(() => {
     fetchUser(); // This triggers your API call on page load
@@ -264,6 +274,28 @@ export default function ProfilePage() {
           </div>
 
           <div className={style.profileeditmid}>
+            <div className={style.profileditmidleft}  onClick={handleHowItWorkOpenModal}>
+              <Image
+                src={howadmitQuest}
+                alt="Contact Us"
+                width={20}
+                height={20}
+                priority
+              />
+              <p>How AdmitQuest Works?</p>
+            </div>
+            <div className={style.profileditmidright}>
+              <Image
+                src="/icons/arrowright.svg"
+                alt="Arrow"
+                width={20}
+                height={20}
+                priority
+              />
+            </div>
+          </div>
+
+          <div className={style.profileeditmid}>
             <div className={style.profileditmidleft}  onClick={() => setContactModalOpen(true)}>
               <Image
                 src="/icons/phone.svg"
@@ -300,6 +332,10 @@ export default function ProfilePage() {
             </div>
           </div>
         </div>
+        <HowthisWork
+        isOpen={howItWorkModalOpen}
+        onClose={handleHowItWorkCloseModal}
+        />
       </div>
 
       {showEditModal && (
@@ -323,6 +359,8 @@ export default function ProfilePage() {
         isOpen={isContactModalOpen}
         onClose={() => setContactModalOpen(false)}
       />
+
+      
 
     </>
   );
