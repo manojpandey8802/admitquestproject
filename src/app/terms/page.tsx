@@ -1,7 +1,6 @@
 import Style from '../privacy/privacy.module.scss';
-import BackButton from "../../components/BackButton/BackButton";
-import CONFIG from "@/config";
 import { createMetadata } from "@/components/SEO";
+import Link from 'next/link';
 
 export const metadata = createMetadata({
   title: "Terms & Conditions – AdmitQuest",
@@ -11,11 +10,6 @@ export const metadata = createMetadata({
 const TermsandConditions = () => {
   return (
     <>
-      <div className={Style.privacyheader}>
-        <BackButton />
-        <h1>Terms and Conditions</h1>
-      </div>
-
       <div className={Style.privacypolicy}>
         <h2><strong>1</strong> Introduction</h2>
         <p>
@@ -112,7 +106,7 @@ const TermsandConditions = () => {
         <p>If you have questions, contact us at:</p>
        <ul>
           <li>Email: <a href="mailto:info@admitquest.ai">info@admitquest.ai</a></li>
-          <li>Website: <a href={CONFIG.appBaseUrl} target="_blank" rel="noopener noreferrer">admitquest.ai</a></li>
+          <li>Website: <Link href="/">admitquest.ai</Link> </li>
         </ul>
       
 

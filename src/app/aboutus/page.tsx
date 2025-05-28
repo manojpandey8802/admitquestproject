@@ -1,5 +1,4 @@
 import Style from '../privacy/privacy.module.scss';
-import BackButton from "../../components/BackButton/BackButton";
 import { createMetadata } from "@/components/SEO";
 
 export const metadata = createMetadata({
@@ -10,11 +9,6 @@ export const metadata = createMetadata({
 const AboutUs = () => {
   return (
     <>
-      <div className={Style.privacyheader}>
-        <BackButton />
-        <h1>About Us</h1>
-      </div>
-
       <div className={Style.privacypolicy}>
         <h2>Our Mission</h2>
         <p>

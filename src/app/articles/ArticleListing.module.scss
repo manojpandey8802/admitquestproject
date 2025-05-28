@@ -1,0 +1,146 @@
+@use "../../styles//utils/mixins";
+
+$colorBlack: black;
+
+.articleListingPageWarapper{
+    @include mixins.container();
+
+    .headingPara{
+        margin: 32px 0;
+    }
+
+    h1{
+        @include mixins.font(32px, 600);
+        margin-bottom: 12px;
+        color: $colorBlack;
+
+        @include mixins.mobile {
+            @include mixins.font(24px, 600);
+        }
+    }
+
+    .articleInfoPara{
+        @include mixins.font(14px, 400);
+        color: $colorBlack;
+    }
+
+    .highlightedArticle{
+        margin-bottom: 12px;
+    }
+
+    .normalArticleListingDiv{
+        display: grid;
+        grid-template-columns:  1fr 1fr;
+        gap: 16px;
+
+        @include mixins.mobile {
+            grid-template-columns: 1fr;
+        }
+    }
+}
+
+// article card styles
+.articleDataDiv{
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    border-radius: 16px;
+    border: 2px solid rgba(17, 17, 17, 0.04);
+    box-shadow: 0px 4px 16px 0px rgba(17, 17, 17, 0.04);
+
+
+    .articleImage{
+        border-radius: 12px 0px 0px 12px;
+        @include mixins.mobile{
+        width: 100px;
+        }
+    }
+
+    .articleInfo{
+        padding: 12px 0;
+        span{
+            @include mixins.font(12px, 400);
+            color: #2F2F2F;
+        }
+        p{
+            @include mixins.font(18px,600);
+            color: $colorBlack;
+            margin-bottom: 8px;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            line-clamp: 3;
+            -webkit-box-orient: vertical;
+
+            @include mixins.mobile{
+            @include mixins.font(14px,600);
+            }
+        }
+    }
+
+    .admissionAlert{
+        position: absolute;
+        top: 0;
+        right: 40px;
+        background: #FB283D;
+        color: #fff;
+        padding: 6px 16px;
+        border-radius: 0px 0px 16px 16px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        @include mixins.font(12px, 600);
+
+        @include mixins.mobile {
+            padding: 4px 8px;
+            p{
+                display: none;
+            }
+        }
+    }
+}
+
+
+// styles for article details wrapper
+
+#articleDetailsWrapper{
+    @include mixins.container();
+   
+    h1{
+        @include mixins.font(28px, 600);
+        color: $colorBlack;
+    }
+
+    .readTime{
+        @include mixins.font(12px, 400);
+        color: #707070;
+    }
+
+    .articleFlexDivWrap{
+        margin-top: 24px;
+        display: flex;
+        gap: 24px;
+
+        .leftSideDiv{
+            width: 70%;
+            @include mixins.mobile {
+                width: 100%;
+            }
+        }
+
+        .rightSideDiv{
+            position: sticky;
+            top: 0;
+            width: 30%;
+            @include mixins.mobile {
+                display: none;
+            }
+        }
+
+        .articleContentDiv{
+            @include mixins.articleContent();
+        }
+    }
+}
