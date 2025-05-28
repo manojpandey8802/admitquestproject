@@ -16,7 +16,7 @@ interface RootLayoutProps {
 export default async function RootLayout({ children }: RootLayoutProps) {
   
   const headersData = await headers();
-  const pathname = headersData.get("x-pathname") || "/articles";
+  const pathname = headersData.get("x-pathname") || "/";
   console.log("Current pathname:", pathname);
 
   // Define paths that should have a different view
