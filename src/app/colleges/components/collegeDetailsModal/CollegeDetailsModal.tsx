@@ -179,13 +179,22 @@ const CollegeDetailsModal = ({
   const [error, setError] = useState<string | null>(null);
   const [isAppliedModalOpen, setAppliedModalOpen] = useState(false);
   const course = useCourse();
-  const courseID = course.selectedCourse?.id;
+  const [storedCourseId, setStoredCourseId] = useState<number | undefined>();
+  const courseID = course.selectedCourse?.id || storedCourseId;
   const { status } = useSession();
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
   const [orders, setOrders] = useState<OrderWithDate[]>([]);
   const { data: session } = useSession();
   const token = session?.accessToken;
+
+  useEffect(() => {
+    const storedCourse = localStorage.getItem("selectedCourse");
+    if (storedCourse) {
+      const parsedCourse = JSON.parse(storedCourse);
+      setStoredCourseId(parsedCourse.id);
+    }
+  }, []);
 
   const handleCloseAppliedModal = () => {
     setAppliedModalOpen(false);
@@ -216,6 +225,7 @@ const CollegeDetailsModal = ({
   // Memoize the college data fetching logic
   const fetchCollegeData = useMemo(
     () => async () => {
+      console.log("Fetching college data for ID:", instituteId, "Course ID:", courseID);
       if (!instituteId || !courseID) return;
 
       try {
