@@ -38,6 +38,7 @@ const CollegesPage = () => {
   const [instituteCourseSlug, setInstituteCourseSlug] = useState("");
   const [instituteList, setInstituteList] = useState<instituteTypes[]>([]);
   const { data: session, status} = useSession(); 
+  console.log('status', status)
   const { selectedCourse } = useCourse();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
