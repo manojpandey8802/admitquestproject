@@ -17,6 +17,7 @@ import { getSession } from "next-auth/react"; // Import getSession
 import { ProfileData } from "../../ types/type"; // or just "@/types" if you have index.ts
 import Link from "next/link";
 import ClientRouteTracker from "../../app/ClientRouteTracker"
+import { createCart } from "@/api/services/createCart";
 
 const DynamicLottie = dynamic(() => import("lottie-react"), { ssr: false });
 
@@ -189,71 +190,89 @@ export default function SignupOtpModal({
   };
 
   // Handle OTP verification
-  const handleVerify = async (e: React.FormEvent) => {
-    e.preventDefault();
-  
-    const storedMobile = localStorage.getItem("user_mobile") || mobile;
-  
-    if (!storedMobile) {
-      return setError("Mobile number is required.");
-    }
-  
-    if (otp.some((digit) => digit === "")) {
-      return setError("Enter the complete OTP.");
-    }
-  
-    setLoading(true);
-    setError("");
-  
-    try {
-      const response = await verifyOtp({
-        otp: otp.join(""),
-        mobile: storedMobile,
-      });
-  
-      const token = response?.data?.accessToken;
-      console.log('tokenlogin', token);
-      if (!token) throw new Error("Token not found");
-  
-      const result = await signIn("credentials", {
-        redirect: false,
-        token,
-        mobile: storedMobile,
-      });
-  
-   
+ const handleVerify = async (e: React.FormEvent) => {
+  e.preventDefault();
 
-      if (result?.ok) {
-        const studentData = response?.data?.student;
-        const name = studentData?.name?.trim() || "";
-        const emailMissing = !studentData?.email?.trim();
-        const nameMissing = !studentData?.name?.trim();
+  const storedMobile = localStorage.getItem("user_mobile") || mobile;
 
-        setProfileData((prev) => ({
-          ...prev,
-          fullName: name,
-        }));
-        if (emailMissing || nameMissing) {
-          setStep(3);
-          Step?.(3);
-       
-        } else {
-          setVerified(true); 
-          setTimeout(() => {
-            router.push(redirectUrl)
-          }, 3000);
-        }
-      } else {
-        throw new Error("SignIn failed");
+  if (!storedMobile) {
+    return setError("Mobile number is required.");
+  }
+
+  if (otp.some((digit) => digit === "")) {
+    return setError("Enter the complete OTP.");
+  }
+
+  setLoading(true);
+  setError("");
+
+  try {
+    // Step 1: Verify OTP
+    const response = await verifyOtp({
+      otp: otp.join(""),
+      mobile: storedMobile,
+    });
+
+    const token = response?.data?.accessToken;
+    if (!token) throw new Error("Token not found");
+
+    // Step 2: Sign In
+    const result = await signIn("credentials", {
+      redirect: false,
+      token,
+      mobile: storedMobile,
+    });
+
+    if (!result?.ok) throw new Error("SignIn failed");
+
+    // Step 3: Check user data
+    const studentData = response?.data?.student;
+    const name = studentData?.name?.trim() || "";
+    const emailMissing = !studentData?.email?.trim();
+    const nameMissing = !studentData?.name?.trim();
+
+    setProfileData((prev) => ({
+      ...prev,
+      fullName: name,
+    }));
+
+    //  Step 4: Create Cart always
+    const programSelectionData = JSON.parse(localStorage.getItem("programSelectionData") || "{}");
+    const instituteCourseSummaryId = programSelectionData.instituteCourseSummaryId;
+    const selectedPrograms = programSelectionData.selectedProgramIds || [];
+
+    if (instituteCourseSummaryId && selectedPrograms.length > 0) {
+      try {
+        const cartResponse = await createCart(
+          Number(instituteCourseSummaryId),
+          selectedPrograms,
+          token
+        );
+
+        console.log("Cart created:", cartResponse);
+      } catch (cartErr) {
+        console.error("Cart creation failed:", cartErr);
       }
-  
-    } catch (err) {
-      console.log(err);
-      setError("Invalid OTP<br> Please retry with correct OTP");
-    } finally {
-      setLoading(false);
     }
-  };
+
+    // Step 5: Route user based on profile completeness
+    if (emailMissing || nameMissing) {
+      setStep(3);
+      Step?.(3);
+    } else {
+      setVerified(true);
+      setTimeout(() => {
+        router.push(redirectUrl);
+      }, 3000);
+    }
+  } catch (err) {
+    console.log(err);
+    setError("Invalid OTP<br> Please retry with correct OTP");
+  } finally {
+    setLoading(false);
+  }
+};
+
   
 // Handle Resend verification
   const handleResendOtp = async () => {
