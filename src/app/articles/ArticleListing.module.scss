@@ -50,6 +50,23 @@ $colorBlack: black;
     border: 2px solid rgba(17, 17, 17, 0.04);
     box-shadow: 0px 4px 16px 0px rgba(17, 17, 17, 0.04);
 
+    &.smallWidthDivs{
+        .articleImage{
+            width: 100px;
+        }
+
+        .articleInfo{
+            p{
+            @include mixins.font(14px,600);
+            }
+        }
+        .admissionAlert{
+                padding: 4px 8px;
+                p{
+                    display: none;
+                }
+        }
+    }
 
     .articleImage{
         border-radius: 12px 0px 0px 12px;

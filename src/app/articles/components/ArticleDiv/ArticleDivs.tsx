@@ -7,7 +7,7 @@ import test from "../../../../../public/images/testthis.png";
 
 export default function ArticleDivs() {
     return (
-        <Link href="/" className={styles.articleDataDiv}>
+        <Link href="/" className={`${styles.articleDataDiv} ${styles.smallWidthDivsty}`}>
               <Image
                 src={test}
                 alt="Article Image"

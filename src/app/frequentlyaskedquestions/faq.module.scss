@@ -1,2 +1,44 @@
 @use "../../styles/utils/mixins";
 
+$colorBlack : black;
+
+#faqContainer{
+    @include mixins.container();
+
+    h1{
+        @include mixins.font(28px, 600);
+        color: $colorBlack;
+        margin: 12px 0;
+    }
+
+    .sectionParent{
+        display: flex;
+        gap: 24px;
+    }
+
+    .faqContent{
+        width: 70%;
+
+        @include mixins.mobile{
+            width: 100%;
+        }
+    }
+
+    .articleListing{
+        width: 30%;
+        @include mixins.mobile{
+            display: none;
+        }
+    }
+
+    .category{
+    margin-bottom: 24px;
+
+        .categoryTitle{
+            @include mixins.font(20px, 600);
+            color: $colorBlack;
+            margin-bottom: 5px;
+        }
+    }
+}
+
