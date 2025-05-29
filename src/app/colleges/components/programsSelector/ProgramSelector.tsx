@@ -239,10 +239,6 @@ const ProgramSelector = ({
           step={1}
           isOpen={isModalOpen}
           onClose={handleCloseModal}
-          onOtpVerified={() => {
-          console.log("OTP Verified callback called");
-          handleConfirm();  // Call your handleConfirm function here
-        }}
         />
       )}
 
