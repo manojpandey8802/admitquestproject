@@ -192,7 +192,7 @@ export default function SignupOtpModal({
 
   // Handle OTP verification
 
-  const handleVerify = async (e: React.FormEvent) => {
+const handleVerify = async (e: React.FormEvent) => {
   e.preventDefault();
 
   const storedMobile = localStorage.getItem("user_mobile") || mobile;
@@ -226,23 +226,16 @@ export default function SignupOtpModal({
 
     if (!result?.ok) throw new Error("SignIn failed");
 
-    // Step 3: Get Session and Profile
+    // Step 3: Get Session (user info will be in session if populated in NextAuth callbacks)
     const session = await getSession();
     const accessToken = session?.accessToken;
     console.log("Updated session:", session);
 
     if (!accessToken) throw new Error("Access token not found in session");
 
-    const profileResponse = await getUserProfile(accessToken);
-
-    if (!profileResponse.success || !profileResponse.user) {
-      throw new Error("Failed to fetch user profile");
-    }
-
-    const student = profileResponse.user;
-    const name = student?.name?.trim() || "";
-    const emailMissing = !student?.email?.trim();
-    const nameMissing = !student?.name?.trim();
+    const name = session?.user?.name?.trim() || "";
+    const emailMissing = !session?.user?.email?.trim();
+    const nameMissing = !session?.user?.name?.trim();
 
     setProfileData((prev) => ({
       ...prev,
