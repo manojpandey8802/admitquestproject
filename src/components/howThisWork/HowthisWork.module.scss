@@ -53,6 +53,14 @@
                     background-color: #FB283D;
                     border-radius: 50%;
                 }
+
+                .stepsCount{
+                    @include mixins.font(16px,400);
+                    position: absolute;
+                    color: #fff;
+                    left: -28px;
+                    top: 4px;
+                }
             }
             strong{
                 @include mixins.font(16px, 500);

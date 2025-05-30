@@ -26,18 +26,23 @@ export default function HowthisWork({ isOpen, onClose }: HowItPopupProps) {
             <ul className={styles.faqList}>
               <li>
                 <strong>Explore Colleges & Programs <br /></strong> <span>Browse through a curated list of colleges for your preferred courses across different states.</span>
+              <p className={styles.stepsCount}>1</p>
               </li>
               <li>
                 <strong>Add to Application Form<br /></strong> <span>Once you&apos;ve selected your college and its programs offered, add the college to your application form. You can repeat this for multiple colleges across different states.</span>
+              <p className={styles.stepsCount}>2</p>
               </li>
               <li>
                 <strong>Submit your Application <br /></strong> <span>Fill a single form that covers all selected programs and colleges and submit one consolidated payment for the application form.</span>
+              <p className={styles.stepsCount}>3</p>
               </li>
               <li>
                 <strong>Upload Required Documents <br /></strong> <span>Once payment is done, securely upload your academic documents, ID proof, and other required files. Each college will receive the necessary documents from one place.</span>
+              <p className={styles.stepsCount}>4</p>
               </li>
               <li>
                 <strong>Counsellor will Connect<br /></strong> <span>Once your application is submitted, an AdmitQuest counselor will connect with you.</span>
+              <p className={styles.stepsCount}>5</p>
               </li>
             </ul>
           </div>
