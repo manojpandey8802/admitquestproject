@@ -375,7 +375,7 @@ const CollegesPage = () => {
                   <p>Saved ₹{totalSavedMoney} in Total</p>
                 </div>
                 <Link href="/application">
-                  Applicatisdsdon Form <Image src={ArrowIcon} alt="Next Navigation" width={18} height={25} />
+                  Application Form <Image src={ArrowIcon} alt="Next Navigation" width={18} height={25} />
                 </Link>
               </div>
             )}

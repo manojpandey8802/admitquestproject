@@ -266,7 +266,9 @@ const handleVerify = async (e: React.FormEvent) => {
     if (emailMissing || nameMissing) {
       setStep(3);
       Step?.(3);
+
     } else {
+      alert("sucesss")
       setVerified(true);
       setTimeout(() => {
         router.push(redirectUrl);

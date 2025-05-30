@@ -13,17 +13,20 @@ export const authOptions = {
       credentials: {
         token: { label: "Token", type: "text" },
       },
-      async authorize(credentials) {
-        const { token: accessToken } = credentials ?? {};
-        if (!accessToken) return null;
-        const { success, user } = await getUserProfile(accessToken);
+     async authorize(credentials) {
+      const { token: accessToken } = credentials ?? {};
+      if (!accessToken) return null;
+      const { success, user } = await getUserProfile(accessToken);
+      if (!success || !user?.id) return null;
 
-        if (!success || !user?.id) return null;
-        return {
-          id: user.id,    
-          token: accessToken 
-        };
-      }
+      return {
+        id: user.id,
+        name: user.name ?? undefined,   
+        email: user.email ?? undefined,
+        token: accessToken,
+      };
+    }
+
     }),
   ],
 
