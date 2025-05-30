@@ -17,6 +17,9 @@ import { useState } from "react";
 import ContactUs from "@/components/Contact/ContactUs";
 import Summary from "./components/summary/Summary";
 import { Application } from "@/types/application";
+import HowthisWork from "@/components/howThisWork/HowthisWork";
+import howitworkIcon from "../../../public/icons/howitworkIcon.svg";
+
 
 interface CartApplication {
   id: number;
@@ -34,6 +37,15 @@ const ApplicationCart = () => {
   const { applicationsData, refetch } = useApplications(session?.accessToken || "");
   const [showToaster, setShowToaster] = useState(false);
   const [isContactUsOpen, setIsContactUsOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+  };
+
+  const handleOpenModal = () => {
+    setIsModalOpen(true);
+  };
 
   const handleRemoveApplication = async (applicationId: number) => {
     if (session?.accessToken) {
@@ -80,6 +92,19 @@ const ApplicationCart = () => {
             priority
             onClick={() => setIsContactUsOpen(true)}
           />
+      </div>
+      <div className={styles.howItWorkContainer}>
+        <p>Apply Smarter with AdmitQuest</p>
+        <button onClick={handleOpenModal} className={styles.howitworksButton}>
+          How it Works
+          <Image
+            src={howitworkIcon}
+            alt="How it works"
+            width={12}
+            height={12}
+            className={styles.howitworkIcon}/>
+          </button>
+        <HowthisWork isOpen={isModalOpen} onClose={handleCloseModal} />
       </div>
       {addedColleges && addedColleges.length > 0 ? (
         <>
