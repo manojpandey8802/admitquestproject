@@ -38,6 +38,7 @@ const CollegesPage = () => {
   const [instituteCourseSlug, setInstituteCourseSlug] = useState("");
   const [instituteList, setInstituteList] = useState<instituteTypes[]>([]);
   const { data: session, status} = useSession(); 
+ 
   const { selectedCourse } = useCourse();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -50,7 +51,7 @@ const CollegesPage = () => {
   const { applicationsData } = useApplications(session?.accessToken || "");
   const { addedColleges, totalSavedMoney } = useAddedColleges();
 
-  console.log(applicationsData?.cart.id)
+    console.log(applicationsData?.cart.id)
 
   useEffect(() => {
     // Get URL parameters from the current URL
