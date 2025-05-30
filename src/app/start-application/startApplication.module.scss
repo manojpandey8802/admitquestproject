@@ -1,5 +1,18 @@
 @use "../../styles/utils//mixins";
 
+.howItWorksButton{
+    @include mixins.font(12px,600);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: #FB283D;
+    position: absolute;
+    bottom: -20px;
+    left: 0;
+    right: 0;
+    margin: auto
+}
 
 .chooseCourseWrapper {
     @include mixins.centerContent();
