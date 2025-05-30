@@ -5,8 +5,6 @@ import { getToken } from "next-auth/jwt";
 export async function middleware(req: NextRequest) {
   const token = await getToken({ req });
   const { pathname } = req.nextUrl;
-  console.log("middleToken:", token);
-console.log("✅ Middleware triggered:", req.nextUrl.pathname);
   // 🔒 These routes need authentication
   const protectedPaths = ["/profile", "/completeprofile","/application","/application/preview","/paymentsuccess","/paymentfailed","/profile/applications"];
   const isProtectedRoute = protectedPaths.some((path) =>

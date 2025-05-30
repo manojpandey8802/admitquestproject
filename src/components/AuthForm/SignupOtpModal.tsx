@@ -229,7 +229,7 @@ const handleVerify = async (e: React.FormEvent) => {
     // Step 3: Get Session (user info will be in session if populated in NextAuth callbacks)
     const session = await getSession();
     const accessToken = session?.accessToken;
-    console.log("Updated session:", session);
+    
 
     if (!accessToken) throw new Error("Access token not found in session");
 
@@ -268,7 +268,7 @@ const handleVerify = async (e: React.FormEvent) => {
       Step?.(3);
 
     } else {
-      alert("sucesss")
+    
       setVerified(true);
       setTimeout(() => {
         router.push(redirectUrl);
