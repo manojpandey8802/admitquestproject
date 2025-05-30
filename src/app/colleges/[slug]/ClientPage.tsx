@@ -51,7 +51,7 @@ const CollegesPage = () => {
   const { applicationsData } = useApplications(session?.accessToken || "");
   const { addedColleges, totalSavedMoney } = useAddedColleges();
 
-  
+    console.log(applicationsData?.cart.id)
 
   useEffect(() => {
     // Get URL parameters from the current URL

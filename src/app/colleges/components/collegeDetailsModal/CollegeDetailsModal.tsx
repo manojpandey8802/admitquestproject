@@ -179,7 +179,6 @@ const CollegeDetailsModal = ({
   const course = useCourse();
   const [storedCourseId, setStoredCourseId] = useState<number | undefined>();
   const courseID = course.selectedCourse?.id || storedCourseId;
-  const { status } = useSession();
   const [orders, setOrders] = useState<OrderWithDate[]>([]);
   const { data: session } = useSession();
   const token = session?.accessToken;
