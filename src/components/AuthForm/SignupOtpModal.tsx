@@ -7,7 +7,7 @@ import LoginForm from "../AuthForm/LoginForm";
 import OtpForm from "../AuthForm/OtpVerification";
 import CompleteProfileModal from "../AuthForm/completeprofile";
 import BackButton from "../BackButton/BackButton";
-import { signup, verifyOtp, signin, resendOtp, completeProfile, getUserProfile } from "@/api/services/auth";
+import { signup, verifyOtp, signin, resendOtp, completeProfile } from "@/api/services/auth";
 import dynamic from "next/dynamic";
 import animationSuccess from "../../../public/images/Success.json";
 import { Errorcross } from "@/constants/images";

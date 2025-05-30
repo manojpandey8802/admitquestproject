@@ -38,7 +38,7 @@ const CollegesPage = () => {
   const [instituteCourseSlug, setInstituteCourseSlug] = useState("");
   const [instituteList, setInstituteList] = useState<instituteTypes[]>([]);
   const { data: session, status} = useSession(); 
-  console.log('status', status)
+ console.log("sdkjhs", session);
   const { selectedCourse } = useCourse();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -375,7 +375,7 @@ const CollegesPage = () => {
                   <p>Saved ₹{totalSavedMoney} in Total</p>
                 </div>
                 <Link href="/application">
-                  Application Form <Image src={ArrowIcon} alt="Next Navigation" width={18} height={25} />
+                  Applicatisdsdon Form <Image src={ArrowIcon} alt="Next Navigation" width={18} height={25} />
                 </Link>
               </div>
             )}

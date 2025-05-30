@@ -1,22 +1,10 @@
 import CredentialsProvider from "next-auth/providers/credentials";
 import fetchClient from "@/api/utils/fetchClient";
+import type { Session, User } from "next-auth";
 import type { JWT } from "next-auth/jwt";
 import { getUserProfile } from "@/api/services/auth";
 
-interface ExtendedToken extends JWT {
-  accessToken?: string;
-  accessTokenExpires?: number;
-}
 
-interface ExtendedSession {
-  accessToken?: string;
-  expires: string;
-  userId?: string | null | object;
-   user: {
-    id: string | null;
-    // you can add more user fields here as needed
-  };
-}
 
 export const authOptions = {
   providers: [
@@ -26,32 +14,41 @@ export const authOptions = {
         token: { label: "Token", type: "text" },
       },
       async authorize(credentials) {
-  const { token: accessToken } = credentials ?? {};
-  if (!accessToken) return null;
-  const { success, user } = await getUserProfile(accessToken);
+        const { token: accessToken } = credentials ?? {};
+        if (!accessToken) return null;
+        const { success, user } = await getUserProfile(accessToken);
 
-  if (!success || !user?.id) return null;
-  return {
-    id: user.id,    
-    token: accessToken 
-  };
-}
+        if (!success || !user?.id) return null;
+        return {
+          id: user.id,    
+          token: accessToken 
+        };
+      }
     }),
   ],
 
-callbacks: {
-  async jwt({ token, user }: { token: ExtendedToken; user?: { id: string; token?: string } }) {
+  callbacks: {
+  async jwt({
+    token,
+    user,
+  }: {
+    token: JWT;
+    user?: User;
+  }) {
     const currentTime = Date.now();
 
-    // When user logs in, save userId and accessToken
-    if (user) {
+    // On login, save user info and access token
+    if (user?.token) {
       token.userId = user.id;
       token.accessToken = user.token;
-      token.accessTokenExpires = currentTime + 24 * 60 * 60 * 1000; // 1 day expiration
+      token.accessTokenExpires = currentTime + 24 * 60 * 60 * 1000; // 1 day
     }
 
-    // Refresh token if expired
-    if (token.accessTokenExpires && currentTime > token.accessTokenExpires) {
+    // Refresh token if expired or near expiry (within 5 minutes)
+   if (
+      typeof token.accessTokenExpires === "number" &&
+      currentTime > token.accessTokenExpires - 5 * 60 * 1000
+    ){
       try {
         const res = await fetchClient("/auth/refresh-token", {
           method: "POST",
@@ -61,8 +58,9 @@ callbacks: {
         if (!res.ok) throw new Error("Refresh token request failed");
 
         const data = await res.json();
+
         token.accessToken = data.accessToken;
-        token.accessTokenExpires = currentTime + 24 * 60 * 60 * 1000;
+        token.accessTokenExpires = currentTime + 24 * 60 * 60 * 1000; // reset expiration
       } catch (err) {
         console.error("Token refresh failed:", err);
         token.accessToken = undefined;
@@ -70,22 +68,26 @@ callbacks: {
       }
     }
 
-    // **IMPORTANT: Return the token object itself, not a new object**
     return token;
   },
 
 
-  async session({ session, token }: { session: ExtendedSession; token: ExtendedToken }) {
-    // Set session.user with id from token.userId (handle string or number)
-    session.user = {
-      id: token.userId ? String(token.userId) : null,
-    };
+   async session({ session, token }: { session: Session; token: JWT }) {
+  if (session.user) {
+    session.user.id = token.userId ? String(token.userId) : "";
+  } else {
+    session.user = { id: token.userId ? String(token.userId) : "", name: null, email: null, image: null };
+  }
+  session.accessToken = typeof token.accessToken === "string" ? token.accessToken : undefined;
 
-    session.accessToken = token.accessToken;
-    return session;
-  },
+  return session;
+}
+
 },
 
+  session: {
+    strategy: "jwt" as const,
+  },
 
   secret: process.env.NEXTAUTH_SECRET,
 
