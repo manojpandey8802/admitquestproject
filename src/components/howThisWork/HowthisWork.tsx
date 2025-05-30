@@ -48,7 +48,7 @@ export default function HowthisWork({ isOpen, onClose }: HowItPopupProps) {
           </div>
           <div className={styles.callHelperDiv}>
             <p>Still facing any issue? Call us now!</p>
-            <a href="tel:+919870183660">Call Now</a>
+            <a href="tel:+919871245199">Call Now</a>
           </div>
         </div>
       </div>
