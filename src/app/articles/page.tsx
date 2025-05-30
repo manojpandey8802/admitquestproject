@@ -16,14 +16,13 @@ export default function ArticleListing() {
 
         <div className={styles.articleListingWrapper}>
           <div className={styles.highlightedArticle}>
-            <ArticleDivs/>
+            <ArticleDivs smallView={false}/>
           </div>
 
           <div className={styles.normalArticleListingDiv}>
-          <ArticleDivs/>
-          <ArticleDivs/>
-          <ArticleDivs/>
-          <ArticleDivs/>
+          <ArticleDivs smallView={false}/>
+          <ArticleDivs smallView={false}/>
+
           </div>
         </div>
       </div>

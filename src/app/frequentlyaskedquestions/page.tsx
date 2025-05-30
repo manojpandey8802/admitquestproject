@@ -55,7 +55,7 @@ export default function FaqPage() {
 
             <div className={styles.articleListing}>
                 <h3>Helpful Articles</h3>
-            <ArticleDivs/>
+            <ArticleDivs smallView={true}/>
             </div>
             </div>
         </div>

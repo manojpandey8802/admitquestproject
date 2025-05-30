@@ -1,170 +1,123 @@
 import styles from "../ArticleListing.module.scss";
 import ArticleDivs from "../components/ArticleDiv/ArticleDivs";
-export default function ArticlePage() {
-  return (
-    <>
-      <div id={styles.articleDetailsWrapper}>
-        <h1>
-          Mumbai University Admission 2024: CDOE UG, PG Registration Ongoing;
-          Know Important Dates
-        </h1>
+import { getArticleDetails } from "../../../api/services/articles";
+import { notFound } from "next/navigation";
+import { Metadata } from "next";
 
-        <span className={styles.readTime}>
-          1 min read, Updated on Aug 9, 2024 11:51 IST
-        </span>
+interface PageProps {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}
 
-        <div className={styles.articleFlexDivWrap}>
-          <div className={styles.leftSideDiv}>
-            <div className={styles.articleContentDiv}>
-              <p>
-                Mumbai University CDOE admission 2024 is ongoing for first-year
-                BA, BCom, and BSc courses till August 16, 2024, while admission
-                to second and third-year BA, BCom, and BSc, MA, MSc, MCom
-                admission is ongoing till August 22, 2024. 
-              </p>
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  try {
+    const resolvedParams = await params;
+    const articleData = await getArticleDetails(resolvedParams.slug);
 
-              <h3>Mumbai University CDOE Admission Dates 2024 </h3>
-              <span>
-                University of Mumbai (MU) is currently accepting applications
-                for Centre for Distance and Online Education (CDOE) admission
-                for several undergraduate and postgraduate courses. Students
-                willing to attend Mumbai University CDOE admission 2024 are
-                advised to check the eligibility criteria for their desired
-                programme and apply for their preferred course at the earliest.
-                Mumbai University distance learning admission 2024 is ongoing
-                for first-year BA, BCom, and BSc courses till August 16, 2024.
-                On the other hand, the second and third-year BA, BCom, and BSc,
-                MA, MSc, MCom admission is ongoing till August 22, 2024. 
-              </span>
+    console.log(articleData)
 
-              <table className="ck-table-resized">
-                <tbody>
-                  <tr>
-                    <td>
-                      <p dir="ltr">
-                        <span>
-                          <span>
-                            <strong>Particulars</strong>
-                          </span>
-                        </span>
-                      </p>
-                    </td>
-                    <td>
-                      <p dir="ltr">
-                        <span>
-                          <span>
-                            <strong>Details</strong>
-                          </span>
-                        </span>
-                      </p>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <p dir="ltr">
-                        <span>
-                          <span>Level of Study</span>
-                        </span>
-                      </p>
-                    </td>
-                    <td>
-                      <p dir="ltr">
-                        <span>
-                          <span>Doctoral (PhD) / Masters</span>
-                        </span>
-                      </p>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <p dir="ltr">
-                        <span>
-                          <span>Institution</span>
-                        </span>
-                      </p>
-                    </td>
-                    <td>
-                      <p dir="ltr">
-                        <span>
-                          <span>DAAD (German Academic Exchange Service)</span>
-                        </span>
-                      </p>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <p dir="ltr">
-                        <span>
-                          <span>Study in</span>
-                        </span>
-                      </p>
-                    </td>
-                    <td>
-                      <p dir="ltr">
-                        <span>
-                          <span>Germany</span>
-                        </span>
-                      </p>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <p dir="ltr">
-                        <span>
-                          <span>Courses Offered</span>
-                        </span>
-                      </p>
-                    </td>
-                    <td>
-                      <p dir="ltr">
-                        <span>
-                          <span>
-                            - Economic Sciences, Law - Agricultural and Forest
-                            Sciences - Art, Design - Engineering and Natural
-                            Sciences - Humanities and Social Sciences - Language
-                            and Cultural Studies - Mathematics, Natural Sciences
-                            - Medicine, Health Sciences - Complete list of
-                            Postgraduate Courses available
-                          </span>
-                        </span>
-                      </p>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <p dir="ltr">
-                        <span>
-                          <span>Program Period</span>
-                        </span>
-                      </p>
-                    </td>
-                    <td>
-                      <p dir="ltr">
-                        <span>
-                          <span>
-                            Between 12 and 36 months depending on the chosen
-                            study program
-                          </span>
-                        </span>
-                      </p>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+    if (!articleData?.data) {
+      return {
+        title: 'Article Not Found',
+        description: 'The requested article could not be found.'
+      };
+    }
+
+    return {
+      title: articleData.data.meta_title,
+      description: articleData.data.meta_description,
+      openGraph: {
+        title: articleData.data.meta_title,
+        description: articleData.data.meta_description,
+        type: 'article',
+        publishedTime: articleData.data.created_at,
+        modifiedTime: articleData.data.updated_at,
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: articleData.data.meta_title,
+        description: articleData.data.meta_description || articleData.data.title,
+      }
+    };
+  } catch (error) {
+    console.log(error)
+    return {
+      title: 'Article Not Found',
+      description: 'An error occurred while loading the article.'
+    };
+  }
+}
+
+export default async function ArticlePage({
+  params,
+  searchParams,
+}: PageProps) {
+  try {
+    const [resolvedParams] = await Promise.all([params, searchParams]);
+    const articleData = await getArticleDetails(resolvedParams.slug);
+    
+    if (!articleData?.data) {
+      notFound();
+    }
+
+    const jsonLd = {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": articleData.data.meta_title,
+      "description": articleData.data.meta_description || articleData.data.title,
+      "image": articleData.data.featured_image || "",
+      "datePublished": articleData.data.created_at,
+      "dateModified": articleData.data.updated_at,
+      "publisher": {
+        "@type": "Organization",
+        "name": "AdmitQuest",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://d13loartjoc1yn.cloudfront.net/upload/library/1748587399admitQuestLogo.webp"
+        }
+      }
+    };
+
+    return (
+      <>
+        
+        
+        <div id={styles.articleDetailsWrapper}>
+        <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
+                }}
+            />
+          <h1>{articleData.data.meta_title}</h1>
+
+          <span className={styles.readTime}>
+            1 min read, Updated on Aug 9, 2024 11:51 IST
+          </span>
+
+          <div className={styles.articleFlexDivWrap}>
+            <div className={styles.leftSideDiv}>
+              <div className={styles.articleContentDiv}>
+        <div dangerouslySetInnerHTML={{__html: `${articleData.data.content}`}}/>
+
+              </div>
             </div>
-          </div>
 
-          <div className={styles.rightSideDiv}>
-            <h3>Similar Articles</h3>
-            <div className="similarArticleDiv">
-              <ArticleDivs />
-              <ArticleDivs />
-              <ArticleDivs />
-              <ArticleDivs />
+            <div className={styles.rightSideDiv}>
+              <h3>Similar Articles</h3>
+              <div className="similarArticleDiv">
+                <ArticleDivs smallView={true}/>
+                <ArticleDivs smallView={true}/>
+                <ArticleDivs smallView={true}/>
+                <ArticleDivs smallView={true}/>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </>
-  );
+      </>
+    );
+  } catch (error) {
+    console.error('Error fetching article:', error);
+    notFound();
+  }
 }

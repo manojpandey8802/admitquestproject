@@ -51,16 +51,20 @@ $colorBlack: black;
     box-shadow: 0px 4px 16px 0px rgba(17, 17, 17, 0.04);
 
     &.smallWidthDivs{
+        margin-bottom: 12px;
         .articleImage{
-            width: 100px;
+            width: 150px;
+            max-height: 127px;
         }
 
         .articleInfo{
+            padding: 4px 0;
             p{
             @include mixins.font(14px,600);
             }
         }
         .admissionAlert{
+                right: 20px;
                 padding: 4px 8px;
                 p{
                     display: none;

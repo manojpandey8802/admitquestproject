@@ -5,9 +5,13 @@ import fireIocn from "../../../../../public/icons/fireIcon.svg";
 import styles from "../../ArticleListing.module.scss";
 import test from "../../../../../public/images/testthis.png";
 
-export default function ArticleDivs() {
+interface articleListingTypes{
+  smallView : boolean;
+}
+
+export default function ArticleDivs({ smallView }: articleListingTypes) {
     return (
-        <Link href="/" className={`${styles.articleDataDiv} ${styles.smallWidthDivsty}`}>
+        <Link href="/" className={`${styles.articleDataDiv} ${smallView ? styles.smallWidthDivs : ''}`}>
               <Image
                 src={test}
                 alt="Article Image"
