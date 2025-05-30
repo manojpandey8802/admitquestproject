@@ -7,7 +7,7 @@ import LoginForm from "../AuthForm/LoginForm";
 import OtpForm from "../AuthForm/OtpVerification";
 import CompleteProfileModal from "../AuthForm/completeprofile";
 import BackButton from "../BackButton/BackButton";
-import { signup, verifyOtp, signin, resendOtp, completeProfile } from "@/api/services/auth";
+import { signup, verifyOtp, signin, resendOtp, completeProfile, getUserProfile } from "@/api/services/auth";
 import dynamic from "next/dynamic";
 import animationSuccess from "../../../public/images/Success.json";
 import { Errorcross } from "@/constants/images";
@@ -18,6 +18,7 @@ import { ProfileData } from "../../ types/type"; // or just "@/types" if you hav
 import Link from "next/link";
 import ClientRouteTracker from "../../app/ClientRouteTracker"
 import { createCart } from "@/api/services/createCart";
+
 
 const DynamicLottie = dynamic(() => import("lottie-react"), { ssr: false });
 
@@ -190,11 +191,11 @@ export default function SignupOtpModal({
   };
 
   // Handle OTP verification
- const handleVerify = async (e: React.FormEvent) => {
+
+  const handleVerify = async (e: React.FormEvent) => {
   e.preventDefault();
 
   const storedMobile = localStorage.getItem("user_mobile") || mobile;
-
   if (!storedMobile) {
     return setError("Mobile number is required.");
   }
@@ -216,7 +217,7 @@ export default function SignupOtpModal({
     const token = response?.data?.accessToken;
     if (!token) throw new Error("Token not found");
 
-    // Step 2: Sign In
+    // Step 2: Sign In using NextAuth
     const result = await signIn("credentials", {
       redirect: false,
       token,
@@ -225,19 +226,33 @@ export default function SignupOtpModal({
 
     if (!result?.ok) throw new Error("SignIn failed");
 
-    // Step 3: Check user data
-    const studentData = response?.data?.student;
-    const name = studentData?.name?.trim() || "";
-    const emailMissing = !studentData?.email?.trim();
-    const nameMissing = !studentData?.name?.trim();
+    // Step 3: Get Session and Profile
+    const session = await getSession();
+    const accessToken = session?.accessToken;
+    console.log("Updated session:", session);
+
+    if (!accessToken) throw new Error("Access token not found in session");
+
+    const profileResponse = await getUserProfile(accessToken);
+
+    if (!profileResponse.success || !profileResponse.user) {
+      throw new Error("Failed to fetch user profile");
+    }
+
+    const student = profileResponse.user;
+    const name = student?.name?.trim() || "";
+    const emailMissing = !student?.email?.trim();
+    const nameMissing = !student?.name?.trim();
 
     setProfileData((prev) => ({
       ...prev,
       fullName: name,
     }));
 
-    //  Step 4: Create Cart always
-    const programSelectionData = JSON.parse(localStorage.getItem("programSelectionData") || "{}");
+    // Step 4: Create Cart
+    const programSelectionData = JSON.parse(
+      localStorage.getItem("programSelectionData") || "{}"
+    );
     const instituteCourseSummaryId = programSelectionData.instituteCourseSummaryId;
     const selectedPrograms = programSelectionData.selectedProgramIds || [];
 
@@ -246,16 +261,15 @@ export default function SignupOtpModal({
         const cartResponse = await createCart(
           Number(instituteCourseSummaryId),
           selectedPrograms,
-          token
+          accessToken
         );
-
         console.log("Cart created:", cartResponse);
       } catch (cartErr) {
         console.error("Cart creation failed:", cartErr);
       }
     }
 
-    // Step 5: Route user based on profile completeness
+    // Step 5: Profile completeness check
     if (emailMissing || nameMissing) {
       setStep(3);
       Step?.(3);
