@@ -1,0 +1,91 @@
+@use "../../styles/utils/mixins";
+
+#howThisWorkModal{
+@include mixins.modalDesign();
+&{
+    z-index: 9;
+}
+
+.howThisWorkDiv{
+    text-align: left;;
+
+    h2{
+    @include mixins.font(24px,500);
+    color: #fff;
+    margin-bottom: 12px;
+    }
+
+    .howThisWorkText{
+        @include mixins.font(14px,400);
+        color: #fff;
+        margin-bottom: 24px;
+    }
+
+    .faqListDiv{
+        height: 250px;
+        overflow-y: auto;
+        .faqList{
+            list-style-type: none;
+            position: relative;
+
+            &::before{
+                content: "";
+                position: absolute;
+                left: 16px;
+                top: 10px;
+                width: 2px;
+                height: 100%;
+                background-color: #FB283D;
+            }
+
+
+            li{
+                position: relative;
+                margin-bottom: 28px;
+                margin-left: 40px;
+
+                &::before{
+                    content: "";
+                    position: absolute;
+                    left: -39px;
+                    width: 32px;
+                    height: 32px;
+                    background-color: #FB283D;
+                    border-radius: 50%;
+                }
+
+                .stepsCount{
+                    @include mixins.font(16px,400);
+                    position: absolute;
+                    color: #fff;
+                    left: -28px;
+                    top: 4px;
+                }
+            }
+            strong{
+                @include mixins.font(14px, 500);
+                color: #fff;
+            }
+
+            span{
+                @include mixins.font(14px, 400);
+                color: #A8A8A8;
+            }
+        }
+    }
+
+    .callHelperDiv{
+        padding-top: 16px;
+        p{
+            @include mixins.font(14px, 400);
+            color: #fff;
+            margin-bottom: 12px;
+        }
+        a{
+            @include mixins.button();
+            width: 100%;
+        }
+    }
+}
+
+}

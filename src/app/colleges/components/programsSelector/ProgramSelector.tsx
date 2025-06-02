@@ -12,6 +12,7 @@ import { useApplications } from "@/hooks/useApplications";
 import { updateInstituteProgram } from "@/api/services/updateInstituteProgram";
 import Link from "next/link";
 import CollegeLogo from "@/components/LogoErrorHandle";
+import SignupOtpModal from "../../../../components/AuthForm/SignupOtpModal";
 
 interface ProgramSelectorProps {
   isOpen: boolean;
@@ -59,21 +60,35 @@ const ProgramSelector = ({
   const [selectedPrograms, setSelectedPrograms] = useState<number[]>(instituteProgramIds || []);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const { data: session } = useSession();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const { status } = useSession();
+  const handleOpenModal = () => setIsModalOpen(true);
+  const handleCloseModal = () => setIsModalOpen(false);
   const { refetch } = useApplications(session?.accessToken || "");
 
   if (!isOpen) return null;
 
-  const handleProgramSelect = (programId: number) => {
-    setSelectedPrograms(prev => {
-      if (prev.includes(programId)) {
-        return prev.filter(id => id !== programId);
-      } else {
-        return [...prev, programId];
-      }
-    });
-  };
+    const handleProgramSelect = (programId: number) => {
+      setSelectedPrograms(prev => {
+        let updated: number[];
+
+        if (prev.includes(programId)) {
+          updated = prev.filter(id => id !== programId);
+        } else {
+          updated = [...prev, programId];
+        }
+        localStorage.setItem('programSelectionData', JSON.stringify({
+          instituteCourseSummaryId,
+          selectedProgramIds: updated
+        }));
+        
+        return updated;
+      });
+    };
+
 
   const handleUpdateInstituteProgram = async () => {
+  
     if (selectedPrograms.length > 0 && session?.accessToken && applicationId !== null) {
       console.log("selectedPrograms", selectedPrograms)
 
@@ -91,6 +106,8 @@ const ProgramSelector = ({
   };
 
   const handleConfirm = async () => {
+  
+   
     if (selectedPrograms.length > 0 && session?.accessToken) {
       try {
         const response = await createCart(instituteCourseSummaryId, selectedPrograms, session.accessToken);
@@ -171,37 +188,59 @@ const ProgramSelector = ({
             </div>
           </div>
 
-          <div className={styles.nextButtonWrapper}>
-            {buttonType === "addApplication" ? (
-              <button 
-                className={styles.nextButton}
-                disabled={selectedPrograms.length === 0}
-                onClick={handleConfirm}
-              >
-                <Image
-                  src={plusIcon}
-                  alt="arrowRight"
-                  width={24}
-                  height={24}
-                  priority
-                />
-                <p>Choose and Confirm</p>
-              </button>
-            ) : (
-              <button 
-                className={styles.nextButton}
-                disabled={selectedPrograms.length === 0}
-                onClick={handleUpdateInstituteProgram}
-              >
-                <p>Update my program</p>
-              </button>
-            )}
-          </div>
+         <div className={styles.nextButtonWrapper}>
+          {buttonType === "addApplication" ? (
+            <button 
+              className={styles.nextButton}
+              disabled={selectedPrograms.length === 0}
+              onClick={() => {
+                if (status !== "authenticated") {
+                  handleOpenModal(); 
+                  return;
+                }
+                handleConfirm(); 
+              }}
+            >
+              <Image
+                src={plusIcon}
+                alt="arrowRight"
+                width={24}
+                height={24}
+                priority
+              />
+              <p>Choose and Confirm</p>
+            </button>
+          ) : (
+            <button 
+              className={styles.nextButton}
+              disabled={selectedPrograms.length === 0}
+              onClick={() => {
+                if (status !== "authenticated") {
+                  handleOpenModal(); // Show login modal
+                  return;
+                }
+                handleUpdateInstituteProgram(); // Proceed if authenticated
+              }}
+            >
+              <p>Update my program</p>
+            </button>
+          )}
+        </div>
+
         </div>
       </div>
       <div
         className={`${styles.fadeLayer} ${styles.collegeDetailsModalFadeLayer}`}
       ></div>
+
+        {isModalOpen && (
+        <SignupOtpModal
+          mobile=""
+          step={1}
+          isOpen={isModalOpen}
+          onClose={handleCloseModal}
+        />
+      )}
 
       {showSuccessModal && (
         <div id={styles.programSucessModal}>

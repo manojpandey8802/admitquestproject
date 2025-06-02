@@ -17,6 +17,8 @@ import { useState } from "react";
 import ContactUs from "@/components/Contact/ContactUs";
 import Summary from "./components/summary/Summary";
 import { Application } from "@/types/application";
+import HowthisWork from "@/components/howThisWork/HowthisWork";
+import howitworkIcon from "../../../public/icons/howitworkIcon.svg";
 
 interface CartApplication {
   id: number;
@@ -31,9 +33,20 @@ interface Cart {
 const ApplicationCart = () => {
   const { addedColleges, setAddedColleges } = useAddedColleges();
   const { data: session } = useSession();
-  const { applicationsData, refetch } = useApplications(session?.accessToken || "");
+  const { applicationsData, refetch } = useApplications(
+    session?.accessToken || ""
+  );
   const [showToaster, setShowToaster] = useState(false);
   const [isContactUsOpen, setIsContactUsOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+  };
+
+  const handleOpenModal = () => {
+    setIsModalOpen(true);
+  };
 
   const handleRemoveApplication = async (applicationId: number) => {
     if (session?.accessToken) {
@@ -41,18 +54,20 @@ const ApplicationCart = () => {
         await removeApplication(applicationId, session.accessToken);
         refetch();
         setShowToaster(true);
-        
+
         // Update addedColleges in context and localStorage
         const updatedColleges = addedColleges.filter(
-          (app) => !applicationsData?.applications.some(
-            (application: Application) => application.id === applicationId && 
-            app.instituteId === application.institute_id &&
-            app.courseId === application.course_id
-          )
+          (app) =>
+            !applicationsData?.applications.some(
+              (application: Application) =>
+                application.id === applicationId &&
+                app.instituteId === application.institute_id &&
+                app.courseId === application.course_id
+            )
         );
         setAddedColleges(updatedColleges);
       } catch (error) {
-        console.error('Error removing application:', error);
+        console.error("Error removing application:", error);
       }
     }
   };
@@ -72,18 +87,35 @@ const ApplicationCart = () => {
           <BackButton />
           <span>Application Form</span>
         </div>
-          <Image
-            src={helpIcon}
-            alt="user Icon"
-            width={58}
-            height={24}
-            priority
-            onClick={() => setIsContactUsOpen(true)}
-          />
+        <Image
+          src={helpIcon}
+          alt="user Icon"
+          width={58}
+          height={24}
+          priority
+          onClick={() => setIsContactUsOpen(true)}
+        />
       </div>
       {addedColleges && addedColleges.length > 0 ? (
         <>
           <div className={styles.scrollableContainer}>
+            <div className={styles.howItWorkContainer}>
+              <p>Apply Smarter with AdmitQuest</p>
+              <button
+                onClick={handleOpenModal}
+                className={styles.howitworksButton}
+              >
+                How it Works
+                <Image
+                  src={howitworkIcon}
+                  alt="How it works"
+                  width={12}
+                  height={12}
+                  className={styles.howitworkIcon}
+                />
+              </button>
+              <HowthisWork isOpen={isModalOpen} onClose={handleCloseModal} />
+            </div>
             <div id={styles.applicationCartWrapper}>
               {applicationsData && (
                 <Cart
@@ -95,8 +127,9 @@ const ApplicationCart = () => {
             </div>
             <Coupon onUpdate={handleUpdateCoupon} />
 
-            {applicationsData && <Summary applicationsData={applicationsData}/>}
-
+            {applicationsData && (
+              <Summary applicationsData={applicationsData} />
+            )}
 
             <div className={styles.previewCartButton}>
               <Link href="/application/preview">
@@ -114,9 +147,18 @@ const ApplicationCart = () => {
       ) : (
         <div className={styles.noApplications}>No applications found</div>
       )}
-      <Toaster showToaster={showToaster} onClose={() => setShowToaster(false)} image={greenCheck} text="College Removed" spanText={`You've just removed a college from your application form.`} />
+      <Toaster
+        showToaster={showToaster}
+        onClose={() => setShowToaster(false)}
+        image={greenCheck}
+        text="College Removed"
+        spanText={`You've just removed a college from your application form.`}
+      />
 
-      <ContactUs isOpen={isContactUsOpen} onClose={() => setIsContactUsOpen(false)} />  
+      <ContactUs
+        isOpen={isContactUsOpen}
+        onClose={() => setIsContactUsOpen(false)}
+      />
     </>
   );
 };

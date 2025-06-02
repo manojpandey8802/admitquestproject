@@ -10,7 +10,6 @@ import varifiedIcon from "../../../../../public/icons/varified.svg";
 import ProgramSelector from "../programsSelector/ProgramSelector";
 import { useSession } from "next-auth/react";
 import rightCheckIcon from "../../../../../public/icons/rightCheck.svg";
-import SignupOtpModal from "../../../../components/AuthForm/SignupOtpModal";
 import ClientRouteTracker from "../../../../app/ClientRouteTracker";
 import { orderDataFetched } from "../../../../api/services/auth";
 import { Order } from "@/ types/type";
@@ -174,18 +173,23 @@ const CollegeDetailsModal = ({
   const [isProgramModalOpen, setIsProgramModalOpen] = useState(false);
   const [isApplicationAdded, setIsApplicationAdded] = useState(false);
   const [isAlreadyApplied, setIsAlreadyApplied] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isAppliedModalOpen, setAppliedModalOpen] = useState(false);
   const course = useCourse();
-  const courseID = course.selectedCourse?.id;
-  const { status } = useSession();
-  const handleOpenModal = () => setIsModalOpen(true);
-  const handleCloseModal = () => setIsModalOpen(false);
+  const [storedCourseId, setStoredCourseId] = useState<number | undefined>();
+  const courseID = course.selectedCourse?.id || storedCourseId;
   const [orders, setOrders] = useState<OrderWithDate[]>([]);
   const { data: session } = useSession();
   const token = session?.accessToken;
+
+  useEffect(() => {
+    const storedCourse = localStorage.getItem("selectedCourse");
+    if (storedCourse) {
+      const parsedCourse = JSON.parse(storedCourse);
+      setStoredCourseId(parsedCourse.id);
+    }
+  }, []);
 
   const handleCloseAppliedModal = () => {
     setAppliedModalOpen(false);
@@ -216,9 +220,11 @@ const CollegeDetailsModal = ({
   // Memoize the college data fetching logic
   const fetchCollegeData = useMemo(
     () => async () => {
+      console.log("Fetching college data for ID:", instituteId, "Course ID:", courseID);
       if (!instituteId || !courseID) return;
 
       try {
+        
         setIsLoading(true);
         setError(null);
         const response = await getCollegeCardDetails(courseID, instituteId);
@@ -327,16 +333,6 @@ const CollegeDetailsModal = ({
 
   // Optimize the application button rendering
   const renderApplicationButton = () => {
-    if (status !== "authenticated") {
-      return (
-        <ApplicationButton
-          onClick={handleOpenModal}
-          icon={addApplicationIcon}
-          text="Application Form"
-        />
-      );
-    }
-
     // If already applied and added to form
     if (isAlreadyApplied && isApplicationAdded) {
       return (
@@ -383,6 +379,7 @@ const CollegeDetailsModal = ({
       />
     );
   };
+
 
   const getAppliedDate = () => {
     if (!orders.length || !instituteId || !courseID) return "23rd Sept";
@@ -689,14 +686,7 @@ const CollegeDetailsModal = ({
 
       {renderProgramSelector()}
 
-      {isModalOpen && (
-        <SignupOtpModal
-          mobile=""
-          step={1}
-          isOpen={isModalOpen}
-          onClose={handleCloseModal}
-        />
-      )}
+ 
 
       {isAppliedModalOpen && (
         <ApplicationStatusModalContent
