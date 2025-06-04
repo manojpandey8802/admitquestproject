@@ -33,6 +33,16 @@ const formatDate = (dateString: string) => {
   return `${ordinal(day)} ${month} ${year}`;
 };
 
+const cleanHtml = (html: string): string => {
+  // Remove inline styles
+  let cleanedHtml = html.replace(/style="[^"]*"/g, '');
+  
+  // Remove &nbsp; entities
+  cleanedHtml = cleanedHtml.replace(/&nbsp;/g, ' ');
+  
+  return cleanedHtml;
+};
+
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
@@ -186,7 +196,7 @@ export default async function ArticlePage({ params, searchParams }: PageProps) {
               <div className={styles.articleContentDiv}>
                 <div
                   dangerouslySetInnerHTML={{
-                    __html: `${articleData.data.content}`,
+                    __html: cleanHtml(articleData.data.content),
                   }}
                 />
               </div>
