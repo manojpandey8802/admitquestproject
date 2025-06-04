@@ -37,6 +37,10 @@ interface Article {
   name: string;
   short_name: string;
   meta_title: string;
+  course : {
+    id: number;
+    name: string;
+  }
 }
 
 interface articleListingTypes {
@@ -74,7 +78,7 @@ export default function ArticleDivs({ smallView, articles }: articleListingTypes
                     className={styles.articleArrow}
                   />
 
-                  {article.isAdmissionAlert && (
+                  {article.course != null && (
                     <div className={styles.admissionAlert}>
                       <Image
                         src={fireIocn}

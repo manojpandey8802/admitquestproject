@@ -159,6 +159,10 @@ $colorBlack: black;
         display: flex;
         gap: 24px;
 
+        @include mixins.mobile {
+            display: block;
+        }
+
         .leftSideDiv {
             width: 70%;
 
@@ -173,11 +177,12 @@ $colorBlack: black;
             width: 30%;
 
             @include mixins.mobile {
-                display: none;
+                width: 100%;
             }
 
             h3 {
                 color: $colorBlack;
+                margin-bottom: 12px;
             }
         }
 

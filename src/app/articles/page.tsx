@@ -72,11 +72,7 @@ export default async function ArticleListing({
           <div className={styles.normalArticleListingDiv}>
             <ArticleDivs
               smallView={false}
-              articles={data.slice(1, 3)}
-            />
-            <ArticleDivs
-              smallView={false}
-              articles={data.slice(3, 5)}
+              articles={data}
             />
           </div>
         </div>

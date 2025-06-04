@@ -1,6 +1,7 @@
 import styles from "../ArticleListing.module.scss";
 import ArticleDivs from "../components/ArticleDiv/ArticleDivs";
 import { getArticleDetails } from "../../../api/services/articles";
+import {getSimilarArticlesListing} from "../../../api/services/articles";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import Image from "next/image";
@@ -38,8 +39,6 @@ export async function generateMetadata({
   try {
     const resolvedParams = await params;
     const articleData = await getArticleDetails(resolvedParams.slug);
-
-    console.log(articleData);
 
     if (!articleData?.data) {
       return {
@@ -100,6 +99,15 @@ export default async function ArticlePage({ params, searchParams }: PageProps) {
         },
       },
     };
+
+    let similarArticles = { data: [] };
+    if (articleData.data.course) {
+      const response = await getSimilarArticlesListing(articleData.data.course.id);
+      // Filter out the current article from similar articles
+      similarArticles = {
+        data: response.data.filter((article: { id: number }) => article.id !== articleData.data.id)
+      };
+    }
 
     return (
       <>
@@ -167,7 +175,7 @@ export default async function ArticlePage({ params, searchParams }: PageProps) {
               __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
             }}
           />
-          <h1>{articleData.data.meta_title}</h1>
+          <h1>{articleData.data.name}</h1>
 
           <span className={styles.readTime}>
             1 min read, Updated on {formatDate(articleData.data.updated_at)}
@@ -184,15 +192,15 @@ export default async function ArticlePage({ params, searchParams }: PageProps) {
               </div>
             </div>
 
+            {similarArticles.data.length > 0 && (
             <div className={styles.rightSideDiv}>
               <h3>Similar Articles</h3>
               <div className="similarArticleDiv">
-                <ArticleDivs smallView={true} />
-                <ArticleDivs smallView={true} />
-                <ArticleDivs smallView={true} />
-                <ArticleDivs smallView={true} />
+                <ArticleDivs smallView={true} articles={similarArticles.data} />
               </div>
             </div>
+            )}
+
           </div>
         </div>
 
@@ -203,7 +211,11 @@ export default async function ArticlePage({ params, searchParams }: PageProps) {
               <Link href={"/"}>Start Your Application</Link>
             ) : (
               <Link
-                href={`/colleges?course=${articleData.data.course.slug}-${articleData.data.course.id}`}
+                href={
+                  articleData.data.state
+                    ? `/colleges/${articleData.data.course.slug}-${articleData.data.state.shortname}`
+                    : `/colleges?course=${articleData.data.course.slug}-${articleData.data.course.id}`
+                }
               >
                 Explore {articleData.data.course.display_name} Colleges
               </Link>
