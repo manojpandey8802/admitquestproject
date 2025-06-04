@@ -17,11 +17,8 @@ interface RootLayoutProps {
 
 export default function RootLayout({ children }: RootLayoutProps) {
   const pathname = usePathname();
-  console.log("pathname",pathname)
   const alternateViewPaths = ['/articles', '/aboutus', '/terms' , '/privacy', '/frequentlyaskedquestions'];
   const isDesktopPath = !alternateViewPaths.some(path => pathname?.startsWith(path));
-  
-  console.log("isDesktop", isDesktopPath);
 
   return (
     <NewRootLayout>
