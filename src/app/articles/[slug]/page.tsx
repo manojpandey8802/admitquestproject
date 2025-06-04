@@ -188,7 +188,7 @@ export default async function ArticlePage({ params, searchParams }: PageProps) {
           <h1>{articleData.data.name}</h1>
 
           <span className={styles.readTime}>
-            1 min read, Updated on {formatDate(articleData.data.updated_at)}
+            {articleData.data.min_read_time} min read, Updated on {formatDate(articleData.data.updated_at)}
           </span>
 
           <div className={styles.articleFlexDivWrap}>
