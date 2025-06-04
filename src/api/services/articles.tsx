@@ -1,8 +1,8 @@
 import fetchClient from '../utils/fetchClient';
 
-export const getArticlesListing = async () => {
+export const getArticlesListing = async (pageNumber : number) => {
   try {
-    const response = await fetchClient('/utils/articles?order=desc&limit=10');
+    const response = await fetchClient(`/utils/articles?order=desc&limit=6&page=${pageNumber}`);
     return response;
   } catch (error) {
     console.error('Error fetching articles linsting:', error);

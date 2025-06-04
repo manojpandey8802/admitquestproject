@@ -39,7 +39,7 @@ export default function Footer() {
           </p>
         </div>
 
-        <Link href="/apply-now" className={styles.applyNowButton}>
+        <Link href="/" className={styles.applyNowButton}>
           Get Started
         </Link>
       </div>
@@ -76,7 +76,7 @@ export default function Footer() {
             <Link href="/terms" className={styles.footerLink}>Terms & Conditions</Link>
           </div>
 
-          <Link href="/apply-now" className={styles.applyNowButton}>
+          <Link href="/" className={styles.applyNowButton}>
             Get Started
           </Link>
         </div>

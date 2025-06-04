@@ -17,6 +17,8 @@ import OrderList from "../profile/component/orderdatafetched";
 import ClientRouteTracker from "../../../app/ClientRouteTracker";
 import howadmitQuest from "../../../../public/icons/howadmitQuest.svg";
 import  HowthisWork  from "@/components/howThisWork/HowthisWork";
+import hamburgerIcon from "../../../../public/icons/hamburger.svg";
+
 
 
 
@@ -284,6 +286,30 @@ export default function ProfilePage() {
               />
               <p>How AdmitQuest Works?</p>
             </div>
+            <div className={style.profileditmidright}>
+              <Image
+                src="/icons/arrowright.svg"
+                alt="Arrow"
+                width={20}
+                height={20}
+                priority
+              />
+            </div>
+          </div>
+          
+          <div className={style.profileeditmid}>
+          <Link href="/frequentlyaskedquestions">
+            <div className={style.profileditmidleft}>
+              <Image
+                src={hamburgerIcon}
+                alt="Privacy Policy"
+                width={20}
+                height={20}
+                priority
+              />
+              <p>Frequently Asked Questions</p>
+            </div>
+            </Link>
             <div className={style.profileditmidright}>
               <Image
                 src="/icons/arrowright.svg"

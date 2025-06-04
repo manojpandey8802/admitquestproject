@@ -3,48 +3,90 @@ import Image from "next/image";
 import grayArrow from "../../../../../public/icons/grayArrow.svg";
 import fireIocn from "../../../../../public/icons/fireIcon.svg";
 import styles from "../../ArticleListing.module.scss";
-import test from "../../../../../public/images/testthis.png";
+import ArticleImage from "./ArticleImage";
+import articleDefaultImage from "../../../../../public/images/articleDefault.svg";
 
-interface articleListingTypes{
-  smallView : boolean;
+
+const formatDate = (dateString: string) => {
+  const date = new Date(dateString);
+  const day = date.getDate();
+  const month = date.toLocaleString('default', { month: 'long' });
+  const year = date.getFullYear();
+  
+  // Add ordinal suffix to day
+  const ordinal = (day: number) => {
+    if (day > 3 && day < 21) return day + 'th';
+    switch (day % 10) {
+      case 1: return day + 'st';
+      case 2: return day + 'nd';
+      case 3: return day + 'rd';
+      default: return day + 'th';
+    }
+  };
+
+  return `${ordinal(day)} ${month} ${year}`;
+};
+
+interface Article {
+  id: string;
+  slug: string;
+  link_type: string;
+  updated_at: string;
+  featured_image: string;
+  isAdmissionAlert?: boolean;
+  name: string;
+  short_name: string;
+  meta_title: string;
 }
 
-export default function ArticleDivs({ smallView }: articleListingTypes) {
-    return (
-        <Link href="/" className={`${styles.articleDataDiv} ${smallView ? styles.smallWidthDivs : ''}`}>
-              <Image
-                src={test}
-                alt="Article Image"
-                width={240}
-                height={160}
-                className={styles.articleImage}
-              />
-              <div className={styles.articleInfo}>
-                <span>College admission</span>
-                <p>
-                  University of Mumbai course admission is both entrance and
-                  merit-based. Get more admission on MU admission 2025 now!
-                </p>
-                <span>24th March 2025</span>
-              </div>
-              <Image
-                src={grayArrow}
-                alt="Article Image"
-                width={16}
-                height={24}
-                className={styles.articleArrow}
-              />
+interface articleListingTypes {
+  smallView: boolean;
+  articles?: Article[];
+}
 
-              <div className={styles.admissionAlert}>
-                <Image
-                  src={fireIocn}
-                  alt="Article Image"
-                  width={16}
-                  height={16}
-                  className={styles.articleArrow}
-                />
-               <p>Admission Alert</p>
-              </div>
-            </Link>
-    );
+export default function ArticleDivs({ smallView, articles }: articleListingTypes) {
+    if (!articles) {
+        return null;
+    }
+
+    return articles.map((article) => {
+        return (
+            <Link key={article.id} href={`/articles/${article.slug}`} className={`${styles.articleDataDiv} ${smallView ? styles.smallWidthDivs : ''}`}>
+              <div className={styles.imgAndTitleDiv}>
+              <ArticleImage
+              src={article.featured_image || articleDefaultImage}
+              alt={article.short_name}
+              width={240}
+              height={160}
+              className={styles.articleImage}
+            />
+                  <div className={styles.articleInfo}>
+                    <span>College admission</span>
+                    <p>{article.name}</p>
+                    <span>{formatDate(article.updated_at)}</span>
+                  </div>
+                  </div>
+                  <Image
+                    src={grayArrow}
+                    alt="Article Image"
+                    width={16}
+                    height={24}
+                    className={styles.articleArrow}
+                  />
+
+                  {article.isAdmissionAlert && (
+                    <div className={styles.admissionAlert}>
+                      <Image
+                        src={fireIocn}
+                        alt="Article Image"
+                        width={16}
+                        height={16}
+                        className={styles.articleArrow}
+                      />
+                      <p>Admission Alert</p>
+                    </div>
+                  )}
+                </Link>
+        );
+    });
 }

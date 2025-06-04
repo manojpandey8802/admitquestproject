@@ -2,14 +2,14 @@
 
 $colorBlack: black;
 
-.articleListingPageWarapper{
+.articleListingPageWarapper {
     @include mixins.container();
 
-    .headingPara{
+    .headingPara {
         margin: 32px 0;
     }
 
-    h1{
+    h1 {
         @include mixins.font(32px, 600);
         margin-bottom: 12px;
         color: $colorBlack;
@@ -19,18 +19,18 @@ $colorBlack: black;
         }
     }
 
-    .articleInfoPara{
+    .articleInfoPara {
         @include mixins.font(14px, 400);
         color: $colorBlack;
     }
 
-    .highlightedArticle{
+    .highlightedArticle {
         margin-bottom: 12px;
     }
 
-    .normalArticleListingDiv{
+    .normalArticleListingDiv {
         display: grid;
-        grid-template-columns:  1fr 1fr;
+        grid-template-columns: 1fr 1fr;
         gap: 16px;
 
         @include mixins.mobile {
@@ -40,7 +40,7 @@ $colorBlack: black;
 }
 
 // article card styles
-.articleDataDiv{
+.articleDataDiv {
     position: relative;
     display: flex;
     align-items: center;
@@ -50,43 +50,56 @@ $colorBlack: black;
     border: 2px solid rgba(17, 17, 17, 0.04);
     box-shadow: 0px 4px 16px 0px rgba(17, 17, 17, 0.04);
 
-    &.smallWidthDivs{
+    .imgAndTitleDiv {
+        display: flex;
+        gap: 16px;
+    }
+
+    &.smallWidthDivs {
         margin-bottom: 12px;
-        .articleImage{
+
+        .articleImage {
             width: 150px;
             max-height: 127px;
         }
 
-        .articleInfo{
+        .articleInfo {
             padding: 4px 0;
-            p{
-            @include mixins.font(14px,600);
+
+            p {
+                @include mixins.font(14px, 600);
             }
         }
-        .admissionAlert{
-                right: 20px;
-                padding: 4px 8px;
-                p{
-                    display: none;
-                }
+
+        .admissionAlert {
+            right: 20px;
+            padding: 4px 8px;
+
+            p {
+                display: none;
+            }
         }
     }
 
-    .articleImage{
+    .articleImage {
         border-radius: 12px 0px 0px 12px;
-        @include mixins.mobile{
-        width: 100px;
+        object-fit: cover;
+
+        @include mixins.mobile {
+            width: 100px;
         }
     }
 
-    .articleInfo{
+    .articleInfo {
         padding: 12px 0;
-        span{
+
+        span {
             @include mixins.font(12px, 400);
             color: #2F2F2F;
         }
-        p{
-            @include mixins.font(18px,600);
+
+        p {
+            @include mixins.font(18px, 600);
             color: $colorBlack;
             margin-bottom: 8px;
             overflow: hidden;
@@ -95,13 +108,13 @@ $colorBlack: black;
             line-clamp: 3;
             -webkit-box-orient: vertical;
 
-            @include mixins.mobile{
-            @include mixins.font(14px,600);
+            @include mixins.mobile {
+                @include mixins.font(14px, 600);
             }
         }
     }
 
-    .admissionAlert{
+    .admissionAlert {
         position: absolute;
         top: 0;
         right: 40px;
@@ -116,7 +129,8 @@ $colorBlack: black;
 
         @include mixins.mobile {
             padding: 4px 8px;
-            p{
+
+            p {
                 display: none;
             }
         }
@@ -126,42 +140,168 @@ $colorBlack: black;
 
 // styles for article details wrapper
 
-#articleDetailsWrapper{
+#articleDetailsWrapper {
     @include mixins.container();
-   
-    h1{
+
+    h1 {
         @include mixins.font(28px, 600);
         color: $colorBlack;
+        margin-top: 24px;
     }
 
-    .readTime{
+    .readTime {
         @include mixins.font(12px, 400);
         color: #707070;
     }
 
-    .articleFlexDivWrap{
+    .articleFlexDivWrap {
         margin-top: 24px;
         display: flex;
         gap: 24px;
 
-        .leftSideDiv{
+        .leftSideDiv {
             width: 70%;
+
             @include mixins.mobile {
                 width: 100%;
             }
         }
 
-        .rightSideDiv{
+        .rightSideDiv {
             position: sticky;
             top: 0;
             width: 30%;
+
             @include mixins.mobile {
                 display: none;
             }
+
+            h3 {
+                color: $colorBlack;
+            }
         }
 
-        .articleContentDiv{
+        .articleContentDiv {
             @include mixins.articleContent();
+        }
+    }
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin-top: 2rem;
+    padding: 1rem 0;
+
+    .pagesWrapper {
+        display: flex;
+        gap: 4px;
+    }
+
+    .arrowBtn,
+    .pageBtn {
+        width: 35px;
+        height: 35px;
+        padding: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        background: #fff;
+        color: #222;
+        text-decoration: none;
+        transition: all 0.2s;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .arrowBtn {
+        font-size: 2rem;
+        color: #fb283d;
+        border-color: #fb283d;
+        background: #fff;
+
+        &:hover:not(.disabled) {
+            background: #fff0f2;
+        }
+    }
+
+    .pageBtn {
+        @include mixins.font(12px, 400);
+        color: #222;
+        border-color: #e2e8f0;
+        background: #fff;
+
+        &:hover:not(.active) {
+            border-color: #fb283d;
+            color: #fb283d;
+        }
+    }
+
+    .active {
+        border-color: #fb283d;
+        background: #fff0f2;
+        color: #fb283d;
+        font-weight: 600;
+    }
+
+    .disabled {
+        opacity: 0.5;
+        pointer-events: none;
+        cursor: not-allowed;
+        color: #bdbdbd;
+        border-color: #bdbdbd;
+        background: #fff;
+    }
+}
+
+
+.floatingWrapper {
+    @include mixins.desktop {
+        @include mixins.container();
+    }
+}
+
+.floatingCtaDiv {
+    @include mixins.floatingCTA();
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    border-radius: 16px;
+    border: 1px solid #FFD7DB;
+    background: #F7F8FA;
+
+    @include mixins.mobile {
+        border-radius: 16px 16px 0 0;
+        border-bottom: none;
+    }
+
+
+    p {
+        @include mixins.font(20px, 700);
+        color: $colorBlack;
+
+        @include mixins.mobile {
+            display: none;
+        }
+    }
+
+    a {
+        @include mixins.font(14px, 700);
+        display: block;
+        padding: 16px 24px;
+        color: #F7F8FA;
+        background: linear-gradient(91deg, #FE2A3F 1.09%, #DD1529 99.77%);
+        border-radius: 8px;
+        text-align: center;
+
+        @include mixins.mobile {
+            width: 100%;
         }
     }
 }

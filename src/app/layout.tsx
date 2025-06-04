@@ -1,31 +1,30 @@
-import { createMetadata } from "@/components/SEO";
+"use client"; // Mark this component as a Client Component
+
+// import { createMetadata } from "@/components/SEO";
 import NewRootLayout from "./new-layout";
 import DesktopLayout from "./desktop-layout";
-import { Metadata } from "next";
-import { headers } from "next/headers";
+// import { Metadata } from "next";
+import { usePathname } from "next/navigation";
 
-export const metadata: Metadata = createMetadata({
-  title: "AdmitQuest – Your College Admission Companion",
-  description: "Start your journey to top colleges with AdmitQuest. Easy applications, smart recommendations, and more.",
-});
+// export const metadata: Metadata = createMetadata({
+//   title: "AdmitQuest – Your College Admission Companion",
+//   description: "Start your journey to top colleges with AdmitQuest. Easy applications, smart recommendations, and more.",
+// });
 
 interface RootLayoutProps {
   children: React.ReactNode;
 }
 
-export default async function RootLayout({ children }: RootLayoutProps) {
-  
-  const headersData = await headers();
-  const pathname = headersData.get("x-pathname") || "/articles";
-  console.log("Current pathname:", pathname);
-
-  // Define paths that should have a different view
-  const alternateViewPaths = ['/articles', '/aboutus', '/resources'];
-  const isDesktopPath = !alternateViewPaths.some(path => pathname.startsWith(path));
+export default function RootLayout({ children }: RootLayoutProps) {
+  const pathname = usePathname();
+  const alternateViewPaths = ['/articles', '/aboutus', '/terms' , '/privacy', '/frequentlyaskedquestions'];
+  const isDesktopPath = !alternateViewPaths.some(path => pathname?.startsWith(path));
 
   return (
     <NewRootLayout>
-      {isDesktopPath ? <DesktopLayout>{children}</DesktopLayout> : children}
+      <div style={{ backgroundColor: isDesktopPath ? '#131313' : 'white' }}>
+        {isDesktopPath ? <DesktopLayout>{children}</DesktopLayout> : children}
+      </div>
     </NewRootLayout>
   );
 }
