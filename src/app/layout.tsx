@@ -22,7 +22,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
 
   return (
     <NewRootLayout>
-      <div style={{ backgroundColor: isDesktopPath ? '#131313' : 'white' }}>
+      <div style={{ backgroundColor: isDesktopPath ? '#131313' : 'white', height: '100vh' }}>
         {isDesktopPath ? <DesktopLayout>{children}</DesktopLayout> : children}
       </div>
     </NewRootLayout>
