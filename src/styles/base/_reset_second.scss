@@ -11,3 +11,18 @@ html,body{
         color: #262626;
     }
 }
+
+@media (max-width: 767px) {
+    .firstSpan{
+        &:last-child{
+            width: 200px;
+            white-space: pre-line;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            line-clamp: 1;
+            -webkit-box-orient: vertical;
+    }
+    }
+}
