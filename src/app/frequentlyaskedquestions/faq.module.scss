@@ -14,6 +14,9 @@ $colorBlack : black;
     .sectionParent{
         display: flex;
         gap: 24px;
+        @include mixins.mobile{
+            display: block;
+        }
     }
 
     .faqContent{
@@ -27,7 +30,12 @@ $colorBlack : black;
     .articleListing{
         width: 30%;
         @include mixins.mobile{
-            display: none;
+            width: 100%;
+        }
+
+
+        h3{
+            margin-bottom: 12px;
         }
     }
 

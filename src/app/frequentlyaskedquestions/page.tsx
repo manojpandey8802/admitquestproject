@@ -2,8 +2,15 @@ import styles from "./faq.module.scss";
 import { Accordion } from "@/components/faqAccordion/Accordion";
 import { faqData } from "@/types/faqSchema";
 import ArticleDivs from "../articles/components/ArticleDiv/ArticleDivs";
+import { createMetadata } from "@/components/SEO";
+import { getArticlesListing } from "@/api/services/articles";
 
-export default function FaqPage() {
+export const metadata = createMetadata({
+    title: "College Application Help Frequently Asked Questions - AdmitQuest",
+    description: "Find answers to common questions about AdmitQuest Application, including account setup, college search, application process, and more. Get the support you need to apply with confidence.",
+  });
+
+export default async function FaqPage() {
     // Group FAQs by category
     const faqsByCategory = faqData.reduce((acc, faq) => {
         const category = faq.category || 'General';
@@ -27,6 +34,10 @@ export default function FaqPage() {
             }
         }))
     };
+
+    const response = await getArticlesListing(1);
+    const articleListing = response.data;
+
 
     return (
         <div id={styles.faqContainer}>
@@ -55,7 +66,7 @@ export default function FaqPage() {
 
             <div className={styles.articleListing}>
                 <h3>Helpful Articles</h3>
-            <ArticleDivs smallView={true}/>
+            <ArticleDivs smallView={true} articles={articleListing}/>
             </div>
             </div>
         </div>
