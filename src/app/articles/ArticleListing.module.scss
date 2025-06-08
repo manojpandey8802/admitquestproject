@@ -265,13 +265,14 @@ $colorBlack: black;
 
 
 .floatingWrapper {
+    @include mixins.floatingCTA();
+
     @include mixins.desktop {
         @include mixins.container();
     }
 }
 
 .floatingCtaDiv {
-    @include mixins.floatingCTA();
     padding: 12px;
     display: flex;
     align-items: center;
