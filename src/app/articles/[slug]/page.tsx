@@ -241,7 +241,7 @@ export default async function ArticlePage({ params, searchParams }: PageProps) {
               <div className={styles.rightSideDiv}>
                 <h3>Other Articles</h3>
                 <div className="similarArticleDiv">
-                  <ArticleDivs smallView={true} articles={articleList.data} />
+                  <ArticleDivs smallView={true} articles={articleList.data.slice(0,4)} />
                 </div>
               </div>
             )}

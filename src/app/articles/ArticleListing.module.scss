@@ -179,6 +179,7 @@ $colorBlack: black;
             position: sticky;
             top: 0;
             width: 30%;
+            height: 100vh;
 
             @include mixins.mobile {
                 width: 100%;
