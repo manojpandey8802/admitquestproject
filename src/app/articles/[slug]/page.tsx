@@ -1,7 +1,10 @@
 import styles from "../ArticleListing.module.scss";
 import ArticleDivs from "../components/ArticleDiv/ArticleDivs";
-import { getArticleDetails } from "../../../api/services/articles";
-import {getSimilarArticlesListing} from "../../../api/services/articles";
+import {
+  getArticleDetails,
+  getSimilarArticlesListing,
+  getArticlesListing,
+} from "../../../api/services/articles";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import Image from "next/image";
@@ -16,17 +19,21 @@ interface PageProps {
 const formatDate = (dateString: string) => {
   const date = new Date(dateString);
   const day = date.getDate();
-  const month = date.toLocaleString('default', { month: 'long' });
+  const month = date.toLocaleString("default", { month: "long" });
   const year = date.getFullYear();
-  
+
   // Add ordinal suffix to day
   const ordinal = (day: number) => {
-    if (day > 3 && day < 21) return day + 'th';
+    if (day > 3 && day < 21) return day + "th";
     switch (day % 10) {
-      case 1: return day + 'st';
-      case 2: return day + 'nd';
-      case 3: return day + 'rd';
-      default: return day + 'th';
+      case 1:
+        return day + "st";
+      case 2:
+        return day + "nd";
+      case 3:
+        return day + "rd";
+      default:
+        return day + "th";
     }
   };
 
@@ -35,11 +42,11 @@ const formatDate = (dateString: string) => {
 
 const cleanHtml = (html: string): string => {
   // Remove inline styles
-  let cleanedHtml = html.replace(/style="[^"]*"/g, '');
-  
+  let cleanedHtml = html.replace(/style="[^"]*"/g, "");
+
   // Remove &nbsp; entities
-  cleanedHtml = cleanedHtml.replace(/&nbsp;/g, ' ');
-  
+  cleanedHtml = cleanedHtml.replace(/&nbsp;/g, " ");
+
   return cleanedHtml;
 };
 
@@ -110,12 +117,18 @@ export default async function ArticlePage({ params, searchParams }: PageProps) {
       },
     };
 
+    const articleList = await getArticlesListing(1);
+
     let similarArticles = { data: [] };
     if (articleData.data.course) {
-      const response = await getSimilarArticlesListing(articleData.data.course.id);
+      const response = await getSimilarArticlesListing(
+        articleData.data.course.id
+      );
       // Filter out the current article from similar articles
       similarArticles = {
-        data: response.data.filter((article: { id: number }) => article.id !== articleData.data.id)
+        data: response.data.filter(
+          (article: { id: number }) => article.id !== articleData.data.id
+        ),
       };
     }
 
@@ -188,7 +201,8 @@ export default async function ArticlePage({ params, searchParams }: PageProps) {
           <h1>{articleData.data.name}</h1>
 
           <span className={styles.readTime}>
-            {articleData.data.min_read_time} min read, Updated on {formatDate(articleData.data.updated_at)}
+            {articleData.data.min_read_time} min read, Updated on{" "}
+            {formatDate(articleData.data.updated_at)}
           </span>
 
           <div className={styles.articleFlexDivWrap}>
@@ -202,15 +216,24 @@ export default async function ArticlePage({ params, searchParams }: PageProps) {
               </div>
             </div>
 
-            {similarArticles.data.length > 0 && (
-            <div className={styles.rightSideDiv}>
-              <h3>Similar Articles</h3>
-              <div className="similarArticleDiv">
-                <ArticleDivs smallView={true} articles={similarArticles.data} />
+            {similarArticles.data.length > 0 ? (
+              <div className={styles.rightSideDiv}>
+                <h3>Similar Articles</h3>
+                <div className="similarArticleDiv">
+                  <ArticleDivs
+                    smallView={true}
+                    articles={similarArticles.data}
+                  />
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className={styles.rightSideDiv}>
+                <h3>Other Articles</h3>
+                <div className="similarArticleDiv">
+                  <ArticleDivs smallView={true} articles={articleList.data} />
+                </div>
+              </div>
             )}
-
           </div>
         </div>
 

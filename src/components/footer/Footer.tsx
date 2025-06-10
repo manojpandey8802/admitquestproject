@@ -66,7 +66,7 @@ export default function Footer() {
           <div className={styles.linksContainer}>
             <p>Site</p>
             <Link href="/articles" className={styles.footerLink}> Articles</Link>
-            <Link href="/applications" className={styles.footerLink}> Application Form</Link>
+            <Link href="/start-application" className={styles.footerLink}> Application Form</Link>
           </div>
 
           <div className={styles.linksContainer}>
