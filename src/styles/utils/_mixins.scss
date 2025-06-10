@@ -323,7 +323,7 @@
 }
 
 @mixin articleContent{
-  p,span{
+  p,span,li{
     @include font(14px, 400);
     color: #000;
   }
@@ -335,6 +335,7 @@
 
   h2{
     color: #000;
+    margin-top: 4px;
   }
 
   a{
