@@ -119,6 +119,8 @@ export default async function ArticlePage({ params, searchParams }: PageProps) {
 
     const articleList = await getArticlesListing(1);
 
+    console.log(articleData.data.featured_image);
+
     let similarArticles = { data: [] };
     if (articleData.data.course) {
       const response = await getSimilarArticlesListing(
