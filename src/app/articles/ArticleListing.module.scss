@@ -147,6 +147,10 @@ $colorBlack: black;
         @include mixins.font(28px, 600);
         color: $colorBlack;
         margin-top: 24px;
+
+        @include mixins.mobile{
+            margin-top: 12px;
+        }
     }
 
     .readTime {

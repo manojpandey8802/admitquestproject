@@ -186,7 +186,7 @@ export default async function ArticlePage({ params, searchParams }: PageProps) {
                 itemProp="item"
                 href={`/articles/${articleData.data.slug}`}
               >
-                <span itemProp="name">{articleData.data.meta_title}</span>
+                <span itemProp="name">{articleData.data.short_name}</span>
               </Link>
               <meta itemProp="position" content="3" />
             </span>
@@ -243,6 +243,7 @@ export default async function ArticlePage({ params, searchParams }: PageProps) {
             {articleData.data.course == null ? (
               <Link href={"/"}>Start Your Application</Link>
             ) : (
+              console.log(articleData),
               <Link
                 href={
                   articleData.data.state
@@ -250,7 +251,7 @@ export default async function ArticlePage({ params, searchParams }: PageProps) {
                     : `/colleges?course=${articleData.data.course.slug}-${articleData.data.course.id}`
                 }
               >
-                Explore {articleData.data.course.display_name} Colleges
+                Explore {articleData.data.course.short_name} Colleges
               </Link>
             )}
           </div>
