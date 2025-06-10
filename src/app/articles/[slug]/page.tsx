@@ -119,7 +119,6 @@ export default async function ArticlePage({ params, searchParams }: PageProps) {
 
     const articleList = await getArticlesListing(1);
 
-    console.log(articleData.data.featured_image);
 
     let similarArticles = { data: [] };
     if (articleData.data.course) {
@@ -255,7 +254,6 @@ export default async function ArticlePage({ params, searchParams }: PageProps) {
             {articleData.data.course == null ? (
               <Link href={"/"}>Start Your Application</Link>
             ) : (
-              console.log(articleData),
               <Link
                 href={
                   articleData.data.state
