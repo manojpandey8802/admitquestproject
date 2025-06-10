@@ -208,6 +208,16 @@ export default async function ArticlePage({ params, searchParams }: PageProps) {
           <div className={styles.articleFlexDivWrap}>
             <div className={styles.leftSideDiv}>
               <div className={styles.articleContentDiv}>
+
+            {articleData.data.featured_image && (
+              <Image 
+                src={articleData.data.featured_image}
+                alt="Featured Image"
+                width={100}
+                height={200}
+              />
+            )}
+              
                 <div
                   dangerouslySetInnerHTML={{
                     __html: cleanHtml(articleData.data.content),
