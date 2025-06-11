@@ -1,9 +1,9 @@
 import styles from "./faq.module.scss";
 import { Accordion } from "@/components/faqAccordion/Accordion";
 import { faqData } from "@/types/faqSchema";
-import ArticleDivs from "../articles/components/ArticleDiv/ArticleDivs";
+// import ArticleDivs from "../articles/components/ArticleDiv/ArticleDivs";
 import { createMetadata } from "@/components/SEO";
-import { getArticlesListing } from "@/api/services/articles";
+// import { getArticlesListing } from "@/api/services/articles";
 
 export const metadata = createMetadata({
   title: "College Application Help Frequently Asked Questions - AdmitQuest",
@@ -36,8 +36,8 @@ export default async function FaqPage() {
     })),
   };
 
-  const response = await getArticlesListing(1);
-  const articleListing = response.data;
+//   const response = await getArticlesListing(1);
+//   const articleListing = response.data;
 
   return (
     <div id={styles.faqContainer}>
@@ -63,7 +63,7 @@ export default async function FaqPage() {
             </div>
           ))}
         </div>
-        {articleListing && (
+        {/* {articleListing && (
           <div className={styles.articleListing}>
             <h3>Helpful Articles</h3>
             <ArticleDivs
@@ -71,7 +71,7 @@ export default async function FaqPage() {
               articles={articleListing.slice(0, 4)}
             />
           </div>
-        )}
+        )} */}
       </div>
     </div>
   );
