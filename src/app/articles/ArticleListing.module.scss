@@ -148,7 +148,7 @@ $colorBlack: black;
         color: $colorBlack;
         margin-top: 24px;
 
-        @include mixins.mobile{
+        @include mixins.mobile {
             margin-top: 12px;
         }
     }
@@ -176,10 +176,13 @@ $colorBlack: black;
         }
 
         .rightSideDiv {
-            position: sticky;
-            top: 0;
-            width: 30%;
-            height: 100vh;
+
+            @include mixins.desktop {
+                position: sticky;
+                top: 0;
+                width: 30%;
+                height: 100vh;
+            }
 
             @include mixins.mobile {
                 width: 100%;
@@ -188,6 +191,10 @@ $colorBlack: black;
             h3 {
                 color: $colorBlack;
                 margin-bottom: 12px;
+
+                @include mixins.mobile {
+                    margin-top: 12px;
+                }
             }
         }
 
