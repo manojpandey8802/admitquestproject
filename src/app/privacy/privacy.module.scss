@@ -1,6 +1,7 @@
 @use "../../styles/utils/mixins";
 @use "../../styles/utils/variables";
 
+$colorBlack : black;
 
 .privacyheader {
     display: flex;
@@ -27,37 +28,39 @@
     flex-direction: column;
     gap: 12px;
     padding: 16px;
+    @include mixins.container();
+
    
 
 
     p{
-        color: #A2A2A7;
+        color: $colorBlack;
         @include mixins.font(14px, 400);
         padding-bottom: 0px;
         margin-bottom: 0px;
     }
 
     h2{
-        color: #A2A2A7;
+        color: $colorBlack;
         @include mixins.font(22px, 600);
         padding-bottom: 0px;
         margin-bottom: 0px;
     }
 
     h4{
-        color: #A2A2A7;
+        color: $colorBlack;
         @include mixins.font(18px, 600);
         padding-bottom: 0px;
         margin-bottom: 0px;
     }
 
     ol{
-        color: #A2A2A7;
+        color: $colorBlack;
         padding: 0px 16px!important;
     }
 
     ul{
-        color: #A2A2A7;
+        color: $colorBlack;
         padding: 0px 16px!important;
     }
 }

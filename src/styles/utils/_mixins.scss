@@ -308,3 +308,121 @@
   }
   
 }
+
+@mixin container{
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 16px;
+  box-sizing: border-box;
+  @include desktop {
+    padding: 24px 120px;
+  }
+  @include mobile {
+    padding: 16px 24px;
+  }
+}
+
+@mixin articleContent{
+  p,span,li{
+    @include font(14px, 400);
+    color: #000;
+  }
+
+  h3{
+    @include font(20px, 600);
+    color: #000;
+  }
+
+  h2{
+    color: #000;
+    margin-top: 4px;
+  }
+
+  a{
+    color: blue;
+  }
+
+  ol,ul{
+    margin-left: 24px;
+  }
+
+  strong{
+    color: #000;
+  }
+
+  img{
+    width: 100%;
+    height: auto;
+    margin: 12px 0;
+  }
+
+  li{
+    color: #000;
+  }
+
+  table{
+    width: 100%;
+    display: block;
+    margin: 16px 0;
+    border-radius: 8px 0 0 0;
+    border-collapse: collapse;
+    overflow: scroll;
+
+    td{
+      color: #000;
+    }
+
+    tr{
+      &:nth-child(odd) {
+        background-color: #F7F3F3;
+      }
+
+      &:first-child{
+        background-color: #505050;
+        td{
+          *{
+            color: #fff !important;
+          }
+          &:first-child{
+            border-radius: 8px 0 0 0;
+          }
+          &:last-child{
+            border-radius: 0 8px 0 0;
+          }
+        }
+      }
+
+      &:last-child {
+        td{
+          &:first-child{
+            border-radius: 0 0 0 8px;
+          }
+          &:last-child{
+            border-radius: 0 0 8px 0;
+          }
+        }
+      }
+    }
+
+    th, td {
+      @include font(14px, 400);
+      padding: 16px;
+      border: 1px solid #ddd;
+      text-align: left;
+    }
+
+    th {
+      @include font(16px, 600);
+      background-color: #f2f2f2;
+    }
+  }
+}
+
+
+@mixin floatingCTA{
+  position: sticky;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9;
+}

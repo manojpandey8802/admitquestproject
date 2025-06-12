@@ -1,0 +1,52 @@
+@use "../../styles/utils/mixins";
+
+.accordion {
+    @include mixins.font(14px,500);
+    color: black;
+    border-bottom: 1px solid rgba(102, 102, 102, 0.10);
+    margin-bottom: 12px;
+}
+
+.accordionHeader {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 500;
+    color: #1a202c;
+    transition: background-color 0.2s ease;
+
+   
+
+    &.expanded {
+        border-bottom: 1px solid #e2e8f0;
+    }
+}
+
+.icon {
+    font-size: 1.5rem;
+    color: #4a5568;
+    transition: transform 0.2s ease;
+}
+
+.accordionContent {
+    @include mixins.font(14px,400);
+    padding: 12px 0;
+    color: #3D3D3D;
+    animation: slideDown 0.2s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+} 
