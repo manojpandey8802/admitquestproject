@@ -4,8 +4,17 @@ import { getToken } from "next-auth/jwt";
 
 export async function middleware(req: NextRequest) {
   const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
+  const response = NextResponse.next();
+  const { pathname, searchParams } = req.nextUrl;
+  const cookies = req.cookies;
 
-  const { pathname } = req.nextUrl;
+   ["utm_source", "utm_medium", "utm_campaign"].forEach((param) => {
+    const cookieName = `lead_${param}`;
+    const paramValue = searchParams.get(param);
+    if (paramValue && !cookies.has(cookieName)) {
+      response.cookies.set(cookieName, paramValue, { path: "/" });
+    }
+  });
 
   const protectedPaths = [
     "/profile",
@@ -14,6 +23,7 @@ export async function middleware(req: NextRequest) {
     "/paymentsuccess",
     "/paymentfailed",
     "/profile/applications",
+    "/application",
   ];
 
   const isProtectedRoute = protectedPaths.some(path => pathname.startsWith(path));
@@ -29,18 +39,9 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(new URL("/profile", req.url));
   }
 
-  return NextResponse.next();
+ return response;
 }
 
 export const config = {
-  matcher: [
-    "/login",
-    "/verification",
-    "/completeprofile",
-    "/profile",
-    "/profile/applications",
-    "/application/preview",
-    "/paymentsuccess",
-    "/paymentfailed",
-  ],
+  matcher: ["/((?!_next|favicon.ico|images).*)"], // run on all pages, exclude static files
 };
