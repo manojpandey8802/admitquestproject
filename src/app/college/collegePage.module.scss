@@ -1,0 +1,277 @@
+@use "../../styles/utils/mixins";
+
+@mixin commonPadding {
+    padding: 32px 16px;
+}
+
+@mixin h2Styles {
+    @include mixins.font(18px, 500);
+    color: #fff;
+    margin-bottom: 12px;
+}
+
+.breackLine {
+    border-top: 1px solid #2C2C2C;
+    border-bottom: 1px solid #2C2C2C;
+    background: #1C1C1C;
+}
+
+#heroSectionWrapper {
+    position: relative;
+    padding: 16px;
+
+    .heroImage {
+        top: 0;
+        left: 0;
+        right: 0;
+        width: -webkit-fill-available;
+        height: 300px;
+        position: absolute;
+        border-radius: 0px 0px 16px 16px;
+    }
+
+    .absoluteContentDiv {
+        position: absolute;
+        left: 16px;
+        right: 16px;
+
+        .topSection {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            span {
+                @include mixins.font(12px, 600);
+                display: flex;
+                align-items: center;
+                gap: 4px;
+                border-radius: 16px;
+                background: rgba(30, 30, 30, 0.70);
+                color: #fff;
+                padding: 4px 8px;
+            }
+        }
+    }
+
+    .instituteDetailsDiv {
+        margin-top: 16px;
+
+        .imageDiv {
+            background-color: #2A2A2A;
+            border-radius: 8px 8px 0px 0px;
+            padding: 16px 16px 0 16px;
+            width: min-content;
+
+            img {
+                width: 64px;
+                height: 64px;
+                border-radius: 50%;
+            }
+        }
+
+        .collegeDetails {
+            padding: 16px;
+            background-color: #2A2A2A;
+            border-radius: 0px 8px 8px 8px;
+
+            h1 {
+                @include mixins.font(22px, 500);
+                color: #fff;
+                text-overflow: ellipsis;
+                display: -webkit-box;
+                -webkit-box-orient: vertical;
+                -webkit-line-clamp: 2;
+                line-clamp: 2;
+                align-self: stretch;
+            }
+
+            .location {
+                @include mixins.font(14px, 400);
+                color: #C7C7C7;
+            }
+
+            .highlightSpanDiv {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                margin: 8px 0;
+
+                span {
+                    @include mixins.font(12px, 400);
+                    color: #333;
+                    display: flex;
+                    align-items: center;
+                    gap: 4px;
+                    padding: 0px 8px;
+                    background-color: #fff;
+                    border-radius: 12px;
+                }
+            }
+
+            .lastDate {
+                @include mixins.font(12px, 500);
+                display: flex;
+                justify-content: center;
+                // width: max-content;
+                color: #fff;
+                padding: 0px 8px;
+                background-color: #7D1D38;
+                border-radius: 12px;
+            }
+        }
+    }
+}
+
+
+// student ration section
+.studentRatioWrapper {
+    margin-top: 280px;
+    @include commonPadding();
+
+    h2 {
+        @include h2Styles();
+    }
+
+    .googleRatingDiv {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px;
+        border-radius: 16px;
+        border: 2px solid #3B3B3B;
+        background: #2D2D2D;
+        margin: 16px 0;
+
+        .studentRatingDiv {
+            display: flex;
+            align-items: flex-start;
+            flex-direction: column;
+
+            b {
+                @include mixins.font(20px, 800);
+                color: #D99000;
+            }
+
+            span {
+                @include mixins.font(10px, 400);
+                color: #fff;
+            }
+        }
+
+        .googleRatingDivChild {
+            display: flex;
+            border-radius: 8px;
+            background: #FFF;
+            padding: 4px 8px;
+
+            .googleRating {
+                @include mixins.font(14px, 600);
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                color: #4285F4;
+            }
+        }
+    }
+
+    .typeOfRatingWrapper {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+
+        .typeOfRatingDiv {
+            padding: 12px;
+            border-radius: 16px;
+            border: 2px solid #3B3B3B;
+            background: #2D2D2D;
+        }
+
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: 16px;
+            background: #3D3D3D;
+        }
+
+        .progress {
+            width: -webkit-fill-available;
+            accent-color: #D99000;
+            // background-color: #fff;
+        }
+
+        .progress::-moz-progress-bar{
+            background: lightblue;
+        }
+
+
+        p {
+            @include mixins.font(12px, 400);
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        span {
+            @include mixins.font(12px, 700);
+            color: #D99000;
+        }
+    }
+}
+
+
+// Top Recruiters Scss
+#topRecruitersWrapper {
+    @include commonPadding();
+
+    h2 {
+        @include h2Styles();
+    }
+
+    .topRecruitersParent {
+        display: grid;
+        grid-template-rows: auto auto;
+        grid-auto-flow: column;
+        overflow-x: scroll;
+        gap: 12px 8px;
+
+
+        .topRecruitersDiv {
+            @include mixins.font(12px, 400);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #333;
+
+            img {
+                border-radius: 50%;
+            }
+        }
+    }
+}
+
+
+// Gallery Scss
+
+#galleryWrapper{
+    @include commonPadding();
+
+    h2 {
+        @include h2Styles();
+    }
+
+    .galleryParent{
+        display: flex;
+        align-items: center;
+        overflow: scroll;
+        gap: 12px;
+
+        img{
+            border-radius: 8px;
+        }
+    }
+}
