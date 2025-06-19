@@ -1,0 +1,314 @@
+@use "../../styles/utils/mixins";
+.postappwrapper {
+    padding: 16px;
+
+    .topHeader {
+        display: flex;
+        align-items: center;
+        margin-bottom: 24px;
+        width: 100%;
+        justify-content: space-between;
+        p{
+            color: #fff;
+            font-size: 22;
+            font-weight: 500;
+        }
+
+        .topHeaderpost {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    }
+
+    .postappformwrapper{
+        .form{
+    
+            .poststep1{
+                p{
+                    color: #fff;
+                    font-size: 16px;
+                    font-weight: 500;
+                }
+            }
+
+            .inputallWrapper{
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+                width: 100%;
+                padding-top: 24px;
+            
+                .inputWrapper{
+                        position: relative;
+                        width: 100%;
+                        display: block;
+                        
+                        .inputField {
+                        @include mixins.input( $text-color : #fff,);
+                        width: 100%;
+                        &:focus{
+                            outline: none;
+                        }
+                        &:read-only {
+                            color: #B6B6B6;
+                            background: #262626;;
+                        }
+
+                        &::placeholder{
+                            color: #B6B6B6;
+                        }
+                        
+                        }
+
+                            
+                        textarea {
+                        @include mixins.input( $text-color : #fff);
+                        font-family: Poppins;
+                        width: 100%;
+                        &:focus{
+                            outline: none;
+                        }
+                        &:read-only {
+                            color: #727272;
+                            background: #262626;
+                        }
+
+                        &::placeholder{
+                            color: #B6B6B6;
+                        }
+                        }
+
+                        .selectcourse{
+                        @include mixins.input($text-color : #fff,);
+                        text-align: left;
+                        list-style-type: none;
+                        width: 100%;
+                        position: relative;
+                        &:focus{
+                            outline: none;
+                        }
+
+                        &::before{
+                            content: '';
+                            background-image: url('/icons/chevron-down.svg'); // Adjust path as needed
+                            background-repeat: no-repeat;
+                            background-size: 24px 24px;
+                            width: 24px;
+                            height: 24px;
+                            position: absolute;
+                            top: 50%;
+                            right: 16px;
+                            transform: translateY(-50%);
+                            pointer-events: none;
+                            cursor: pointer;
+                        }
+                        }
+
+                        label{
+                        text-align: left;
+                        font-size: 12px;
+                        display: flex;
+                        padding-bottom: 8px;
+                        color: #fff;
+                        }
+                    
+                        select {
+                          color: #fff;
+                          background: #232323;
+                          option {
+                            color: #fff;
+                            background: #232323;
+                          }
+                        }
+
+                    
+                        .errorIcon{
+                        @include mixins.errorIcon(16px, 16px, auto, auto); 
+                        cursor: pointer;
+                        }
+
+                        .customUpload {
+                            @include mixins.input( $text-color : #fff,);
+                            width: 100%;
+                            display: flex;
+                            gap: 8px;
+                            justify-content: center;
+                            transition: all 0.3s ease;
+                            text-align: center;
+                        }
+
+                   
+                    .uploadText {
+                    font-size: 14px;
+                    color: #FB283D;
+                    }
+
+
+                    .hiddenInput {
+                    display: none;
+                    }
+
+                    .uploadedFileBox{
+                         @include mixins.input( $text-color : #fff, $padding: 16px );
+                         display: flex;
+                         gap: 12px;
+                         align-items: center;
+                    }
+
+                    .uploadedFileName {
+                        font-size: 12px;
+                        color: #fff;
+                        font-weight: 400;
+                        white-space: nowrap;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        max-width: 130px; // Adjust width as needed
+                        display: inline-block; // Ensure it behaves like a box
+                        vertical-align: middle;
+                    }
+
+                    .uploadedview{
+                        color: #FB283D;
+                        font-size: 12px;
+                        font-weight: 600;
+
+                    img{
+                        transform: rotate(90deg);
+                    }
+
+                    }
+
+                    .reuploadButton{
+                       @include mixins.button(#fff, 4px 8px);
+                       width: 100%;
+                    }
+
+                }
+
+                .checkboxwrapper{
+                    display: flex;
+                    gap: 8px;
+                    color: #fff;
+                    font-size: 14px;
+                    font-weight: 400;
+
+                    .checkbox{
+                        cursor: pointer;
+                     
+                        accent-color: #FA3C3F;
+
+                        
+                    }
+
+                    .checkboxcontent{
+                        color: #D0D0D0;
+                        font-size: 12px;
+                        font-style: normal;
+                        font-weight: 400;
+
+                        p{
+                            color: #D0D0D0;
+                            font-size: 10px;
+                            font-style: normal;
+                            font-weight: 400;
+                        }
+                    }
+                }
+
+                .radioGroup {
+                    display: flex;
+                    gap: 16px;
+
+                    input[type="radio"] {
+                        appearance: none;
+                        width: 22px;
+                        height: 22px;
+                        border: 2px solid #B0B0B0;
+                        border-radius: 50%;
+                        position: relative;
+                        cursor: pointer;
+                        outline: none;
+                        transition: border 0.2s ease-in-out;
+
+                        &::before {
+                        content: "";
+                        position: absolute;
+                        top: 50%;
+                        left: 50%;
+                        transform: translate(-50%, -50%);
+                        width: 10px;
+                        height: 10px;
+                        border-radius: 50%;
+                        background-color: transparent;
+                        transition: background-color 0.2s ease-in-out;
+                        }
+
+                        &:checked {
+                        border-color: #FB283D;
+
+                        &::before {
+                            background-color: #FB283D;
+                        }
+                        }
+                    }
+
+                        label {
+                            font-size: 14px;
+                            color: #fff;
+                            font-weight: 400;
+                            gap: 4px;
+                            display: flex;
+                            align-items: center;
+                            cursor: pointer;
+                        }
+                }
+
+              
+                .nextbtn{
+                        @include mixins.button(#fff, 12px 20px, #323232);
+                    width: -webkit-fill-available;
+                    text-align: center;
+                    border-radius: 0px 0px 8px 8px;
+                }
+                
+
+            }
+        }
+    }
+}
+
+
+.progressBarWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.progressBarTrack {
+
+  overflow: hidden;
+}
+
+.progressBarFill {
+    height: 100%;
+    transition: width 0.3s ease, background-color 0.3s;
+    border-top: 3px solid #FFF;
+    border-radius: 8px 0px 0px 0px;
+    position: relative;
+    top: 1px;
+
+}
+
+.complete {
+   border-color:  #FB283D;
+   border-radius: 8px 8px 0px 0px;
+}
+
+.progressBarLabel {
+  font-size: 14px;
+  color: #333;
+  text-align: right;
+}
