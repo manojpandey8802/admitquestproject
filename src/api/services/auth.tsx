@@ -55,7 +55,7 @@ export const signup = async ({mobile,  lead_utm_source,
   lead_utm_medium,
   lead_utm_campaign, }: SignupPayload): Promise<AuthResponse> => {
   try {
-     const body: any = { mobile };
+      const body: SignupPayload = { mobile };
       if (lead_utm_source) body.lead_utm_source = lead_utm_source;
       if (lead_utm_medium) body.lead_utm_medium = lead_utm_medium;
       if (lead_utm_campaign) body.lead_utm_campaign = lead_utm_campaign;
