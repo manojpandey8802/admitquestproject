@@ -6,6 +6,9 @@ import { OrderDataResponse } from "@/ types/type";
 // Define payload and response structures
 interface SignupPayload {
   mobile: string;
+  lead_utm_source?: string | null;
+  lead_utm_medium?: string | null;
+  lead_utm_campaign?: string | null;
 }
 
 interface SigninPayload {
@@ -48,12 +51,18 @@ type CompleteProfileResponse = {
 };
 
 // Signup Function
-export const signup = async ({ mobile }: SignupPayload): Promise<AuthResponse> => {
+export const signup = async ({mobile,  lead_utm_source,
+  lead_utm_medium,
+  lead_utm_campaign, }: SignupPayload): Promise<AuthResponse> => {
   try {
-    const response = await fetchClient("/auth/signup", {
+      const body: SignupPayload = { mobile };
+      if (lead_utm_source) body.lead_utm_source = lead_utm_source;
+      if (lead_utm_medium) body.lead_utm_medium = lead_utm_medium;
+      if (lead_utm_campaign) body.lead_utm_campaign = lead_utm_campaign;
+     const response = await fetchClient("/auth/signup", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mobile }),
+      body: JSON.stringify(body),
     });
 
     return response as AuthResponse; // Assert the response type to AuthResponse
