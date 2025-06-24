@@ -1,7 +1,6 @@
 import Style from '../privacy/privacy.module.scss';
-import BackButton from "../../components/BackButton/BackButton";
-import CONFIG from "@/config";
 import { createMetadata } from "@/components/SEO";
+import Link from 'next/link';
 
 export const metadata = createMetadata({
   title: "Terms & Conditions – AdmitQuest",
@@ -11,11 +10,6 @@ export const metadata = createMetadata({
 const TermsandConditions = () => {
   return (
     <>
-      <div className={Style.privacyheader}>
-        <BackButton />
-        <h1>Terms and Conditions</h1>
-      </div>
-
       <div className={Style.privacypolicy}>
         <h2><strong>1</strong> Introduction</h2>
         <p>
@@ -112,11 +106,13 @@ const TermsandConditions = () => {
         <p>If you have questions, contact us at:</p>
        <ul>
           <li>Email: <a href="mailto:info@admitquest.ai">info@admitquest.ai</a></li>
-          <li>Website: <a href={CONFIG.appBaseUrl} target="_blank" rel="noopener noreferrer">admitquest.ai</a></li>
+          <li>Website: <Link href="/">admitquest.ai</Link> </li>
         </ul>
       
 
         <p>By using our Service, you acknowledge that you’ve read and agree to these Terms and Conditions.</p>
+
+        <p>By accessing the Website or placing an order or sending any information, you are communicating with the Company electronically and you agree to receive communications (including transactional, promotional and/or commercial messages) from the Company periodically and as and when required. We may communicate with you by e-mail, SMS, phone call or by posting notices on the Website or by any other mode of communication</p>
       </div>
     </>
   );

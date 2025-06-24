@@ -1,0 +1,56 @@
+@use "../../styles/utils/mixins";
+
+$colorBlack : black;
+
+#faqContainer{
+    @include mixins.container();
+
+    h1{
+        @include mixins.font(28px, 600);
+        color: $colorBlack;
+        margin: 12px 0;
+    }
+
+    .sectionParent{
+        display: flex;
+        gap: 24px;
+        @include mixins.mobile{
+            display: block;
+        }
+    }
+
+    .faqContent{
+        width: 70%;
+
+        @include mixins.mobile{
+            width: 100%;
+        }
+    }
+
+    .articleListing{
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        width: 30%;
+        
+        @include mixins.mobile{
+            width: 100%;
+        }
+
+
+        h3{
+            margin-bottom: 12px;
+        }
+    }
+
+    .category{
+    margin-bottom: 24px;
+
+        .categoryTitle{
+            @include mixins.font(20px, 600);
+            color: $colorBlack;
+            margin-bottom: 5px;
+        }
+    }
+}
+

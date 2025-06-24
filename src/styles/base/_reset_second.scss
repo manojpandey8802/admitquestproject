@@ -1,0 +1,32 @@
+html,body{
+    background-color: #fff;
+}
+
+.common_breadcrumb{
+    display: flex;
+    align-items: center;
+    a{
+        font-size: 14px;
+        font-weight: 400;
+        color: #262626;
+    }
+}
+
+@media (max-width: 767px) {
+    .firstSpan{
+        &:last-child{
+            width: 200px;
+            white-space: pre-line;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            line-clamp: 1;
+            -webkit-box-orient: vertical;
+    }
+    }
+}
+
+.notFoundWrapper{
+    margin-top: 1% !important;
+}

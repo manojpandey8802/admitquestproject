@@ -29,7 +29,7 @@ const ContactUs: React.FC<ContactUsProps> = ({ isOpen, onClose }) => {
             <h2>Need Help?</h2>
             <p>Get expert support for application issues and admission concerns.<br/>
             From 10:00AM to 7:00PM Everyday.</p>
-            <a href="tel:+919870183660" className={styles.callNowBtn}>Call Now</a>
+            <a href="tel:+919871245199" className={styles.callNowBtn}>Call Now</a>
           </div>
         </div>
       </div>

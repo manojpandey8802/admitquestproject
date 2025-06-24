@@ -1,6 +1,5 @@
 import Style from "../privacy/privacy.module.scss";
-import BackButton from "../../components/BackButton/BackButton";
-import CONFIG from "@/config";
+import Link from "next/link";
 import { createMetadata } from "../../components/SEO";
 
 export const metadata = createMetadata({
@@ -11,11 +10,6 @@ export const metadata = createMetadata({
 const PrivacyPolicy = () => {
   return (
     <>
-      <div className={Style.privacyheader}>
-        <BackButton />
-        <h1>Privacy Policy</h1>
-      </div>
-
       <div className={Style.privacypolicy}>
         <h2>Introduction</h2>
           <p>
@@ -130,13 +124,15 @@ const PrivacyPolicy = () => {
         <p>If you have any questions or concerns about this Privacy Policy, please contact us at:</p>
         <ul>
           <li>Email: <a href="mailto:info@admitquest.ai">info@admitquest.ai</a></li>
-          <li>Website: <a href={CONFIG.appBaseUrl} target="_blank" rel="noopener noreferrer">admitquest.ai</a></li>
+          <li>Website: <Link href="/">admitquest.ai</Link></li>
         </ul>
 
         <h2>Governing Law</h2>
         <p>
           This Privacy Policy shall be governed by and construed in accordance with the laws of the jurisdiction in which Set Education Technology Private Limited operates, without regard to its conflict of law provisions.
         </p>
+
+        <p>By accessing the Website or placing an order or sending any information, you are communicating with the Company electronically and you agree to receive communications (including transactional, promotional and/or commercial messages) from the Company periodically and as and when required. We may communicate with you by e-mail, SMS, phone call or by posting notices on the Website or by any other mode of communication</p>
       </div>
     </>
   );

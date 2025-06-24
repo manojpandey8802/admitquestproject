@@ -8,6 +8,30 @@
     }
 }
 
+.howItWorkContainer{
+    padding: 8px;
+    margin: 0 16px;
+    border-radius: 8px;
+    border: 1px solid rgba(12, 12, 12, 0.10);
+    background: linear-gradient(180deg, #252525 0%, #222 100%);
+
+    p{
+        @include mixins.font(14px, 500);
+        color: #fff;
+        margin-bottom: 12px;
+    }
+
+    .howitworksButton{
+        @include mixins.font(12px,600);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        color: #FB283D;
+        cursor: pointer;
+    }
+}
+
 .noApplications {
     @include mixins.font(24px, 500);
     color: #fff;
@@ -297,7 +321,7 @@
         flex-direction: column;
 
         p {
-            @include mixins.font(12px, 400);
+            @include mixins.font(12px, 500);
             color: #fff;
         }
 
@@ -308,6 +332,13 @@
             gap: 4px;
             color: #fff;
             cursor: pointer;
+        }
+
+        .appliedCouponName{
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: #18C07A;
         }
     }
 
@@ -365,13 +396,13 @@
             }
 
             span {
-                @include mixins.font(14px, 600);
+                @include mixins.font(14px, 400);
                 color: #fff;
             }
 
             &.summaryItemToPay {
                 * {
-                    @include mixins.font(16px, 700);
+                    @include mixins.font(16px, 800);
                     color: #fff;
                 }
             }

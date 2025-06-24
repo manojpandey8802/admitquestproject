@@ -7,11 +7,9 @@ import { getCollegeCardDetails } from "@/api/services/collegeCardDetails";
 import { useCourse } from "@/context/CourseContext";
 import { CollegeDetailsModalProps, collegeCardTypes } from "../../colleges";
 import varifiedIcon from "../../../../../public/icons/varified.svg";
-import moreDetailsIcon from "../../../../../public/icons/moreDetails.svg";
 import ProgramSelector from "../programsSelector/ProgramSelector";
 import { useSession } from "next-auth/react";
 import rightCheckIcon from "../../../../../public/icons/rightCheck.svg";
-import SignupOtpModal from "../../../../components/AuthForm/SignupOtpModal";
 import ClientRouteTracker from "../../../../app/ClientRouteTracker";
 import { orderDataFetched } from "../../../../api/services/auth";
 import { Order } from "@/ types/type";
@@ -104,6 +102,60 @@ const ApplicationStatusModalContent = ({
   );
 };
 
+const FeatureSection = ({
+  title,
+  features,
+  icons,
+  featureType,
+}: {
+  title: string;
+  features: string[];
+  icons: string[];
+  featureType: "admitquest" | "portals" | "college";
+}) => {
+  if (features.length === 0) return null;
+
+  return (
+    <div className={styles.collegeFeatureDiv}>
+      <p>
+        <Image
+          alt="Verified"
+          src={varifiedIcon}
+          width={12}
+          height={12}
+          priority
+        />
+        {title}
+      </p>
+
+      <div className={`${styles.featureTypesDiv} ${styles[featureType]}`}>
+        {features.map((feature, index) => (
+          <span key={index}>
+            <Image
+              alt="logo"
+              src={`/icons/features/${featureType}/${
+                [
+                  "ac_hostels",
+                  "best_labs",
+                  "faculties",
+                  "scholarships",
+                  "world_class_library",
+                ].includes(icons[index])
+                  ? icons[index]
+                  : "default"
+              }.svg`}
+              width={12}
+              height={12}
+              priority
+            />
+            {feature}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 const CollegeDetailsModal = ({
   instituteId: propInstituteId,
   onClose,
@@ -121,18 +173,23 @@ const CollegeDetailsModal = ({
   const [isProgramModalOpen, setIsProgramModalOpen] = useState(false);
   const [isApplicationAdded, setIsApplicationAdded] = useState(false);
   const [isAlreadyApplied, setIsAlreadyApplied] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isAppliedModalOpen, setAppliedModalOpen] = useState(false);
   const course = useCourse();
-  const courseID = course.selectedCourse?.id;
-  const { status } = useSession();
-  const handleOpenModal = () => setIsModalOpen(true);
-  const handleCloseModal = () => setIsModalOpen(false);
+  const [storedCourseId, setStoredCourseId] = useState<number | undefined>();
+  const courseID = course.selectedCourse?.id || storedCourseId;
   const [orders, setOrders] = useState<OrderWithDate[]>([]);
   const { data: session } = useSession();
   const token = session?.accessToken;
+
+  useEffect(() => {
+    const storedCourse = localStorage.getItem("selectedCourse");
+    if (storedCourse) {
+      const parsedCourse = JSON.parse(storedCourse);
+      setStoredCourseId(parsedCourse.id);
+    }
+  }, []);
 
   const handleCloseAppliedModal = () => {
     setAppliedModalOpen(false);
@@ -163,9 +220,11 @@ const CollegeDetailsModal = ({
   // Memoize the college data fetching logic
   const fetchCollegeData = useMemo(
     () => async () => {
+      console.log("Fetching college data for ID:", instituteId, "Course ID:", courseID);
       if (!instituteId || !courseID) return;
 
       try {
+        
         setIsLoading(true);
         setError(null);
         const response = await getCollegeCardDetails(courseID, instituteId);
@@ -274,16 +333,6 @@ const CollegeDetailsModal = ({
 
   // Optimize the application button rendering
   const renderApplicationButton = () => {
-    if (status !== "authenticated") {
-      return (
-        <ApplicationButton
-          onClick={handleOpenModal}
-          icon={addApplicationIcon}
-          text="Application Form"
-        />
-      );
-    }
-
     // If already applied and added to form
     if (isAlreadyApplied && isApplicationAdded) {
       return (
@@ -331,6 +380,7 @@ const CollegeDetailsModal = ({
     );
   };
 
+
   const getAppliedDate = () => {
     if (!orders.length || !instituteId || !courseID) return "23rd Sept";
 
@@ -367,146 +417,144 @@ const CollegeDetailsModal = ({
 
   const renderCollegeDetails = (data: collegeCardTypes) => {
     return (
-      console.log(data),
-      (
-        <>
-          <div className={styles.collegeBasicDetails}>
-            <CollegeLogo
-              logo={data.logo}
-              name={data.name}
-              width={64}
-              height={64}
-            />
-            <div className={styles.collegeNameLocation}>
-              <p>{data.name}</p>
-              <span className={styles.collegeLocation}>
-                {data.city_name.name}
-              </span>
-            </div>
-            <div className={styles.ratingAndNirf}>
-              {data.google_rating && (
-                <span>
-                  <Image
-                    src="/icons/googleIcon.svg"
-                    alt=""
-                    width={14}
-                    height={14}
-                    priority
-                  />
-                  <b>{data.google_rating}</b>/5 Google Rating
-                </span>
-              )}
-              {data.institute_rank[0] && (
-                <span>
-                  <b>
-                    #{data.institute_rank[0].rank}/
-                    {data.institute_rank[0].out_of}
-                  </b>{" "}
-                  &nbsp;
-                  {data.institute_rank[0].ranking_body} Ranking
-                </span>
-              )}
-            </div>
+      <>
+        <div className={styles.collegeBasicDetails}>
+          <CollegeLogo
+            logo={data.logo}
+            name={data.name}
+            width={64}
+            height={64}
+          />
+          <div className={styles.collegeNameLocation}>
+            <p>{data.name}</p>
+            <span className={styles.collegeLocation}>
+              {data.city_name.name}
+            </span>
           </div>
-
-          {data.instituteFeatures.length > 0 && (
-            <div className={styles.collegeFeatureDetails}>
-              {data.instituteFeatures.map((features) => (
-                <span
-                  key={features.id}
-                  className={`${styles.collegeListingDiv} ${
-                    features.certified_by === "admitquest"
-                      ? styles.varified
-                      : ""
-                  }`}
-                >
-                  {features.feature.name}
-                </span>
-              ))}
-              <span className={styles.varified} onClick={handleFeatureModal}>
-                More
-              </span>
-              <span onClick={handleFeatureModal}>
+          <div className={styles.ratingAndNirf}>
+            {data.google_rating && (
+              <span>
                 <Image
-                  alt="More Details"
-                  src={moreDetailsIcon}
-                  width={18}
-                  height={18}
+                  src="/icons/googleIcon.svg"
+                  alt=""
+                  width={14}
+                  height={14}
                   priority
                 />
+                <b>{data.google_rating}</b>/5 Google Rating
               </span>
-            </div>
-          )}
+            )}
+            {data.institute_rank[0] && (
+              <span>
+                <b>
+                  #{data.institute_rank[0].rank}/{data.institute_rank[0].out_of}
+                </b>{" "}
+                &nbsp;
+                {data.institute_rank[0].ranking_body} Ranking
+              </span>
+            )}
+          </div>
+        </div>
 
-          <div className={styles.collegeAdvanceDetails}>
-            <div>
-              <span>{data.course.display_name} Programs</span>
-              <p>{data.programs.count} Programs</p>
-            </div>
-            <div>
-              <span>Faculty Student Ratio</span>
+        {data.instituteFeatures.length > 0 && (
+          <div className={styles.collegeFeatureDetails}>
+            {data.instituteFeatures.slice(0, 6).map((features) => (
+              <span
+                key={features.id}
+                className={`${styles.collegeListingDiv} ${
+                  styles[features.certified_by]
+                }`}
+              >
+                <Image
+                  alt="More Details"
+                  src={`/icons/features/${features.certified_by}/${
+                    [
+                      "ac_hostels",
+                      "best_labs",
+                      "faculties",
+                      "scholarships",
+                      "world_class_library",
+                    ].includes(features.feature.type)
+                      ? features.feature.type
+                      : "default"
+                  }.svg`}
+                  width={12}
+                  height={10}
+                  priority
+                />
+                {features.feature.name}
+              </span>
+            ))}
+            <span className={styles.moreInfo} onClick={handleFeatureModal}>
+              More..
+            </span>
+          </div>
+        )}
+
+        <div className={styles.collegeAdvanceDetails}>
+          <div>
+            <span>{data.course.display_name} Programs</span>
+            <p>{data.programs.count} Programs</p>
+          </div>
+          <div>
+            <span>Faculty Student Ratio</span>
+            <p>{data.courseSummaries[0]?.faculty_to_student_ratio || "N/A"}</p>
+          </div>
+          <div>
+            <span>Fees Range</span>
+            {data.courseSummaries[0]?.fees_min === "-" ? (
+              <p>{data.courseSummaries[0]?.fees_avg}</p>
+            ) : (
               <p>
-                {data.courseSummaries[0]?.faculty_to_student_ratio || "N/A"}
+                {data.courseSummaries[0]?.fees_min} -
+                {data.courseSummaries[0]?.fees_max}
               </p>
-            </div>
-            <div>
-              <span>Fees Range</span>
-              {data.courseSummaries[0]?.fees_min === "-" ? (
-                <p>{data.courseSummaries[0]?.fees_avg}</p>
+            )}
+          </div>
+          <div>
+            <span>Highest Package</span>
+            <p>₹{data.courseSummaries[0]?.highest_package} LPA</p>
+          </div>
+          <div>
+            <span>ROI</span>
+            <p>{data.courseSummaries[0]?.roi}%</p>
+          </div>
+          <div>
+            <span>Average Package</span>
+            <p>₹{data.courseSummaries[0]?.average_package} LPA</p>
+          </div>
+        </div>
+
+        <div className={styles.collegeApplicationFeeWrap}>
+          <div className={styles.collegeApplicationFee}>
+            <span className={styles.spanText}>Application Fees</span>
+            <p>
+              &#8377;
+              {data.courseSummaries[0]?.discount_amount == 0 ||
+              data.courseSummaries[0]?.discount_amount == null ? (
+                <>{Math.trunc(data.courseSummaries[0]?.total_amount || 0)}</>
               ) : (
-                <p>
-                  {data.courseSummaries[0]?.fees_min} -
-                  {data.courseSummaries[0]?.fees_max}
-                </p>
+                <>
+                  <del>
+                    {Math.trunc(data.courseSummaries[0]?.total_amount || 0)}
+                  </del>{" "}
+                  <span>
+                    {data.courseSummaries[0]?.final_amount == 0 ? (
+                      "FREE"
+                    ) : (
+                      <>
+                        &#8377;
+                        {Math.trunc(data.courseSummaries[0]?.final_amount || 0)}
+                      </>
+                    )}
+                  </span>
+                </>
               )}
-            </div>
-            <div>
-              <span>Highest Package</span>
-              <p>₹{data.courseSummaries[0]?.highest_package} LPA</p>
-            </div>
-            <div>
-              <span>ROI</span>
-              <p>{data.courseSummaries[0]?.roi}%</p>
-            </div>
-            <div>
-              <span>Average Package</span>
-              <p>₹{data.courseSummaries[0]?.average_package} LPA</p>
-            </div>
+            </p>
           </div>
-
-          <div className={styles.collegeApplicationFeeWrap}>
-            <div className={styles.collegeApplicationFee}>
-              <span className={styles.spanText}>Application Fees</span>
-              <p>
-                &#8377;
-                {data.courseSummaries[0]?.discount_amount == 0 ||
-                data.courseSummaries[0]?.discount_amount == null ? (
-                  <>{Math.trunc(data.courseSummaries[0]?.total_amount || 0)}</>
-                ) : (
-                  <>
-                    <del>
-                      {Math.trunc(data.courseSummaries[0]?.total_amount || 0)}
-                    </del>{" "}
-                    <span>
-                      {data.courseSummaries[0]?.final_amount == 0 ? (
-                        "FREE"
-                      ) : (
-                        <>
-                          &#8377;
-                          {Math.trunc(
-                            data.courseSummaries[0]?.final_amount || 0
-                          )}
-                        </>
-                      )}
-                    </span>
-                  </>
-                )}
-              </p>
-            </div>
-            {renderApplicationButton()}
-          </div>
-        </>
-      )
+          {renderApplicationButton()}
+        </div>
+      </>
     );
   };
 
@@ -602,102 +650,30 @@ const CollegeDetailsModal = ({
               <h3>College Features</h3>
 
               <div className={styles.collegeFeatureWrapper}>
-                {collegeCardData.instituteFeatures.length > 0 && (
-                  <div className={styles.collegeFeatureDiv}>
-                    <p>
-                      <Image
-                        alt="Verified"
-                        src={varifiedIcon}
-                        width={12}
-                        height={12}
-                        priority
-                      />
-                      Verified by Admitquest
-                    </p>
-
-                    <div className={styles.featureTypesDiv}>
-                      {collegeCardData.features.admitquest.map(
-                        (features, index) => (
-                          <span
-                            key={index}
-                            className={styles.varifiedAdmitquest}
-                          >
-                            <Image
-                              alt="logo"
-                              src={varifiedIcon}
-                              width={12}
-                              height={12}
-                              priority
-                            />
-                            {features}
-                          </span>
-                        )
-                      )}
-                    </div>
-                  </div>
-                )}
-                {collegeCardData.features.portals.length > 0 && (
-                  <div className={styles.collegeFeatureDiv}>
-                    <p>
-                      <Image
-                        alt="Verified"
-                        src={varifiedIcon}
-                        width={12}
-                        height={12}
-                        priority
-                      />
-                      Verified by Portals
-                    </p>
-
-                    <div className={styles.featureTypesDiv}>
-                      {collegeCardData.features.portals.map(
-                        (features, index) => (
-                          <span key={index} className={styles.varifiedPortals}>
-                            <Image
-                              alt="logo"
-                              src={varifiedIcon}
-                              width={12}
-                              height={12}
-                              priority
-                            />
-                            {features}
-                          </span>
-                        )
-                      )}
-                    </div>
-                  </div>
-                )}
-                {collegeCardData.features.college.length > 0 && (
-                  <div className={styles.collegeFeatureDiv}>
-                    <p>
-                      <Image
-                        alt="Verified"
-                        src={varifiedIcon}
-                        width={12}
-                        height={12}
-                        priority
-                      />
-                      Verified by College
-                    </p>
-
-                    <div className={styles.featureTypesDiv}>
-                      {collegeCardData.features.college.map(
-                        (features, index) => (
-                          <span key={index} className={styles.varifiedPortals}>
-                            <Image
-                              alt="logo"
-                              src={varifiedIcon}
-                              width={12}
-                              height={12}
-                              priority
-                            />
-                            {features}
-                          </span>
-                        )
-                      )}
-                    </div>
-                  </div>
-                )}
+                <FeatureSection
+                  title="Verified by Admitquest"
+                  features={collegeCardData.features.admitquest}
+                  icons={collegeCardData.instituteFeatures
+                    .filter((feature) => feature.certified_by === "admitquest")
+                    .map((feature) => feature.feature.type)}
+                  featureType="admitquest"
+                />
+                <FeatureSection
+                  title="Verified by Portals"
+                  features={collegeCardData.features.portals}
+                  icons={collegeCardData.instituteFeatures
+                    .filter((feature) => feature.certified_by === "portals")
+                    .map((feature) => feature.feature.type)}
+                  featureType="portals"
+                />
+                <FeatureSection
+                  title="Verified by College"
+                  features={collegeCardData.features.college}
+                  icons={collegeCardData.instituteFeatures
+                    .filter((feature) => feature.certified_by === "college")
+                    .map((feature) => feature.feature.type)}
+                  featureType="college"
+                />
               </div>
             </div>
           </div>
@@ -710,14 +686,7 @@ const CollegeDetailsModal = ({
 
       {renderProgramSelector()}
 
-      {isModalOpen && (
-        <SignupOtpModal
-          mobile=""
-          step={1}
-          isOpen={isModalOpen}
-          onClose={handleCloseModal}
-        />
-      )}
+ 
 
       {isAppliedModalOpen && (
         <ApplicationStatusModalContent
