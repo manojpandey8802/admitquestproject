@@ -158,6 +158,15 @@ export default function SignupOtpModal({
   
 
   // Handle mobile submit (signup or signin)
+    const getCookie = (name: string): string | null => {
+      const match = document.cookie.match(new RegExp(`(^| )${name}=([^;]+)`));
+      return match ? decodeURIComponent(match[2]) : null;
+    };
+    const deleteCookie = (name: string) => {
+      document.cookie = `${name}=; Max-Age=0; path=/;`;
+    };
+
+
   const handleSubmit = async (e: React.FormEvent) => {
 
     e.preventDefault();
@@ -167,10 +176,16 @@ export default function SignupOtpModal({
 
     setLoading(true);
     setError("");
+    const lead_utm_source = getCookie("lead_utm_source");
+    const lead_utm_medium = getCookie("lead_utm_medium");
+    const lead_utm_campaign = getCookie("lead_utm_campaign");
 
     try {
-      await signup({ mobile });
+      await signup({ mobile, lead_utm_source, lead_utm_medium, lead_utm_campaign, });
       localStorage.setItem("user_mobile", mobile);
+      deleteCookie("lead_utm_source");
+      deleteCookie("lead_utm_medium");
+      deleteCookie("lead_utm_campaign");
       router.push("/verification");
     } catch (error: unknown) {
       if (error instanceof Error && error.message === "Mobile number already exists") {
