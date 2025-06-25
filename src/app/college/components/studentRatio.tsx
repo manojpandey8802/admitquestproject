@@ -1,7 +1,9 @@
+"use client"
 import Image from "next/image";
 import yellowStar from "../../../../public/icons/yellowStar.svg";
 import styles from "../collegePage.module.scss";
 import googleIcon from "../../../../public/icons/googleIcon.svg";
+import ReactStars from 'react-stars';
 
 
 export default function StudentRatio(){
@@ -24,6 +26,14 @@ export default function StudentRatio(){
                         />
                         4.7
                     </span>
+                    <ReactStars
+                        count={5}
+                        size={14}
+                        color2={'#ffd700'}
+                        value={3.7}   // Set your default value here
+                        edit={false}
+                        />
+
                 </div>
             </div>
 

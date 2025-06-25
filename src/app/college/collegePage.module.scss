@@ -161,6 +161,8 @@
 
         .googleRatingDivChild {
             display: flex;
+            flex-direction: column;
+            align-items: center;
             border-radius: 8px;
             background: #FFF;
             padding: 4px 8px;
