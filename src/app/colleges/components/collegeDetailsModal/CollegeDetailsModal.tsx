@@ -17,6 +17,7 @@ import CollegeLogo from "@/components/LogoErrorHandle";
 import infoIcon from "../../../../../public/icons/couponInfo.svg";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
+import CollegeHighlights from "../collegeHighlights/CollegeHighlights";
 
 interface Application {
   instituteId: number;
@@ -491,39 +492,7 @@ const CollegeDetailsModal = ({
           </div>
         )}
 
-        <div className={styles.collegeAdvanceDetails}>
-          <div>
-            <span>{data.course.display_name} Programs</span>
-            <p>{data.programs.count} Programs</p>
-          </div>
-          <div>
-            <span>Faculty Student Ratio</span>
-            <p>{data.courseSummaries[0]?.faculty_to_student_ratio || "N/A"}</p>
-          </div>
-          <div>
-            <span>Fees Range</span>
-            {data.courseSummaries[0]?.fees_min === "-" ? (
-              <p>{data.courseSummaries[0]?.fees_avg}</p>
-            ) : (
-              <p>
-                {data.courseSummaries[0]?.fees_min} -
-                {data.courseSummaries[0]?.fees_max}
-              </p>
-            )}
-          </div>
-          <div>
-            <span>Highest Package</span>
-            <p>₹{data.courseSummaries[0]?.highest_package} LPA</p>
-          </div>
-          <div>
-            <span>ROI</span>
-            <p>{data.courseSummaries[0]?.roi}%</p>
-          </div>
-          <div>
-            <span>Average Package</span>
-            <p>₹{data.courseSummaries[0]?.average_package} LPA</p>
-          </div>
-        </div>
+        <CollegeHighlights {...data}/>
 
         <div className={styles.collegeApplicationFeeWrap}>
           <div className={styles.collegeApplicationFee}>
