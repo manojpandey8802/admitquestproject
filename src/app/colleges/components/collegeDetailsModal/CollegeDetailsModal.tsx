@@ -6,7 +6,6 @@ import { useEffect, useState, useMemo } from "react";
 import { getCollegeCardDetails } from "@/api/services/collegeCardDetails";
 import { useCourse } from "@/context/CourseContext";
 import { CollegeDetailsModalProps, collegeCardTypes } from "../../colleges";
-import varifiedIcon from "../../../../../public/icons/varified.svg";
 import ProgramSelector from "../programsSelector/ProgramSelector";
 import { useSession } from "next-auth/react";
 import rightCheckIcon from "../../../../../public/icons/rightCheck.svg";
@@ -18,6 +17,7 @@ import infoIcon from "../../../../../public/icons/couponInfo.svg";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import CollegeHighlights from "../collegeHighlights/CollegeHighlights";
+import { CollegeFeatures } from "../collegeFeatures/CollegeFeatures";
 
 interface Application {
   instituteId: number;
@@ -98,60 +98,6 @@ const ApplicationStatusModalContent = ({
           application before proceeding.
         </p>
         <Link href="/profile/applications">View application details</Link>
-      </div>
-    </div>
-  );
-};
-
-const FeatureSection = ({
-  title,
-  features,
-  icons,
-  featureType,
-}: {
-  title: string;
-  features: string[];
-  icons: string[];
-  featureType: "admitquest" | "portals" | "college";
-}) => {
-  if (features.length === 0) return null;
-
-  return (
-    <div className={styles.collegeFeatureDiv}>
-      <p>
-        <Image
-          alt="Verified"
-          src={varifiedIcon}
-          width={12}
-          height={12}
-          priority
-        />
-        {title}
-      </p>
-
-      <div className={`${styles.featureTypesDiv} ${styles[featureType]}`}>
-        {features.map((feature, index) => (
-          <span key={index}>
-            <Image
-              alt="logo"
-              src={`/icons/features/${featureType}/${
-                [
-                  "ac_hostels",
-                  "best_labs",
-                  "faculties",
-                  "scholarships",
-                  "world_class_library",
-                ].includes(icons[index])
-                  ? icons[index]
-                  : "default"
-              }.svg`}
-              width={12}
-              height={12}
-              priority
-            />
-            {feature}
-          </span>
-        ))}
       </div>
     </div>
   );
@@ -619,7 +565,7 @@ const CollegeDetailsModal = ({
               <h3>College Features</h3>
 
               <div className={styles.collegeFeatureWrapper}>
-                <FeatureSection
+                <CollegeFeatures
                   title="Verified by Admitquest"
                   features={collegeCardData.features.admitquest}
                   icons={collegeCardData.instituteFeatures
@@ -627,7 +573,7 @@ const CollegeDetailsModal = ({
                     .map((feature) => feature.feature.type)}
                   featureType="admitquest"
                 />
-                <FeatureSection
+                <CollegeFeatures
                   title="Verified by Portals"
                   features={collegeCardData.features.portals}
                   icons={collegeCardData.instituteFeatures
@@ -635,7 +581,7 @@ const CollegeDetailsModal = ({
                     .map((feature) => feature.feature.type)}
                   featureType="portals"
                 />
-                <FeatureSection
+                <CollegeFeatures
                   title="Verified by College"
                   features={collegeCardData.features.college}
                   icons={collegeCardData.instituteFeatures
