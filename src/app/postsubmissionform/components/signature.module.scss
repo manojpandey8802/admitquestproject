@@ -1,0 +1,102 @@
+
+@use "../../../styles//utils//mixins";
+@use "../../../styles//utils/variables";
+@include mixins.FadeLayer();
+
+#signatureUswrapper {
+  @include mixins.modalDesign();
+
+ 
+  @include mixins.mobile{
+    position: fixed;
+    transform: translateY(0%)!important;
+  }
+  & {
+  z-index: 11;
+  }
+
+  .modalDiv {
+    padding: 16px;
+  }
+
+  .content {
+   display: flex;
+   flex-direction: column;
+   gap: 12px;
+
+      h2 {
+        @include mixins.font(24px);
+        color: #fff;
+      }
+
+      p {
+        @include mixins.font(14px);
+        color: #fff;
+      }
+    }
+    .callNowBtn{
+      @include mixins.button();
+      width: 100%;
+      margin-top: 12px;
+    }
+  }
+
+  .topwrap{
+    padding-bottom: 32px;
+  }
+  .DashTop{
+    width: 44px;
+    height: 4px;
+    border-radius: 4px;
+    background-color: #252525;
+    margin: 0 auto;
+  }
+
+  .siganturebtn {
+    @include mixins.button(#fff, 0px 20px);
+    width: -webkit-fill-available;
+    text-align: center;
+    border-radius: 8px 8px 8px 8px;
+    height: 52px;
+    position: relative;
+}
+.fill{
+     @include mixins.button(#fff, 0px 20px);
+    border-radius: 8px 8px 8px 8px;
+    width: -webkit-fill-available;
+    height: 52px;
+    position: relative;
+}
+
+.loaderOverlay {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    right: 0px;
+    bottom: 0px;
+    
+    }
+
+      .spinner {
+        width: 20px;
+        height: 20px;
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #fe2a3f;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+

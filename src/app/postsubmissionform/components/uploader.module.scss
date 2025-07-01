@@ -1,0 +1,77 @@
+@use "../../../styles//utils//mixins";
+@use "../../../styles//utils/variables";
+.uploadedFileBox{
+        @include mixins.input( $text-color : #fff, $padding: 16px );
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        width: 100%;
+        justify-content: space-between;
+
+    .uploadedFileBoxleft{
+        display: flex;
+        gap: 12px;
+        .uploadedFileName {
+            font-size: 12px;
+            color: #fff;
+            font-weight: 400;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 130px; // Adjust width as needed
+            display: block; // Ensure it behaves like a box
+            vertical-align: middle;
+        }
+
+        .uploadedview{
+            color: #FB283D;
+            font-size: 12px;
+            font-weight: 600;
+            padding-top: 5px;
+
+            button{
+                display: flex;
+                gap: 8px;
+            }
+
+            img{
+                transform: rotate(90deg);
+            }
+
+        }
+    }
+}
+
+
+.customUpload {
+    @include mixins.input( $text-color : #fff,);
+    width: 100%;
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    transition: all 0.3s ease;
+    text-align: center;
+}
+                   
+.uploadText {
+font-size: 14px;
+color: #FB283D;
+}
+
+.hiddenInput {
+display: none;
+}
+
+  .reuploadButton{
+    @include mixins.button(#fff, 4px 8px);
+
+}
+
+.label{
+text-align: left;
+font-size: 12px;
+display: flex;
+padding-bottom: 8px;
+color: #fff;
+}
+

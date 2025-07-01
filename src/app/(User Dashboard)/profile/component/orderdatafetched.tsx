@@ -10,6 +10,9 @@ import applicationViewArrow from "../../../../../public/icons/applicationViewArr
 import infoIcon from "../../../../../public/icons/couponInfo.svg";
 import arrowRightLong from "../../../../../public/icons/arrowright.svg";
 import closeButtonIcon from "../../../../../public/icons/closeButton.svg";
+import { arrowwhiteright } from "@/constants/images";
+import { useGetProfileDetails } from "@/hooks/useProfile";
+import { isEducationalDocsFilled, isBasicDetailsFilled, isIdentityDocsFilled } from "@/hooks/useProfile";
 
 const OrderList = ({
   setHasOrders,
@@ -27,8 +30,11 @@ const OrderList = ({
   const [expandedOrders, setExpandedOrders] = useState<Set<string>>(new Set());
   const [appliedModalOpen, setAppliedModalOpen] = useState(false);
   const [selectedAppId, setSelectedAppId] = useState<string | null>(null);
+  const { profileForm, uploadedFiles } = useGetProfileDetails();
+  
 
-  console.log(orders)
+
+  console.log(profileForm, uploadedFiles)
 
   const togglePaymentSummary = (orderId: string) => {
     setExpandedOrders((prev) => {
@@ -104,8 +110,29 @@ const OrderList = ({
                     ? "Awaiting Payment"
                     : "Failed"}
                 </span>
+               
               </div>
-
+             
+               {profileForm && uploadedFiles &&
+                  (
+                    !isBasicDetailsFilled(profileForm, uploadedFiles) ||
+                    !isIdentityDocsFilled(profileForm, uploadedFiles) ||
+                    !isEducationalDocsFilled(uploadedFiles)
+                  ) && (
+                    <div className={style.nextstepwrapper}>
+                      <h4>Next Steps</h4>
+                      <p>Upload your documents and complete the remaining details to finalise your application.</p>
+                      <a href="postsubmissionform" className={style.finalizesubmisison_btn}>
+                        Finalise Submission 
+                        <Image
+                          src={arrowwhiteright}
+                          alt="arrow-right-long"
+                          width={18}
+                          height={18}
+                        />
+                      </a>
+                    </div>
+                )}
               {order.cart?.applications?.map(
                 (app) => (
                   (

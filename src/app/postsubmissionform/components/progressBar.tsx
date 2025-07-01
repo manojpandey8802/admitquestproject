@@ -8,24 +8,24 @@ interface ProgressBarProps {
 }
 
 const ProgressBar: React.FC<ProgressBarProps> = ({ fields, extraField, includeExtraField }) => {
-  const calculateProgress = () => {
-    let total = fields.length;
-    let filled = fields.filter(f => f && f.trim() !== '').length;
-
-    if (includeExtraField) {
-      total += 1;
-      if (extraField) filled += 1;
-    }
-
-    return Math.round((filled / total) * 100);
-  };
 
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
+    const calculateProgress = () => {
+      let total = fields.length;
+      let filled = fields.filter(f => f && f.trim() !== '').length;
+
+      if (includeExtraField) {
+        total += 1;
+        if (extraField) filled += 1;
+      }
+
+      return Math.round((filled / total) * 100);
+    };
+
     setProgress(calculateProgress());
   }, [fields, extraField, includeExtraField]);
-
   return (
     <div className={styles.progressBarWrapper}>
       <div className={styles.progressBarTrack}>

@@ -25,20 +25,25 @@
     .postappformwrapper{
         .form{
     
-            .poststep1{
+            .poststep{
                 p{
                     color: #fff;
                     font-size: 16px;
                     font-weight: 500;
                 }
             }
-
             .inputallWrapper{
                 display: flex;
                 flex-direction: column;
                 gap: 16px;
                 width: 100%;
                 padding-top: 24px;
+                @media (min-width: 320px) and (max-width: 767px) {
+                    height: 700px;
+                    overflow: hidden;
+                    overflow-y: scroll;
+                }
+            
             
                 .inputWrapper{
                         position: relative;
@@ -128,63 +133,6 @@
                         @include mixins.errorIcon(16px, 16px, auto, auto); 
                         cursor: pointer;
                         }
-
-                        .customUpload {
-                            @include mixins.input( $text-color : #fff,);
-                            width: 100%;
-                            display: flex;
-                            gap: 8px;
-                            justify-content: center;
-                            transition: all 0.3s ease;
-                            text-align: center;
-                        }
-
-                   
-                    .uploadText {
-                    font-size: 14px;
-                    color: #FB283D;
-                    }
-
-
-                    .hiddenInput {
-                    display: none;
-                    }
-
-                    .uploadedFileBox{
-                         @include mixins.input( $text-color : #fff, $padding: 16px );
-                         display: flex;
-                         gap: 12px;
-                         align-items: center;
-                    }
-
-                    .uploadedFileName {
-                        font-size: 12px;
-                        color: #fff;
-                        font-weight: 400;
-                        white-space: nowrap;
-                        overflow: hidden;
-                        text-overflow: ellipsis;
-                        max-width: 130px; // Adjust width as needed
-                        display: inline-block; // Ensure it behaves like a box
-                        vertical-align: middle;
-                    }
-
-                    .uploadedview{
-                        color: #FB283D;
-                        font-size: 12px;
-                        font-weight: 600;
-
-                    img{
-                        transform: rotate(90deg);
-                    }
-
-                    }
-
-                    .reuploadButton{
-                       @include mixins.button(#fff, 4px 8px);
-                       width: 100%;
-                    }
-
                 }
 
                 .checkboxwrapper{
@@ -266,12 +214,7 @@
                 }
 
               
-                .nextbtn{
-                        @include mixins.button(#fff, 12px 20px, #323232);
-                    width: -webkit-fill-available;
-                    text-align: center;
-                    border-radius: 0px 0px 8px 8px;
-                }
+               
                 
 
             }
@@ -303,7 +246,7 @@
 }
 
 .complete {
-   border-color:  #FB283D;
+   border-color:  #fff;
    border-radius: 8px 8px 0px 0px;
 }
 
@@ -312,3 +255,130 @@
   color: #333;
   text-align: right;
 }
+
+.error{
+    @include mixins.errorMessage();
+}
+
+.errorBorder{
+  @include mixins.errorBorder;
+}
+
+
+ .nextbtn{
+    @include mixins.button(#fff, 0px 20px #323232);
+    width: -webkit-fill-available;
+    text-align: center;
+    border-radius: 8px 8px 8px 8px;
+    height: 52px;
+     
+}
+.filbtn{
+    position: relative;
+    @include mixins.button(#fff, 0px 20px);
+    border-radius: 0px 0px 8px 8px;
+    width: -webkit-fill-available;
+    height: 52px;
+    
+}
+
+.btnbottomwrap{
+   position: absolute;
+    left: 0px;
+    right: 0px;
+    bottom: 0px;
+    padding: 16px 16px 16px 16px;
+    background: #1A1A1A;
+
+     @media (min-width: 320px) and (max-width: 767px) {
+         position: fixed !important;
+    }
+}
+
+.nextsumbitbtn{
+    @include mixins.button(#fff, 0px 20px #323232);
+    width: -webkit-fill-available;
+    text-align: center;
+    border-radius: 8px 8px 8px 8px;
+    height: 52px;
+}
+
+.filsumbitbtn{
+    @include mixins.button(#fff, 0px 20px);
+    width: -webkit-fill-available;
+    text-align: center;
+    border-radius: 8px 8px 8px 8px;
+    height: 52px;
+}
+
+.signaturelottieModal{
+  height: 90vh;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+    h3{
+        @include mixins.font(20px, 600);
+        color: #fff;
+        margin-bottom: 12px;
+        text-align: center
+    }
+
+    p{
+        @include mixins.font(14px, 400);
+         color: #fff;
+          text-align: center;
+          padding-bottom: 24px;
+          
+    }
+
+    .backhome{
+         @include mixins.font(14px, 400);
+         color: #FB283D;
+          text-align: center;
+           margin-bottom: 24px;
+    }
+
+    .trackbtn{
+        @include mixins.button(#fff, 12px 20px);
+        border-radius: 8px 8px 8px 8px;
+        width: -webkit-fill-available;
+          margin-bottom: 24px;
+    }
+}
+
+  .loaderOverlay {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: absolute;
+        top: 0px;
+        left: 0px;
+        right: 0px;
+        bottom: 0px;
+        
+      }
+
+      .spinner {
+        width: 20px;
+        height: 20px;
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #fe2a3f;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+
+

@@ -23,6 +23,7 @@ export async function middleware(req: NextRequest) {
     "/paymentsuccess",
     "/paymentfailed",
     "/profile/applications",
+ 
    
   ];
 
