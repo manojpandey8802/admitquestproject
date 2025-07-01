@@ -266,21 +266,20 @@
 
 
  .nextbtn{
-    @include mixins.button(#fff, 0px 20px #323232);
+    @include mixins.button(#fff, 0px 20px);
     width: -webkit-fill-available;
     text-align: center;
     border-radius: 8px 8px 8px 8px;
     height: 52px;
+    background: #323232;
+
+    &.filbtn {
+        background: #FB283D; // or your active color
+        border-radius: 0px 0px 8px 8px;
+    }
      
 }
-.filbtn{
-    position: relative;
-    @include mixins.button(#fff, 0px 20px);
-    border-radius: 0px 0px 8px 8px;
-    width: -webkit-fill-available;
-    height: 52px;
-    
-}
+
 
 .btnbottomwrap{
    position: absolute;
@@ -296,19 +295,16 @@
 }
 
 .nextsumbitbtn{
-    @include mixins.button(#fff, 0px 20px #323232);
-    width: -webkit-fill-available;
-    text-align: center;
-    border-radius: 8px 8px 8px 8px;
-    height: 52px;
-}
-
-.filsumbitbtn{
     @include mixins.button(#fff, 0px 20px);
     width: -webkit-fill-available;
     text-align: center;
     border-radius: 8px 8px 8px 8px;
     height: 52px;
+    background: #323232;
+    &.filsumbitbtn {
+        background: #FB283D; // or your active color
+        border-radius: 8px 8px 8px 8px;
+    }
 }
 
 .signaturelottieModal{
