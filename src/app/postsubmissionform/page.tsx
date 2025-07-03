@@ -725,7 +725,7 @@ const handleSignatureSectionSubmit = async (file: File | null) => {
                         ? "Mother Mobile No"
                         : form.guardian_type === "Guardian"
                         ? "Guardian Mobile No"
-                        : "Father Mobile No"
+                        : "father Mobile No"
                     }
                     className={`${styles.inputField} ${
                       errors.guardian_mobile ? styles.errorBorder : ""

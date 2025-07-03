@@ -38,8 +38,14 @@
                 gap: 16px;
                 width: 100%;
                 padding-top: 24px;
-                @media (min-width: 320px) and (max-width: 767px) {
+                @media (min-width: 400) and (max-width: 767px) {
                     height: 700px;
+                    overflow: hidden;
+                    overflow-y: scroll;
+                }
+
+                @media (min-width: 320px) and (max-width: 399px) {
+                    height: 450px;
                     overflow: hidden;
                     overflow-y: scroll;
                 }
