@@ -11,8 +11,7 @@ import dynamic from "next/dynamic";
 import {useSession } from "next-auth/react"; 
 import OrderList from "../../app/(User Dashboard)/profile/component/orderdatafetched";
 const DynamicLottie = dynamic(() => import("lottie-react"), { ssr: false });
-
-
+import ChatButton from "../../components/ChatButton";
 
 export default function ProfilePage() {
   const { user, loading, fetchUser } = useUser();
@@ -75,19 +74,12 @@ export default function ProfilePage() {
             priority
           />
         </Link>
-        <Image
-          src="./icons/horizontalLogo.svg"
-          alt="Admit Quest"
-          width={118}
-          height={21}
-          priority
-        />
+        <ChatButton smallButton="smallButton" />
       </div>
    
         <div className={style.profileheading}>
           <p className={style.profilename}>Hi, {user.name || "student" }</p>
           <h2>{ hasOrders ? "Your Applications" : "Let’s Get You Admitted!"}</h2>
-
         </div>
 
       
