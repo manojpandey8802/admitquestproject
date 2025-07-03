@@ -680,12 +680,12 @@ const handleSignatureSectionSubmit = async (file: File | null) => {
              
                 {/* Guardian Name */}
                 <div className={styles.inputWrapper}>
-                  <label className={styles.label}>Enter your
+                  <label className={styles.label}>
                     {form.guardian_type === "Mother"
-                      ? "Mother Name"
+                      ? "Enter your mother Name"
                       : form.guardian_type === "Guardian"
-                      ? "Guardian Name"
-                      : "Father Name"}
+                      ? "Enter your guardian Name"
+                      : "Enter your father Name"}
                   </label>
                   <input
                     type="text"
@@ -696,7 +696,7 @@ const handleSignatureSectionSubmit = async (file: File | null) => {
                         ? "Mother Name"
                         : form.guardian_type === "Guardian"
                         ? "Guardian Name"
-                        : "Father Name"
+                        : "father Name"
                     }
                     className={`${styles.inputField} ${
                       errors.guardian_name ? styles.errorBorder : ""
@@ -710,12 +710,12 @@ const handleSignatureSectionSubmit = async (file: File | null) => {
 
                 {/* Guardian Mobile */}
                 <div className={styles.inputWrapper}>
-                  <label className={styles.label}>Enter your 
+                  <label className={styles.label}>
                     {form.guardian_type === "Mother"
-                      ? "Mother Mobile No"
+                      ? "Enter your mother mobile number"
                       : form.guardian_type === "Guardian"
-                      ? "Guardian Mobile No"
-                      : "Father Mobile No"}
+                      ? "Enter your guardian mobile number"
+                      : "Enter your father mobile number"}
                   </label>
                   <input
                     type="text"
@@ -748,10 +748,10 @@ const handleSignatureSectionSubmit = async (file: File | null) => {
               <div className={styles.inputWrapper}>
                   <label className={styles.label}>
                     {form.guardian_type === "Mother"
-                      ? "Mother Occupation"
+                      ? "Select mother Occupation"
                       : form.guardian_type === "Guardian"
-                      ? "Guardian Occupation"
-                      : "Father Occupation"}
+                      ? "Select guardian Occupation"
+                      : "Select father Occupation"}
                   </label>
                   <select
                     name="guardian_occupation"
@@ -1111,7 +1111,8 @@ const handleSignatureSectionSubmit = async (file: File | null) => {
   return (
     <>
       <div className={styles.postappwrapper}>
-        <div className={styles.topHeader}>
+      {!showSignatureSuccess && (
+      <div className={styles.topHeader}>
           <div className={styles.topHeaderpost}>
             <BackButton onClick={handleBackClick} />
             <p>Documents</p>
@@ -1125,6 +1126,8 @@ const handleSignatureSectionSubmit = async (file: File | null) => {
             onClick={() => setIsContactUsOpen(true)}
           />
         </div>
+      )}
+      
 
         <div className={styles.postappformwrapper}>
           <form className={styles.form} onSubmit={handleSubmit}>

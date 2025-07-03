@@ -102,15 +102,25 @@ const OrderList = ({
             <div key={order.id} className={style.applicationprocesswrapper_key}>
               <div className={style.applicationStatus}>
                 <h4>Application ID:: {order?.order_no || "N/A"}</h4>
-                <span className={style.applicationStatus_span}>
-                  {" "}
-                  {order.status === "2"
-                    ? "In Progress"
-                    : order.status === "1"
-                    ? "Awaiting Payment"
-                    : "Failed"}
+               <span className={style.applicationStatus_span}>
+                  {(() => {
+                    const allDocsFilled =
+                      profileForm &&
+                      uploadedFiles &&
+                      isBasicDetailsFilled(profileForm, uploadedFiles) &&
+                      isIdentityDocsFilled(profileForm, uploadedFiles) &&
+                      isEducationalDocsFilled(uploadedFiles);
+
+                    if (order.status === "2") {
+                      return allDocsFilled ? "Submitted " : "In Progress";
+                    } else if (order.status === "1") {
+                      return "Awaiting Payment";
+                    } else {
+                      return "Failed";
+                    }
+                  })()}
                 </span>
-               
+                              
               </div>
              
                {profileForm && uploadedFiles &&
