@@ -707,7 +707,6 @@ const handleSignatureSectionSubmit = async (file: File | null) => {
                     <div className={styles.error}>{errors.guardian_name}</div>
                   )}
                 </div>
-
                 {/* Guardian Mobile */}
                 <div className={styles.inputWrapper}>
                   <label className={styles.label}>
