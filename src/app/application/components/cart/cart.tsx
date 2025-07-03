@@ -13,6 +13,7 @@ import { useState } from "react";
 import Toaster from "@/components/toaster/Toaster";
 import greenCheck from "../../../../../public/icons/greenCheck.svg";
 import CollegeLogo from "@/components/LogoErrorHandle";
+import AddonPackage from "../addonpackage/addonpackage";
 
 interface ProgramData {
   count: number;
@@ -105,6 +106,7 @@ const Cart = ({ onRemove, applicationsData, onProgramUpdate }: { onRemove: (appl
             height={20}
           />
         </p>
+        <AddonPackage />
         {application.institute_course_summary.last_date_to_apply && (
         <span className={styles.lastDateToApply}>
           <Image
