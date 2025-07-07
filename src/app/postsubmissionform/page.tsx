@@ -72,7 +72,6 @@ const PostAppForm = () => {
   const { user } = useUser();
   const degreename = user?.course?.degree?.name
   const [latestOrderNo, setLatestOrderNo] = useState<string | null>(null);
-  const [setSignatureError] = useState<string | null>(null);
 
 
   useEffect(() => {
