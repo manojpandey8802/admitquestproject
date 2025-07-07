@@ -65,7 +65,7 @@ const handleSubmit = async () => {
             label="Please upload your signature"
             uploadText="Signature"
             accept="image/png,image/jpeg,image/jpg,image/webp"
-            maxSizeKB={maxSizeKB}
+            maxSizeKB={maxSizeKB ?? 500}
             minsizeKB={minsizeKB}
             id="signature-upload"
           />

@@ -72,7 +72,7 @@ const PostAppForm = () => {
   const { user } = useUser();
   const degreename = user?.course?.degree?.name
   const [latestOrderNo, setLatestOrderNo] = useState<string | null>(null);
-
+  const [setSignatureError] = useState<string | null>(null);
 
 
   useEffect(() => {
@@ -474,7 +474,6 @@ const handleSubmit = async (e: React.FormEvent) => {
 };
 
 const handleSignatureSectionSubmit = async (file: File | null) => {
-  // If no new file and there is already a prefilled signature, just show Lottie and advance
   if (!file && uploads.signature_document.fileUrl) {
     setShowSignatureSuccess(true);
     fetchLatestOrder();
@@ -483,12 +482,12 @@ const handleSignatureSectionSubmit = async (file: File | null) => {
 
     return;
   }
-  // If no file at all, show error
   if (!file) {
     setErrors((prev) => ({
       ...prev,
       signature_document: "Signature file is required.",
     }));
+
     return;
   }
   // If new file, upload and then show Lottie
@@ -937,6 +936,7 @@ const handleSignatureSectionSubmit = async (file: File | null) => {
                 )}
               </div>
 
+              {form.category !== "General" && (
               <UploadView
                   file={uploads.category_certificate.file}
                   fileUrl={uploads.category_certificate.fileUrl}
@@ -949,6 +949,7 @@ const handleSignatureSectionSubmit = async (file: File | null) => {
                   minsizeKB={100}
                   id="category_certificate"
                 />
+              )}
 
               <div className={`${styles.inputWrapper} ${styles.btnbottomwrap}`}>
                 <ProgressBar
@@ -1076,9 +1077,11 @@ const handleSignatureSectionSubmit = async (file: File | null) => {
                 onClose={setIsSignatureUsOpen}
                 onUpload={handleSignatureSectionSubmit}
                 minsizeKB={50}
-                maxSizeKB={1024}
-                fileUrl={uploads?.signature_document?.fileUrl || ""}
+                maxSizeKB={500}
+               
               />
+
+
             </div>
           </div>
         );

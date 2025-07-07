@@ -13,6 +13,8 @@ import closeButtonIcon from "../../../../../public/icons/closeButton.svg";
 import { arrowwhiteright } from "@/constants/images";
 import { useGetProfileDetails } from "@/hooks/useProfile";
 import { isEducationalDocsFilled, isBasicDetailsFilled, isIdentityDocsFilled } from "@/hooks/useProfile";
+import { UploadsState, FormState } from "@/ types/type";
+
 
 const OrderList = ({
   setHasOrders,
@@ -31,10 +33,34 @@ const OrderList = ({
   const [appliedModalOpen, setAppliedModalOpen] = useState(false);
   const [selectedAppId, setSelectedAppId] = useState<string | null>(null);
   const { profileForm, uploadedFiles } = useGetProfileDetails();
-  
 
+  // Utility function to check all docs filled
+    function isAllDocsFilled(
+      profileForm: FormState | null,
+      uploadedFiles: UploadsState | null
+    ): boolean {
+      return (
+        !!profileForm &&
+        !!uploadedFiles &&
+        isBasicDetailsFilled(profileForm, uploadedFiles) &&
+        isIdentityDocsFilled(profileForm, uploadedFiles) &&
+        isEducationalDocsFilled(uploadedFiles)
+      );
+    }
 
-  console.log(profileForm, uploadedFiles)
+    // Utility function to check if no files uploaded
+    function noFilesUploaded(uploadedFiles: UploadsState | null | undefined): boolean {
+      if (!uploadedFiles) return true;
+      return Object.values(uploadedFiles).every(
+        (fileObj) => !fileObj?.file && !fileObj?.fileUrl
+      );
+    }
+
+    // Memoized values
+    const allDocsFilled = isAllDocsFilled(profileForm, uploadedFiles);
+    const isFormIncomplete = !allDocsFilled;
+    const showNextStepByDefault = noFilesUploaded(uploadedFiles);
+
 
   const togglePaymentSummary = (orderId: string) => {
     setExpandedOrders((prev) => {
@@ -103,46 +129,34 @@ const OrderList = ({
               <div className={style.applicationStatus}>
                 <h4>Application ID:: {order?.order_no || "N/A"}</h4>
                <span className={style.applicationStatus_span}>
-                  {(() => {
-                    const allDocsFilled =
-                      profileForm &&
-                      uploadedFiles &&
-                      isBasicDetailsFilled(profileForm, uploadedFiles) &&
-                      isIdentityDocsFilled(profileForm, uploadedFiles) &&
-                      isEducationalDocsFilled(uploadedFiles);
-
-                    if (order.status === "2") {
-                      return allDocsFilled ? "Submitted " : "In Progress";
-                    } else if (order.status === "1") {
-                      return "Awaiting Payment";
-                    } else {
-                      return "Failed";
-                    }
-                  })()}
+                {order.status === "2"
+                  ? allDocsFilled
+                    ? "Submitted"
+                    : "In Progress"
+                  : order.status === "1"
+                  ? "Awaiting Payment"
+                  : "Failed"}
                 </span>
                               
               </div>
-             
-               {profileForm && uploadedFiles &&
-                  (
-                    !isBasicDetailsFilled(profileForm, uploadedFiles) ||
-                    !isIdentityDocsFilled(profileForm, uploadedFiles) ||
-                    !isEducationalDocsFilled(uploadedFiles)
-                  ) && (
-                    <div className={style.nextstepwrapper}>
-                      <h4>Next Steps</h4>
-                      <p>Upload your documents and complete the remaining details to finalise your application.</p>
-                      <a href="postsubmissionform" className={style.finalizesubmisison_btn}>
-                        Finalise Submission 
-                        <Image
-                          src={arrowwhiteright}
-                          alt="arrow-right-long"
-                          width={18}
-                          height={18}
-                        />
-                      </a>
-                    </div>
+              {(showNextStepByDefault || isFormIncomplete) && (
+                  <div className={style.nextstepwrapper}>
+                    <h4>Next Steps</h4>
+                    <p>
+                      Upload your documents and complete the remaining details to finalise your application.
+                    </p>
+                    <a href="postsubmissionform" className={style.finalizesubmisison_btn}>
+                      Finalise Submission
+                      <Image
+                        src={arrowwhiteright}
+                        alt="arrow-right-long"
+                        width={18}
+                        height={18}
+                      />
+                    </a>
+                  </div>
                 )}
+
               {order.cart?.applications?.map(
                 (app) => (
                   (
