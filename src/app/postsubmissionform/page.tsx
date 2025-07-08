@@ -19,6 +19,7 @@ import dynamic from "next/dynamic";
 import { useUser } from "@/context/UserContext";
 import { orderDataFetched } from "@/api/services/auth";
 
+
 const DynamicLottie = dynamic(() => import("lottie-react"), { ssr: false });
 import {StepName,
   stepsOrder,
@@ -140,6 +141,8 @@ const PostAppForm = () => {
 
     loadCitiesIfStateSelected();
   }, [form.state_id]);
+
+
 
   const handleCheckPincode = async (pincode: string) => {
     try {
@@ -1100,7 +1103,7 @@ const handleSignatureSectionSubmit = async (file: File | null) => {
               <h3>Documents Submitted Successfully</h3>
               <p>Your documents for application {latestOrderNo ? `(${latestOrderNo})` : ""} have been received. Stay ready—your dream college awaits!</p>
           
-             <Link href="profile/applications" className={styles.trackbtn}>Track your Application</Link>
+             <Link href="profile/applications" className={styles.trackbtn}  onClick={() => localStorage.setItem("lastVisitedUrl", window.location.href)}>Track your Application</Link>
              <Link href="/" className={styles.backhome}>Back Home</Link>
             </div>
           )}
