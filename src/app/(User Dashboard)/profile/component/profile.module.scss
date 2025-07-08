@@ -453,7 +453,11 @@
   height: 450px;
   overflow-x: scroll;
   @media (min-width: 320px) and (max-width: 400px) {
-    height: 260px;
+    height: 280px;
+  }
+
+  @media (min-width: 401px) and (max-width: 767px) {
+    height: 520px;
   }
 }
 
