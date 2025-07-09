@@ -48,7 +48,7 @@ export default function SignupOtpModal({
   const pathname = usePathname();
   const [step, setStep] = useState(propStep || 1);
   const [mobile, setMobile] = useState<string>("");
-  const { user, fetchUser } = useUser();
+  const {fetchUser } = useUser();
   const [otp, setOtp] = useState(Array(4).fill(""));
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -113,7 +113,7 @@ export default function SignupOtpModal({
       setLoading(false);
       setIsSubmitting(false); // reset submission flag
     }
-  }, [profileData, router, redirectUrl]); // Removed redirectUrl from dependencies
+  }, [profileData, router, redirectUrl, fetchUser ]); // Removed redirectUrl from dependencies
 
   useEffect(() => {
     if (isSubmitting) {
