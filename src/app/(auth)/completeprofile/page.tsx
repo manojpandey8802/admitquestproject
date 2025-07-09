@@ -27,9 +27,6 @@ export default function CompleteProfile() {
         if (isIncomplete) {
           setStep(3);
           setIsModalOpen(true);
-        } else {
-          // If user already has name, email, and course, redirect to /profile or home
-          router.push("/profile"); // or "/" based on your flow
         }
       }
     }

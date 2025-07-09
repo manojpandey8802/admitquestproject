@@ -18,6 +18,7 @@ import { ProfileData } from "../../ types/type"; // or just "@/types" if you hav
 import Link from "next/link";
 import ClientRouteTracker from "../../app/ClientRouteTracker"
 import { createCart } from "@/api/services/createCart";
+import { useUser } from "@/context/UserContext";
 
 
 const DynamicLottie = dynamic(() => import("lottie-react"), { ssr: false });
@@ -47,7 +48,7 @@ export default function SignupOtpModal({
   const pathname = usePathname();
   const [step, setStep] = useState(propStep || 1);
   const [mobile, setMobile] = useState<string>("");
-
+  const { user, fetchUser } = useUser();
   const [otp, setOtp] = useState(Array(4).fill(""));
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -98,6 +99,7 @@ export default function SignupOtpModal({
       if (response.success) {
         setVerified(true); // show animation
         localStorage.removeItem("user_mobile");
+        await fetchUser();
         setTimeout(() => {
           router.push(redirectUrl)
         }, 3000);
