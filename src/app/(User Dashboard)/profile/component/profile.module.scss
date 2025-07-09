@@ -453,7 +453,11 @@
   height: 450px;
   overflow-x: scroll;
   @media (min-width: 320px) and (max-width: 400px) {
-    height: 260px;
+    height: 280px;
+  }
+
+  @media (min-width: 401px) and (max-width: 767px) {
+    height: 520px;
   }
 }
 
@@ -841,4 +845,33 @@
   }
 }
   
+}
+
+
+.nextstepwrapper{
+border-radius: 12px;
+background: #414141;
+display: flex;
+padding: 8px;
+flex-direction: column;
+gap: 8px;
+
+  h4{
+    @include mixins.font(16px, 600);
+    color:#fff;
+  }
+
+  p{
+     @include mixins.font(12px, 600);
+    color:#fff;
+  }
+
+  .finalizesubmisison_btn{
+     @include mixins.button(#fff, 12px 20px);
+    padding: 8px 20px;
+    border-radius: 8px;
+    background: #00BA88;  
+    width: 100%;
+     @include mixins.font(14px, 600);
+  }
 }
