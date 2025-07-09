@@ -145,7 +145,7 @@ const OrderList = ({
                     <p>
                       Upload your documents and complete the remaining details to finalise your application.
                     </p>
-                    <a href="postsubmissionform" className={style.finalizesubmisison_btn}>
+                    <a href="post-submission-form" className={style.finalizesubmisison_btn}>
                       Finalise Submission
                       <Image
                         src={arrowwhiteright}

@@ -12,8 +12,9 @@ const Applications = () => {
     const lastVisitedUrl = localStorage.getItem("lastVisitedUrl");
     if (
       lastVisitedUrl &&
-      (lastVisitedUrl.endsWith("/postsubmissionform") ||
-        lastVisitedUrl.endsWith("/postsubmissionform/"))
+      (lastVisitedUrl.endsWith("/post-submission-form") ||
+
+        lastVisitedUrl.endsWith("/post-submission-form/"))
     ) {
       // Go to home if last visited page was postsubmissionform
       window.location.href = "/";
