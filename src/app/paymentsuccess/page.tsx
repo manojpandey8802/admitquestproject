@@ -34,7 +34,7 @@ export default function PaymentSuccessPage() {
           <p>Your application ({orderNo}) has been received. Stay ready—your dream college awaits!</p>
         </div>
 
-        <Link href="/postsubmissionform" className={styles.viewApplication}>Upload Documents</Link>
+        <Link href="/post-submission-form" className={styles.viewApplication}>Upload Documents</Link>
 
         <Link href="/" className={styles.backHome}>Back Home</Link>
       </div>
