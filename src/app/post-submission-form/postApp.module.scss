@@ -1,0 +1,389 @@
+@use "../../styles/utils/mixins";
+.postappwrapper {
+    padding: 16px;
+
+    .topHeader {
+        display: flex;
+        align-items: center;
+        margin-bottom: 24px;
+        width: 100%;
+        justify-content: space-between;
+        p{
+            color: #fff;
+            font-size: 22;
+            font-weight: 500;
+        }
+
+        .topHeaderpost {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    }
+
+    .postappformwrapper{
+        .form{
+    
+            .poststep{
+                p{
+                    color: #fff;
+                    font-size: 16px;
+                    font-weight: 500;
+                }
+            }
+            .inputallWrapper{
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+                width: 100%;
+                padding-top: 24px;
+                height: 530px;
+                overflow: hidden;
+                overflow-y: scroll;
+                @media (min-width: 400px) and (max-width: 767px) {
+                    height: 700px;
+                    overflow: hidden;
+                    overflow-y: scroll;
+                }
+
+                @media (min-width: 320px) and (max-width: 399px) {
+                    height: 470px;
+                    overflow: hidden;
+                    overflow-y: scroll;
+                }
+            
+            
+                .inputWrapper{
+                        position: relative;
+                        width: 100%;
+                        display: block;
+                        
+                        .inputField {
+                        @include mixins.input( $text-color : #fff,);
+                        width: 100%;
+                        &:focus{
+                            outline: none;
+                        }
+                        &:read-only {
+                            color: #B6B6B6;
+                            background: #262626;;
+                        }
+
+                        &::placeholder{
+                            color: #B6B6B6;
+                        }
+                        
+                        }
+
+                            
+                        textarea {
+                        @include mixins.input( $text-color : #fff);
+                        font-family: Poppins;
+                        width: 100%;
+                        &:focus{
+                            outline: none;
+                        }
+                        &:read-only {
+                            color: #727272;
+                            background: #262626;
+                        }
+
+                        &::placeholder{
+                            color: #B6B6B6;
+                        }
+                        }
+
+                        .selectcourse{
+                        @include mixins.input($text-color : #fff,);
+                        text-align: left;
+                        list-style-type: none;
+                        width: 100%;
+                        position: relative;
+                        &:focus{
+                            outline: none;
+                        }
+
+                        &::before{
+                            content: '';
+                            background-image: url('/icons/chevron-down.svg'); // Adjust path as needed
+                            background-repeat: no-repeat;
+                            background-size: 24px 24px;
+                            width: 24px;
+                            height: 24px;
+                            position: absolute;
+                            top: 50%;
+                            right: 16px;
+                            transform: translateY(-50%);
+                            pointer-events: none;
+                            cursor: pointer;
+                        }
+                        }
+
+                        label{
+                        text-align: left;
+                        font-size: 12px;
+                        display: flex;
+                        padding-bottom: 8px;
+                        color: #fff;
+                        }
+                    
+                        select {
+                          color: #fff;
+                          background: #232323;
+                          option {
+                            color: #fff;
+                            background: #232323;
+                          }
+                        }
+
+                    
+                        .errorIcon{
+                        @include mixins.errorIcon(16px, 16px, auto, auto); 
+                        cursor: pointer;
+                        }
+                }
+
+                .checkboxwrapper{
+                    display: flex;
+                    gap: 8px;
+                    color: #fff;
+                    font-size: 14px;
+                    font-weight: 400;
+
+                    .checkbox{
+                        cursor: pointer;
+                     
+                        accent-color: #FA3C3F;
+
+                        
+                    }
+
+                    .checkboxcontent{
+                        color: #D0D0D0;
+                        font-size: 12px;
+                        font-style: normal;
+                        font-weight: 400;
+
+                        p{
+                            color: #D0D0D0;
+                            font-size: 10px;
+                            font-style: normal;
+                            font-weight: 400;
+                        }
+                    }
+                }
+
+                .radioGroup {
+                    display: flex;
+                    gap: 16px;
+
+                    input[type="radio"] {
+                        appearance: none;
+                        width: 22px;
+                        height: 22px;
+                        border: 2px solid #B0B0B0;
+                        border-radius: 50%;
+                        position: relative;
+                        cursor: pointer;
+                        outline: none;
+                        transition: border 0.2s ease-in-out;
+
+                        &::before {
+                        content: "";
+                        position: absolute;
+                        top: 50%;
+                        left: 50%;
+                        transform: translate(-50%, -50%);
+                        width: 10px;
+                        height: 10px;
+                        border-radius: 50%;
+                        background-color: transparent;
+                        transition: background-color 0.2s ease-in-out;
+                        }
+
+                        &:checked {
+                        border-color: #FB283D;
+
+                        &::before {
+                            background-color: #FB283D;
+                        }
+                        }
+                    }
+
+                        label {
+                            font-size: 14px;
+                            color: #fff;
+                            font-weight: 400;
+                            gap: 4px;
+                            display: flex;
+                            align-items: center;
+                            cursor: pointer;
+                        }
+                }
+
+              
+               
+                
+
+            }
+        }
+    }
+}
+
+
+.progressBarWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.progressBarTrack {
+
+  overflow: hidden;
+}
+
+.progressBarFill {
+    height: 100%;
+    transition: width 0.3s ease, background-color 0.3s;
+    border-top: 3px solid #FFF;
+    border-radius: 8px 0px 0px 0px;
+    position: relative;
+    top: 1px;
+
+}
+
+.complete {
+   border-color:  #fff;
+   border-radius: 8px 8px 0px 0px;
+}
+
+.progressBarLabel {
+  font-size: 14px;
+  color: #333;
+  text-align: right;
+}
+
+.error{
+    @include mixins.errorMessage();
+}
+
+.errorBorder{
+  @include mixins.errorBorder;
+}
+
+
+ .nextbtn{
+    @include mixins.button(#fff, 0px 20px);
+    width: -webkit-fill-available;
+    text-align: center;
+    border-radius: 8px 8px 8px 8px;
+    height: 52px;
+    background: #323232;
+
+    &.filbtn {
+        background: #FB283D; // or your active color
+        border-radius: 0px 0px 8px 8px;
+    }
+     
+}
+
+
+.btnbottomwrap{
+   position: absolute!important;
+    left: 0px;
+    right: 0px;
+    bottom: 0px;
+    padding: 16px 16px 16px 16px;
+    background: #1A1A1A;
+
+     @media (min-width: 320px) and (max-width: 767px) {
+         position: fixed !important;
+    }
+}
+
+.nextsumbitbtn{
+    @include mixins.button(#fff, 0px 20px);
+    width: -webkit-fill-available;
+    text-align: center;
+    border-radius: 8px 8px 8px 8px;
+    height: 52px;
+    background: #323232;
+    &.filsumbitbtn {
+        background: #FB283D; // or your active color
+        border-radius: 8px 8px 8px 8px;
+    }
+}
+
+.signaturelottieModal{
+  height: 90vh;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+    h3{
+        @include mixins.font(20px, 600);
+        color: #fff;
+        margin-bottom: 12px;
+        text-align: center
+    }
+
+    p{
+        @include mixins.font(14px, 400);
+         color: #fff;
+          text-align: center;
+          padding-bottom: 24px;
+          
+    }
+
+    .backhome{
+         @include mixins.font(14px, 400);
+         color: #FB283D;
+          text-align: center;
+           margin-bottom: 24px;
+    }
+
+    .trackbtn{
+        @include mixins.button(#fff, 12px 20px);
+        border-radius: 8px 8px 8px 8px;
+        width: -webkit-fill-available;
+          margin-bottom: 24px;
+    }
+}
+
+  .loaderOverlay {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: absolute;
+        top: 0px;
+        left: 0px;
+        right: 0px;
+        bottom: 0px;
+        
+      }
+
+      .spinner {
+        width: 20px;
+        height: 20px;
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #fe2a3f;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+
+

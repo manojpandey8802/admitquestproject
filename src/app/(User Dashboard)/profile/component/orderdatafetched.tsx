@@ -10,6 +10,11 @@ import applicationViewArrow from "../../../../../public/icons/applicationViewArr
 import infoIcon from "../../../../../public/icons/couponInfo.svg";
 import arrowRightLong from "../../../../../public/icons/arrowright.svg";
 import closeButtonIcon from "../../../../../public/icons/closeButton.svg";
+import { arrowwhiteright } from "@/constants/images";
+import { useGetProfileDetails } from "@/hooks/useProfile";
+import { isEducationalDocsFilled, isBasicDetailsFilled, isIdentityDocsFilled } from "@/hooks/useProfile";
+import { UploadsState, FormState } from "@/ types/type";
+
 
 const OrderList = ({
   setHasOrders,
@@ -27,8 +32,35 @@ const OrderList = ({
   const [expandedOrders, setExpandedOrders] = useState<Set<string>>(new Set());
   const [appliedModalOpen, setAppliedModalOpen] = useState(false);
   const [selectedAppId, setSelectedAppId] = useState<string | null>(null);
+  const { profileForm, uploadedFiles } = useGetProfileDetails();
 
-  console.log(orders)
+  // Utility function to check all docs filled
+    function isAllDocsFilled(
+      profileForm: FormState | null,
+      uploadedFiles: UploadsState | null
+    ): boolean {
+      return (
+        !!profileForm &&
+        !!uploadedFiles &&
+        isBasicDetailsFilled(profileForm, uploadedFiles) &&
+        isIdentityDocsFilled(profileForm, uploadedFiles) &&
+        isEducationalDocsFilled(uploadedFiles)
+      );
+    }
+
+    // Utility function to check if no files uploaded
+    function noFilesUploaded(uploadedFiles: UploadsState | null | undefined): boolean {
+      if (!uploadedFiles) return true;
+      return Object.values(uploadedFiles).every(
+        (fileObj) => !fileObj?.file && !fileObj?.fileUrl
+      );
+    }
+
+    // Memoized values
+    const allDocsFilled = isAllDocsFilled(profileForm, uploadedFiles);
+    const isFormIncomplete = !allDocsFilled;
+    const showNextStepByDefault = noFilesUploaded(uploadedFiles);
+
 
   const togglePaymentSummary = (orderId: string) => {
     setExpandedOrders((prev) => {
@@ -96,15 +128,34 @@ const OrderList = ({
             <div key={order.id} className={style.applicationprocesswrapper_key}>
               <div className={style.applicationStatus}>
                 <h4>Application ID:: {order?.order_no || "N/A"}</h4>
-                <span className={style.applicationStatus_span}>
-                  {" "}
-                  {order.status === "2"
-                    ? "In Progress"
-                    : order.status === "1"
-                    ? "Awaiting Payment"
-                    : "Failed"}
+               <span className={style.applicationStatus_span}>
+                {order.status === "2"
+                  ? allDocsFilled
+                    ? "Submitted"
+                    : "In Progress"
+                  : order.status === "1"
+                  ? "Awaiting Payment"
+                  : "Failed"}
                 </span>
+                              
               </div>
+              {(showNextStepByDefault || isFormIncomplete) && (
+                  <div className={style.nextstepwrapper}>
+                    <h4>Next Steps</h4>
+                    <p>
+                      Upload your documents and complete the remaining details to finalise your application.
+                    </p>
+                    <a href="post-submission-form" className={style.finalizesubmisison_btn}>
+                      Finalise Submission
+                      <Image
+                        src={arrowwhiteright}
+                        alt="arrow-right-long"
+                        width={18}
+                        height={18}
+                      />
+                    </a>
+                  </div>
+                )}
 
               {order.cart?.applications?.map(
                 (app) => (

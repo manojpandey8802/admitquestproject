@@ -282,6 +282,55 @@ export const orderDataFetched = async (token: string): Promise<OrderDataResponse
 };
 
 
+export const updateProfileSection = async (token: string, section: string, data: FormData | object) => {
+  const isFormData = data instanceof FormData;
+
+  const response = await fetchClient("/users/profile-details", {
+    method: "PATCH",
+    headers: {
+      Authorization: token,
+      ...(isFormData ? {} : { "Content-Type": "application/json" }),
+    },
+    body: isFormData ? data : JSON.stringify(data),
+  });
+
+  // If your API returns a success property, you can check for errors like this:
+  if (response && response.success === false) {
+    throw new Error(response.message || "Failed to update profile");
+  }
+
+  return response;
+};
+
+
+
+// getProfileDetails
+
+export const getProfileDetails = async (token: string) => {
+  try {
+    const response = await fetchClient("/users/profile-details", {
+      method: "GET",
+      headers: {
+        Authorization: `${token}`,
+      },
+    });
+
+    if (!response || !response.data) {
+      throw new Error(response?.message || "Failed to fetch profile details");
+    }
+
+    return response.data;
+  } catch (error: unknown) {
+    if (error instanceof Error) {
+      console.error("Error fetching profile details:", error.message);
+    } else {
+      console.error("Error fetching profile details:", error);
+    }
+    throw error;
+  }
+};
+
+
 
 
 

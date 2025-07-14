@@ -7,10 +7,28 @@ import { useState } from "react";
 const Applications = () => {
   const [, setHasOrders] = useState(false);
 
+
+  const handleBack = () => {
+    const lastVisitedUrl = localStorage.getItem("lastVisitedUrl");
+    if (
+      lastVisitedUrl &&
+      (lastVisitedUrl.endsWith("/post-submission-form") ||
+
+        lastVisitedUrl.endsWith("/post-submission-form/"))
+    ) {
+      // Go to home if last visited page was postsubmissionform
+      window.location.href = "/";
+      localStorage.removeItem("lastVisitedUrl");
+    } else {
+      window.history.back();
+    }
+  };
+
+
   return (
     <>
       <div className={style.topHeader} id={style.allApplications}>
-        <BackButton />
+        <BackButton onClick={handleBack}/>
         <span>Applications</span>
       </div>
 
