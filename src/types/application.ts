@@ -89,6 +89,23 @@ export interface Application {
     status: string;
     student_id: number;
     updated_at: string;
+    packages : [{
+        extraValue: number;
+        name: string;
+        other_institutes:[{
+            city_name: string;
+            display_name: string;
+            google_rating: number;
+            logo: string;
+            name: string;
+            state_name: string;
+            institute_ranking:[{
+                out_of:number;
+                rank:number;
+                ranking_body:string;
+            }]
+        }]
+    }]
 }
 
 

@@ -23,6 +23,7 @@ export const useApplications = (token: string): UseApplicationsReturn => {
       setIsLoading(true);
       setError(null);
       const response = await getApplications(token);
+      console.log(response);
       setApplicationsData(response.data);
     } catch (err) {
       console.error('Error fetching applications:', err);

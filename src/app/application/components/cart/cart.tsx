@@ -106,7 +106,9 @@ const Cart = ({ onRemove, applicationsData, onProgramUpdate }: { onRemove: (appl
             height={20}
           />
         </p>
-        <AddonPackage />
+
+        <AddonPackage application={application} />
+        
         {application.institute_course_summary.last_date_to_apply && (
         <span className={styles.lastDateToApply}>
           <Image
