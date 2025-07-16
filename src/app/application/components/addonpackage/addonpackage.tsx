@@ -219,23 +219,21 @@ console.log("dmncjdcd",allSelectedPrograms)
       <ProgramSelector
         isOpen={isProgramSelectorOpen}
         onClose={(success?: boolean) => handleProgramSelectorClose(success, selectedPrograms)}
-        selectedCourse={
-          application.packages[selectedPackageIdx].other_institutes[currentCollegeIdx].course_short_name ||
-          ""
-        }
+        selectedCourse={application.packages[selectedPackageIdx].course_id}
         courses={programsData}
         instituteLogo={application.packages[selectedPackageIdx].other_institutes[currentCollegeIdx].logo}
         instituteName={application.packages[selectedPackageIdx].other_institutes[currentCollegeIdx].name}
         instituteCity={application.packages[selectedPackageIdx].other_institutes[currentCollegeIdx].city_name}
         instituteState={application.packages[selectedPackageIdx].other_institutes[currentCollegeIdx].state_name}
         instituteCourseSummaryId={application.packages[selectedPackageIdx].other_institutes[currentCollegeIdx].institute_course_summary_id}
-        courseName={application.packages[selectedPackageIdx].other_institutes[currentCollegeIdx].course_short_name}
+        courseName={application.course.short_name}
         savedMoney={savedMoney}
         buttonType="addApplication"
         applicationId={null}
         instituteProgramIds={[]}
         onProgramUpdate={() => {}}
         customHeader={getModalHeader()}
+        packageName={application.packages[selectedPackageIdx].name}
         customButtonText={getButtonText()}
         isPackageFlow={true}
         // Pass selectedPrograms and setSelectedPrograms for controlled selection
