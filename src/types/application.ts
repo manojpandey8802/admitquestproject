@@ -105,6 +105,13 @@ export interface Application {
                 out_of:number;
                 rank:number;
                 ranking_body:string;
+            }];
+            institute_course_summary:{
+                id:number;
+            }
+            program_ids: [{
+                id: number;
+                program_id: number;
             }]
         }]
     }]

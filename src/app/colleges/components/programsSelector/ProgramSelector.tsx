@@ -17,7 +17,7 @@ import SignupOtpModal from "../../../../components/AuthForm/SignupOtpModal";
 interface ProgramSelectorProps {
   isOpen: boolean;
   onClose: (success?: boolean) => void;
-  selectedCourse: string;
+  selectedCourse: string | number;
   courses: {
     count: number;
     list: Array<{
@@ -40,6 +40,7 @@ interface ProgramSelectorProps {
   instituteProgramIds: number[] | null;
   onProgramUpdate: () => void;
   customHeader?: string;
+  packageName?: string | null;
   customButtonText?: string;
   isPackageFlow?: boolean;
   selectedPrograms?: number[];
@@ -62,6 +63,7 @@ const ProgramSelector = ({
   instituteProgramIds,
   onProgramUpdate,
   customHeader,
+  packageName,
   customButtonText,
   isPackageFlow = false,
   selectedPrograms: controlledSelectedPrograms,
@@ -165,6 +167,8 @@ const ProgramSelector = ({
 
           {/* Custom header for package flow */}
           {isPackageFlow && customHeader ? (
+            <>
+            <p className={styles.packageNameText}>{packageName}</p>
             <div className={styles.collegeNameLocation}>
               <CollegeLogo
                 logo={instituteLogo}
@@ -179,6 +183,7 @@ const ProgramSelector = ({
                 </span>
               </div>
             </div>
+            </>
           ) : (
             <div className={styles.collegeNameLocation}>
               <CollegeLogo

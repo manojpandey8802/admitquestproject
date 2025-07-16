@@ -141,3 +141,13 @@
     }
 
 }
+
+.packageNameText{
+    @include mixins.font(10,500);
+    display: flex;
+    padding: 4px 16px;
+    justify-content: center;
+    align-items: center;
+    border-radius: 24px 24px 0px 0px;
+    background: #7D1D38;
+}
