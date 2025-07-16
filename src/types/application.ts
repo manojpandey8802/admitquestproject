@@ -90,9 +90,11 @@ export interface Application {
     student_id: number;
     updated_at: string;
     packages : [{
+        course_id: number;
         extraValue: number;
         name: string;
         other_institutes:[{
+            id: number;
             city_name: string;
             display_name: string;
             google_rating: number;

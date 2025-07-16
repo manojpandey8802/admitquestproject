@@ -39,6 +39,11 @@ interface ProgramSelectorProps {
   applicationId: number | null;
   instituteProgramIds: number[] | null;
   onProgramUpdate: () => void;
+  customHeader?: string;
+  customButtonText?: string;
+  isPackageFlow?: boolean;
+  selectedPrograms?: number[];
+  setSelectedPrograms?: (programs: number[]) => void;
 }
 
 const ProgramSelector = ({
@@ -56,8 +61,15 @@ const ProgramSelector = ({
   applicationId,  
   instituteProgramIds,
   onProgramUpdate,
+  customHeader,
+  customButtonText,
+  isPackageFlow = false,
+  selectedPrograms: controlledSelectedPrograms,
+  setSelectedPrograms: setControlledSelectedPrograms,
 }: ProgramSelectorProps) => {
-  const [selectedPrograms, setSelectedPrograms] = useState<number[]>(instituteProgramIds || []);
+  const [internalSelectedPrograms, internalSetSelectedPrograms] = useState<number[]>(instituteProgramIds || []);
+  const selectedPrograms = controlledSelectedPrograms !== undefined ? controlledSelectedPrograms : internalSelectedPrograms;
+  const setSelectedPrograms = setControlledSelectedPrograms !== undefined ? setControlledSelectedPrograms : internalSetSelectedPrograms;
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const { data: session } = useSession();
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -106,8 +118,10 @@ const ProgramSelector = ({
   };
 
   const handleConfirm = async () => {
-  
-   
+    if (isPackageFlow) {
+      // Do not call createCart in package flow, parent will handle it
+      return;
+    }
     if (selectedPrograms.length > 0 && session?.accessToken) {
       try {
         const response = await createCart(instituteCourseSummaryId, selectedPrograms, session.accessToken);
@@ -127,8 +141,18 @@ const ProgramSelector = ({
     }
   };
 
+  // For package flow, pass selected programs to parent on close
   const handleClose = () => {
-    onClose(false);
+    if (isPackageFlow) {
+      onClose(false, selectedPrograms);
+    } else {
+      onClose(false);
+    }
+  };
+
+  // For package flow, pass selected programs to parent on confirm
+  const handleConfirmPackage = () => {
+    onClose(true, selectedPrograms);
   };
 
   return (
@@ -139,20 +163,38 @@ const ProgramSelector = ({
             <Image src={closeButtonIcon} alt="close" width={20} height={20} />
           </button>
 
-          <div className={styles.collegeNameLocation}>
-            <CollegeLogo
-              logo={instituteLogo}
-              name={instituteName}
-              width={64}
-              height={64}
-            />
-            <div>
-              <p>{instituteName}</p>
-              <span>
-                {instituteCity}, {instituteState}
-              </span>
+          {/* Custom header for package flow */}
+          {isPackageFlow && customHeader ? (
+            <div className={styles.collegeNameLocation}>
+              <CollegeLogo
+                logo={instituteLogo}
+                name={instituteName}
+                width={64}
+                height={64}
+              />
+              <div>
+                <p>{customHeader}</p>
+                <span>
+                  {instituteCity}, {instituteState}
+                </span>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className={styles.collegeNameLocation}>
+              <CollegeLogo
+                logo={instituteLogo}
+                name={instituteName}
+                width={64}
+                height={64}
+              />
+              <div>
+                <p>{instituteName}</p>
+                <span>
+                  {instituteCity}, {instituteState}
+                </span>
+              </div>
+            </div>
+          )}
 
           <div className={styles.programAndCourseWrap}>
             <div className={styles.choosenCourseNameWrapper}>
@@ -164,21 +206,16 @@ const ProgramSelector = ({
               </div>
             </div>
 
-            <h3>Select a Program</h3>
+            <h3>Select Programs</h3>
 
             <div className={styles.programsList}>
               {courses.list.map((course, index) => (
-                // console.log("course", course),
                 <div className={styles.programItem} key={index}>
                   <label htmlFor={`programName-${index}`}>{course.name || course.institute_course_name}</label>
                   <input
                     type="checkbox"
                     name="programName"
                     id={`programName-${index}`}
-                    // value={buttonType === "addApplication" ? course.program_id : course.program_id}
-                    // onChange={() => handleProgramSelect(buttonType === "addApplication" ? course.program_id : course.program_id)}
-                    // checked={selectedPrograms.includes(buttonType === "addApplication" ? course.program_id : course.program_id)}
-
                     value={buttonType === "addApplication" ? course.institute_program_id : course.id}
                     onChange={() => handleProgramSelect(buttonType === "addApplication" ? course.institute_program_id : course.id)}
                     checked={selectedPrograms.includes(buttonType === "addApplication" ? course.institute_program_id : course.id)}
@@ -194,6 +231,10 @@ const ProgramSelector = ({
               className={styles.nextButton}
               disabled={selectedPrograms.length === 0}
               onClick={() => {
+                if (isPackageFlow) {
+                  handleConfirmPackage();
+                  return;
+                }
                 if (status !== "authenticated") {
                   handleOpenModal(); 
                   return;
@@ -208,7 +249,7 @@ const ProgramSelector = ({
                 height={24}
                 priority
               />
-              <p>Choose and Confirm</p>
+              <p>{customButtonText ? customButtonText : "Choose and Confirm"}</p>
             </button>
           ) : (
             <button 
@@ -222,7 +263,7 @@ const ProgramSelector = ({
                 handleUpdateInstituteProgram(); // Proceed if authenticated
               }}
             >
-              <p>Update my program</p>
+              <p>{customButtonText ? customButtonText : "Update my program"}</p>
             </button>
           )}
         </div>
@@ -242,7 +283,8 @@ const ProgramSelector = ({
         />
       )}
 
-      {showSuccessModal && (
+      {/* Hide success modal and view application link in package flow */}
+      {!isPackageFlow && showSuccessModal && (
         <div id={styles.programSucessModal}>
           <div className={styles.modalDiv}>
             <DynamicLottie animationData={applicationSubmitted} loop={false} />
@@ -253,10 +295,10 @@ const ProgramSelector = ({
             </span>
           </div>
         </div>
-
       )}
+      {!isPackageFlow && (
         <Link href="/application" className={styles.applicationLink}>View Application</Link>
-
+      )}
     </>
   );
 };
