@@ -215,15 +215,38 @@ const ProgramSelector = ({
 
             <div className={styles.programsList}>
               {courses.list.map((course, index) => (
+                console.log("course", course),
                 <div className={styles.programItem} key={index}>
                   <label htmlFor={`programName-${index}`}>{course.name || course.institute_course_name}</label>
                   <input
                     type="checkbox"
                     name="programName"
                     id={`programName-${index}`}
-                    value={buttonType === "addApplication" ? course.institute_program_id : course.id}
-                    onChange={() => handleProgramSelect(buttonType === "addApplication" ? course.institute_program_id : course.id)}
-                    checked={selectedPrograms.includes(buttonType === "addApplication" ? course.institute_program_id : course.id)}
+                    value={
+                      isPackageFlow
+                        ? course.id
+                        : buttonType === "addApplication"
+                        ? course.institute_program_id
+                        : course.id
+                    }
+                    onChange={() =>
+                      handleProgramSelect(
+                        isPackageFlow
+                          ? course.id
+                          : buttonType === "addApplication"
+                          ? course.institute_program_id
+                          : course.id
+                      )
+                    }
+                    checked={
+                      selectedPrograms.includes(
+                        isPackageFlow
+                          ? course.id
+                          : buttonType === "addApplication"
+                          ? course.institute_program_id
+                          : course.id
+                      )
+                    }
                   />
                 </div>
               ))}

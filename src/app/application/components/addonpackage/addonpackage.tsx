@@ -100,7 +100,7 @@ console.log("dmncjdcd",allSelectedPrograms)
             // await createCart(item.institute_course_summary_id, item.selectedPrograms, accessToken);
             // For now, just call without accessToken as in your previous code
             if (session && session.accessToken) {
-              await createCart(item.institute_course_summary_id, item.selectedPrograms, session.accessToken);
+              // await createCart(item.institute_course_summary_id, item.selectedPrograms, session.accessToken);
             } else {
               throw new Error("User session or access token is missing.");
             }
