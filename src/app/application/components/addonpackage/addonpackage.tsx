@@ -54,7 +54,7 @@ console.log("dmncjdcd",allSelectedPrograms)
     setAllSelectedPrograms([]);
     const pkg = application.packages[pkgIdx];
     const college = pkg.other_institutes[0];
-    await fetchProgramsForCollege(college, pkg.course_id);
+    await fetchProgramsForCollege(college, application.course.id);
     setIsProgramSelectorOpen(true);
   };
 
@@ -226,7 +226,7 @@ console.log("dmncjdcd",allSelectedPrograms)
         instituteCity={application.packages[selectedPackageIdx].other_institutes[currentCollegeIdx].city_name}
         instituteState={application.packages[selectedPackageIdx].other_institutes[currentCollegeIdx].state_name}
         instituteCourseSummaryId={application.packages[selectedPackageIdx].other_institutes[currentCollegeIdx].institute_course_summary_id}
-        courseName={application.course.short_name}
+        courseName={application.course.display_name}
         savedMoney={savedMoney}
         buttonType="addApplication"
         applicationId={null}
