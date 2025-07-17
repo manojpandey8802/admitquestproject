@@ -585,3 +585,29 @@
         @include mixins.collgeListingStyles();
     }
 }
+
+
+#programSucessModal{
+    @include mixins.modalDesign();
+    &{
+    z-index: 11;
+    }
+
+    .rogramSucessModal{
+        transition: none;
+    }
+
+    .modalDiv{
+        text-align: center;
+        p{
+            @include mixins.font(24px, 600);
+            color: #fff;
+            margin-bottom: 12px;
+        }
+
+        span{
+            @include mixins.font(16px, 400);
+            color: #fff;
+        }
+    }
+}

@@ -90,6 +90,7 @@ export interface Application {
     student_id: number;
     updated_at: string;
     packages : [{
+        id: number;
         course_id: number;
         extraValue: number;
         name: string;
@@ -106,9 +107,15 @@ export interface Application {
                 rank:number;
                 ranking_body:string;
             }];
-            institute_course_summary:{
-                id:number;
-            }
+            institute_course_summary: Array<{
+                id: number;
+                course_id: number;
+                average_package: string;
+                exam_ids: string;
+                fees_avg: string;
+                fees_max: string | null;
+                fees_min: string | null;
+            }>;
             program_ids: [{
                 id: number;
                 program_id: number;

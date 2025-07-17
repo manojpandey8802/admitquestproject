@@ -7,6 +7,7 @@ import dynamic from "next/dynamic";
 const DynamicLottie = dynamic(() => import("lottie-react"), { ssr: false });
 import applicationSubmitted from "../../../../../public/images/applicationSubmitted.json";
 import { createCart } from "@/api/services/createCart";
+import { addPackage } from "@/api/services/package";
 import { useSession } from "next-auth/react";
 import { useApplications } from "@/hooks/useApplications";
 import { updateInstituteProgram } from "@/api/services/updateInstituteProgram";
@@ -41,6 +42,7 @@ interface ProgramSelectorProps {
   onProgramUpdate: () => void;
   customHeader?: string;
   packageName?: string | null;
+  packageId?: number;
   customButtonText?: string;
   isPackageFlow?: boolean;
   selectedPrograms?: number[];
@@ -64,6 +66,7 @@ const ProgramSelector = ({
   onProgramUpdate,
   customHeader,
   packageName,
+  packageId,
   customButtonText,
   isPackageFlow = false,
   selectedPrograms: controlledSelectedPrograms,
@@ -81,6 +84,8 @@ const ProgramSelector = ({
   const { refetch } = useApplications(session?.accessToken || "");
 
   if (!isOpen) return null;
+
+  console.log("instituteCourseSummaryId", instituteCourseSummaryId);
 
     const handleProgramSelect = (programId: number) => {
       setSelectedPrograms(prev => {
@@ -127,6 +132,9 @@ const ProgramSelector = ({
     if (selectedPrograms.length > 0 && session?.accessToken) {
       try {
         const response = await createCart(instituteCourseSummaryId, selectedPrograms, session.accessToken);
+        if (packageId !== undefined) {
+          await addPackage(packageId, session.accessToken);
+        }
         if (response) {
           localStorage.setItem('totalSavedMoney', JSON.stringify(response.data.cart.total_discount_amount));
           setShowSuccessModal(true);
@@ -153,7 +161,8 @@ const ProgramSelector = ({
   };
 
   // For package flow, pass selected programs to parent on confirm
-  const handleConfirmPackage = () => {
+  const handleConfirmPackage = async () => {
+    // Only notify parent, do not call createCart here in package flow
     onClose(true, selectedPrograms);
   };
 
@@ -215,7 +224,6 @@ const ProgramSelector = ({
 
             <div className={styles.programsList}>
               {courses.list.map((course, index) => (
-                console.log("course", course),
                 <div className={styles.programItem} key={index}>
                   <label htmlFor={`programName-${index}`}>{course.name || course.institute_course_name}</label>
                   <input
@@ -311,8 +319,8 @@ const ProgramSelector = ({
         />
       )}
 
-      {/* Hide success modal and view application link in package flow */}
-      {!isPackageFlow && showSuccessModal && (
+      {/* Show success modal in package flow as well */}
+      {showSuccessModal && (
         <div id={styles.programSucessModal}>
           <div className={styles.modalDiv}>
             <DynamicLottie animationData={applicationSubmitted} loop={false} />

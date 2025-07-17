@@ -11,6 +11,8 @@ import { getInstituteProgram } from "@/api/services/getInstituteProgram";
 import dynamic from "next/dynamic";
 import applicationSubmitted from "../../../../../public/images/applicationSubmitted.json";
 import { createCart } from "@/api/services/createCart";
+import { addPackage } from "@/api/services/package";
+
 import { useSession } from "next-auth/react";
 const DynamicLottie = dynamic(() => import("lottie-react"), { ssr: false });
 
@@ -29,13 +31,12 @@ export default function AddonPackage({ application }: { application: Application
   // const { status } = useSession();
 
   
-console.log("dmncjdcd",allSelectedPrograms)
+
 
   // Helper to fetch programs for a college
   const fetchProgramsForCollege = async (college: any, courseId: number) => {
     try {
       const response = await getInstituteProgram(college.id, courseId);
-      console.log("Fetched programs for college:", response);
       setProgramsData({
         count: response.data.length || 0,
         list: response.data
@@ -74,12 +75,14 @@ console.log("dmncjdcd",allSelectedPrograms)
       setAllSelectedPrograms(prev => [
         ...prev,
         {
-          institute_course_summary_id: currentCollege.institute_course_summary_id,
+          institute_course_summary_id: Array.isArray(currentCollege.institute_course_summary)
+            ? currentCollege.institute_course_summary[0]?.id
+            : currentCollege.institute_course_summary?.id,
           selectedPrograms: selectedProgramsForCollege
         }
       ]);
     }
-    // Move to next college or show success and call createCart
+    // Move to next college or show success and call createCart for all
     const pkg = selectedPackageIdx !== null ? application.packages[selectedPackageIdx] : null;
     if (pkg && currentCollegeIdx < pkg.other_institutes.length - 1) {
       const nextCollege = pkg.other_institutes[currentCollegeIdx + 1];
@@ -88,21 +91,33 @@ console.log("dmncjdcd",allSelectedPrograms)
       await fetchProgramsForCollege(nextCollege, pkg.course_id);
       // Modal stays open, just updates content
     } else if (pkg) {
-      // Call createCart for all selected programs in the package
+      // On Done: Call createCart for all colleges in the package
       try {
-        // You may want to aggregate all selected programs and call createCart for each
-        for (const item of [...allSelectedPrograms, {
-          institute_course_summary_id: pkg.other_institutes[currentCollegeIdx].institute_course_summary_id,
-          selectedPrograms: selectedProgramsForCollege || []
-        }]) {
-          if (item.selectedPrograms.length > 0) {
-            // You may need to get the user's session/accessToken here if required
-            // await createCart(item.institute_course_summary_id, item.selectedPrograms, accessToken);
-            // For now, just call without accessToken as in your previous code
-            if (session && session.accessToken) {
-              // await createCart(item.institute_course_summary_id, item.selectedPrograms, session.accessToken);
-            } else {
-              throw new Error("User session or access token is missing.");
+        if (session && session.accessToken) {
+          // Add the last selection if not already added
+          let allPrograms = allSelectedPrograms;
+          if (selectedProgramsForCollege) {
+            const lastCollege = pkg.other_institutes[currentCollegeIdx];
+            const lastId = Array.isArray(lastCollege.institute_course_summary)
+              ? lastCollege.institute_course_summary[0]?.id
+              : lastCollege.institute_course_summary?.id;
+            allPrograms = [
+              ...allSelectedPrograms,
+              {
+                institute_course_summary_id: lastId,
+                selectedPrograms: selectedProgramsForCollege
+              }
+            ];
+          }
+          // Call createCart for each college with selected programs
+          for (const item of allPrograms) {
+            if (item.selectedPrograms.length > 0 && item.institute_course_summary_id) {
+              alert("Creating cart for " + item.institute_course_summary_id);
+          await createCart(item.institute_course_summary_id, item.selectedPrograms, session.accessToken);
+          if (selectedPackageIdx !== null) {
+            await addPackage(application.packages[selectedPackageIdx].id, session.accessToken);
+          }
+
             }
           }
         }
@@ -113,7 +128,6 @@ console.log("dmncjdcd",allSelectedPrograms)
         setCurrentCollegeIdx(0);
         setAllSelectedPrograms([]);
       } catch (error) {
-        // handle error if needed
         setIsProgramSelectorOpen(false);
         setSelectedPackageIdx(null);
         setCurrentCollegeIdx(0);
@@ -218,14 +232,18 @@ console.log("dmncjdcd",allSelectedPrograms)
     {isProgramSelectorOpen && selectedPackageIdx !== null && (
       <ProgramSelector
         isOpen={isProgramSelectorOpen}
-        onClose={(success?: boolean) => handleProgramSelectorClose(success, selectedPrograms)}
+        onClose={(success?: boolean, selectedProgramsForCollege?: number[]) => handleProgramSelectorClose(success, selectedProgramsForCollege)}
         selectedCourse={application.packages[selectedPackageIdx].course_id}
         courses={programsData}
         instituteLogo={application.packages[selectedPackageIdx].other_institutes[currentCollegeIdx].logo}
         instituteName={application.packages[selectedPackageIdx].other_institutes[currentCollegeIdx].name}
         instituteCity={application.packages[selectedPackageIdx].other_institutes[currentCollegeIdx].city_name}
         instituteState={application.packages[selectedPackageIdx].other_institutes[currentCollegeIdx].state_name}
-        instituteCourseSummaryId={application.packages[selectedPackageIdx].other_institutes[currentCollegeIdx].institute_course_summary_id}
+        instituteCourseSummaryId={
+          Array.isArray(application.packages[selectedPackageIdx].other_institutes[currentCollegeIdx].institute_course_summary)
+            ? application.packages[selectedPackageIdx].other_institutes[currentCollegeIdx].institute_course_summary[0]?.id
+            : application.packages[selectedPackageIdx].other_institutes[currentCollegeIdx].institute_course_summary?.id
+        }
         courseName={application.course.display_name}
         savedMoney={savedMoney}
         buttonType="addApplication"
@@ -236,7 +254,7 @@ console.log("dmncjdcd",allSelectedPrograms)
         packageName={application.packages[selectedPackageIdx].name}
         customButtonText={getButtonText()}
         isPackageFlow={true}
-        // Pass selectedPrograms and setSelectedPrograms for controlled selection
+        packageId={application.packages[selectedPackageIdx].id}
         selectedPrograms={selectedPrograms}
         setSelectedPrograms={setSelectedPrograms}
       />
