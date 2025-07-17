@@ -17,7 +17,7 @@ import SignupOtpModal from "../../../../components/AuthForm/SignupOtpModal";
 
 interface ProgramSelectorProps {
   isOpen: boolean;
-  onClose: (success?: boolean) => void;
+  onClose: (success?: boolean, selectedPrograms?: number[]) => void;
   selectedCourse: string | number;
   courses: {
     count: number;
@@ -46,7 +46,7 @@ interface ProgramSelectorProps {
   customButtonText?: string;
   isPackageFlow?: boolean;
   selectedPrograms?: number[];
-  setSelectedPrograms?: (programs: number[]) => void;
+  setSelectedPrograms?: React.Dispatch<React.SetStateAction<number[]>>;
 }
 
 const ProgramSelector = ({
@@ -85,10 +85,8 @@ const ProgramSelector = ({
 
   if (!isOpen) return null;
 
-  console.log("instituteCourseSummaryId", instituteCourseSummaryId);
-
     const handleProgramSelect = (programId: number) => {
-      setSelectedPrograms(prev => {
+      setSelectedPrograms((prev: number[]) => {
         let updated: number[];
 
         if (prev.includes(programId)) {

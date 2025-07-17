@@ -73,6 +73,7 @@ export interface Application {
         last_date_to_apply: Date;
     };
     institute_course_summary_id: number;
+    package_ids: string[];
     institute_id: number;
     institutePrograms: [{
         id: number;

@@ -12,17 +12,30 @@ import dynamic from "next/dynamic";
 import applicationSubmitted from "../../../../../public/images/applicationSubmitted.json";
 import { createCart } from "@/api/services/createCart";
 import { addPackage } from "@/api/services/package";
-
 import { useSession } from "next-auth/react";
 const DynamicLottie = dynamic(() => import("lottie-react"), { ssr: false });
 
 
-export default function AddonPackage({ application }: { application: Application }) {
+// Define the type for courses data
+
+type CoursesData = {
+  count: number;
+  list: Array<{
+    program_id: number;
+    institute_program_id: number;
+    name: string;
+    institute_course_name: string;
+    id: number;
+  }>;
+};
+
+
+export default function AddonPackage({ application, onPackageAdded }: { application: Application, onPackageAdded?: () => void }) {
   // State for modal and package/college selection
   const [isProgramSelectorOpen, setIsProgramSelectorOpen] = useState(false);
   const [selectedPackageIdx, setSelectedPackageIdx] = useState<number | null>(null);
   const [currentCollegeIdx, setCurrentCollegeIdx] = useState<number>(0);
-  const [programsData, setProgramsData] = useState<any>({ count: 0, list: [] });
+  const [programsData, setProgramsData] = useState<CoursesData>({ count: 0, list: [] });
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [selectedPrograms, setSelectedPrograms] = useState<number[]>([]);
   const [savedMoney, setSavedMoney] = useState<number | null>(null);
@@ -34,14 +47,15 @@ export default function AddonPackage({ application }: { application: Application
 
 
   // Helper to fetch programs for a college
-  const fetchProgramsForCollege = async (college: any, courseId: number) => {
+  const fetchProgramsForCollege = async (collegeId: number, courseId: number) => {
     try {
-      const response = await getInstituteProgram(college.id, courseId);
+      const response = await getInstituteProgram(collegeId, courseId);
       setProgramsData({
         count: response.data.length || 0,
         list: response.data
       });
     } catch (error) {
+      console.error(error)
       setProgramsData({ count: 0, list: [] });
     }
   };
@@ -55,7 +69,7 @@ export default function AddonPackage({ application }: { application: Application
     setAllSelectedPrograms([]);
     const pkg = application.packages[pkgIdx];
     const college = pkg.other_institutes[0];
-    await fetchProgramsForCollege(college, application.course.id);
+    await fetchProgramsForCollege(college.id, application.course.id);
     setIsProgramSelectorOpen(true);
   };
 
@@ -75,9 +89,7 @@ export default function AddonPackage({ application }: { application: Application
       setAllSelectedPrograms(prev => [
         ...prev,
         {
-          institute_course_summary_id: Array.isArray(currentCollege.institute_course_summary)
-            ? currentCollege.institute_course_summary[0]?.id
-            : currentCollege.institute_course_summary?.id,
+          institute_course_summary_id: currentCollege.institute_course_summary[0]?.id,
           selectedPrograms: selectedProgramsForCollege
         }
       ]);
@@ -88,7 +100,7 @@ export default function AddonPackage({ application }: { application: Application
       const nextCollege = pkg.other_institutes[currentCollegeIdx + 1];
       setCurrentCollegeIdx(currentCollegeIdx + 1);
       setSelectedPrograms([]);
-      await fetchProgramsForCollege(nextCollege, pkg.course_id);
+      await fetchProgramsForCollege(nextCollege.id, pkg.course_id);
       // Modal stays open, just updates content
     } else if (pkg) {
       // On Done: Call createCart for all colleges in the package
@@ -98,9 +110,7 @@ export default function AddonPackage({ application }: { application: Application
           let allPrograms = allSelectedPrograms;
           if (selectedProgramsForCollege) {
             const lastCollege = pkg.other_institutes[currentCollegeIdx];
-            const lastId = Array.isArray(lastCollege.institute_course_summary)
-              ? lastCollege.institute_course_summary[0]?.id
-              : lastCollege.institute_course_summary?.id;
+            const lastId = lastCollege.institute_course_summary[0]?.id;
             allPrograms = [
               ...allSelectedPrograms,
               {
@@ -112,15 +122,16 @@ export default function AddonPackage({ application }: { application: Application
           // Call createCart for each college with selected programs
           for (const item of allPrograms) {
             if (item.selectedPrograms.length > 0 && item.institute_course_summary_id) {
-              alert("Creating cart for " + item.institute_course_summary_id);
-          await createCart(item.institute_course_summary_id, item.selectedPrograms, session.accessToken);
+              await createCart(item.institute_course_summary_id, item.selectedPrograms, session.accessToken);
+            }
+          }
+          // After all createCart calls, call addPackage
           if (selectedPackageIdx !== null) {
             await addPackage(application.packages[selectedPackageIdx].id, session.accessToken);
           }
-
-            }
-          }
         }
+        // Call the callback to update the cart immediately
+        if (onPackageAdded) onPackageAdded();
         setIsProgramSelectorOpen(false);
         setShowSuccessModal(true);
         setTimeout(() => setShowSuccessModal(false), 3000);
@@ -128,6 +139,7 @@ export default function AddonPackage({ application }: { application: Application
         setCurrentCollegeIdx(0);
         setAllSelectedPrograms([]);
       } catch (error) {
+        console.log(error);
         setIsProgramSelectorOpen(false);
         setSelectedPackageIdx(null);
         setCurrentCollegeIdx(0);
@@ -239,10 +251,7 @@ export default function AddonPackage({ application }: { application: Application
         instituteName={application.packages[selectedPackageIdx].other_institutes[currentCollegeIdx].name}
         instituteCity={application.packages[selectedPackageIdx].other_institutes[currentCollegeIdx].city_name}
         instituteState={application.packages[selectedPackageIdx].other_institutes[currentCollegeIdx].state_name}
-        instituteCourseSummaryId={
-          Array.isArray(application.packages[selectedPackageIdx].other_institutes[currentCollegeIdx].institute_course_summary)
-            ? application.packages[selectedPackageIdx].other_institutes[currentCollegeIdx].institute_course_summary[0]?.id
-            : application.packages[selectedPackageIdx].other_institutes[currentCollegeIdx].institute_course_summary?.id
+        instituteCourseSummaryId={application.packages[selectedPackageIdx].other_institutes[currentCollegeIdx].institute_course_summary[0]?.id
         }
         courseName={application.course.display_name}
         savedMoney={savedMoney}

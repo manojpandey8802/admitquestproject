@@ -328,7 +328,7 @@
         button {
             @include mixins.font(12px, 600);
             display: flex;
-            align-items: center;
+            align-items:center;
             gap: 4px;
             color: #fff;
             cursor: pointer;
@@ -609,5 +609,59 @@
             @include mixins.font(16px, 400);
             color: #fff;
         }
+    }
+}
+
+
+#packageGroup{
+margin: 16px;
+border-radius: 8px;
+border: 1px dashed #7D1D38;
+
+.packageGroupTitle{
+    @include mixins.font(10px, 500);
+    border-radius: 8px 8px 0px 0px;
+    background:  #7D1D38;
+    display: flex;
+padding: 4px 16px;
+justify-content: center;
+align-items: center;
+}
+
+.packageGroupeParent{
+    padding-bottom: 16px;
+}
+}
+
+.removePackageButton{
+    @include mixins.font(12px, 500);
+    width: -webkit-fill-available;
+    color: #fff;
+    display: flex;
+padding: 8px 16px;
+margin:  0 16px;
+justify-content: center;
+align-items: center;
+gap: 8px;
+border-radius: 8px;
+border: 1px solid #7D1D38;
+background: rgba(125, 29, 56, 0.30);
+}
+
+.packageValue{
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin: 8px 0;
+    padding: 0 16px ;
+
+    p{
+        @include mixins.font(14px, 400);
+        color: #fff;
+    }
+    
+    span{
+        @include mixins.font(14px, 500);
+        color: #fff;
     }
 }
