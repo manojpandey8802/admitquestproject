@@ -9,7 +9,7 @@ import styles from "./homePage.module.scss";
 import Link from "next/link";
 import AuthButton from "../authbutton/AuthButton";
 import nextArrowIcon from "../../../public/icons/collegeCardArrow.svg";
-
+import ChatButton from "../../components/ChatButton";
 import { signOut, useSession } from "next-auth/react"; 
 
 
@@ -51,6 +51,9 @@ const HomePage = () => {
           <Image src={nextArrowIcon} alt="Next Arrow" width={24} height={24} />
         </Link>
 
+        <ChatButton smallButton=""/>
+
+
         {/* If mobile exists, show logout button, else show auth button */}
         {status === "authenticated" ? (
             <LogoutButton showIcon={false}  />
@@ -60,6 +63,7 @@ const HomePage = () => {
               onClick={handleOpenModal}
             />
           )}
+
 
         {isModalOpen && (
           <SignupOtpModal

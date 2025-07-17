@@ -25,6 +25,14 @@ interface UserProfileData {
   otp_expiry?: string;
   status?: string;
   updated_at?: string;
+  course?: {
+    id: number;
+    name: string;
+    degree?: {
+      id: number;
+      name: string;
+    };
+  };
 }
 
 interface UserContextType {

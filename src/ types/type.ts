@@ -100,3 +100,75 @@ export type OrderDataResponse = {
     message?: string;
   };
 
+
+
+
+
+export type StepName =
+  | "basic_detail_section"
+  | "identity_document_section"
+  | "educational_document_section"
+  | "signature_section";
+
+
+export const stepsOrder: StepName[] = [
+  "basic_detail_section",
+  "identity_document_section",
+  "educational_document_section",
+  "signature_section",
+
+];
+
+export interface UploadFile {
+  file: File | null;
+  fileUrl: string;
+}
+
+export interface FormState {
+  // Basic detail section
+  complete_address: string;
+  pin_code: string;
+  city_id: number | null;
+  state_id: number | null;
+  has_domicile: boolean;
+  guardian_type: "Father" | "Mother" | "Guardian" | "";
+  guardian_name: string;
+  guardian_mobile: string;
+  guardian_occupation: string;
+  selectdocument: string;
+  category: string;
+
+  // You can extend this interface for more sections/fields as needed
+}
+
+export interface UploadsState {
+  domicile_certificate: UploadFile;
+  passport_photo: UploadFile;
+  id_proof_front: UploadFile;
+  id_proof_back: UploadFile;
+  category_certificate: UploadFile;
+  marksheet_10: UploadFile;
+  marksheet_12: UploadFile;
+  ug_document: UploadFile;
+  pg_document: UploadFile;
+  signature_document:UploadFile;
+}
+
+
+export interface StateType {
+  id: number;
+  name: string;
+  // add other fields if needed
+}
+
+export interface CityType {
+  id: number;
+  name: string;
+  // add other fields if needed
+}
+
+export interface StateCityByPincodeType {
+  state: StateType;
+  city: CityType;
+  // add other fields if needed
+}
