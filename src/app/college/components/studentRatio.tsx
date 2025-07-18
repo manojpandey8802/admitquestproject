@@ -27,6 +27,8 @@ export interface StudentRatioProps {
       infrastructure_rating: "Infrastructure",
       placement_rating: "Placement",
     };
+
+    console.log("njnscd",ratingsData)
   
     // Exclude unwanted keys
     const excludeKeys = ["id", "overall_rating", "total_rating_count", "status"];

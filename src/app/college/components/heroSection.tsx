@@ -86,7 +86,7 @@ export default function HeroSection({
                     <b>{googleRating}</b>/5 Google Rating
                   </span>
                 )}
-                {nirfRank && (
+                {nirfRank && nirfRank.length>0 &&(
                   <span className={styles.highlightSpan}>
                     <b>#{nirfRank[0].rank}</b>{nirfRank[0].ranking_body} Ranking
                   </span>
