@@ -438,7 +438,17 @@ const CollegeDetailsModal = ({
           </div>
         )}
 
-        <CollegeHighlights {...data}/>
+        <CollegeHighlights
+          courseDisplayName={data.course.display_name}
+          programsCount={String(data.programs.count)}
+          facultyToStudentRatio={data.courseSummaries[0]?.faculty_to_student_ratio}
+          feesMin={data.courseSummaries[0]?.fees_min}
+          feesMax={data.courseSummaries[0]?.fees_max}
+          feesAvg={data.courseSummaries[0]?.fees_avg}
+          highestPackage={data.courseSummaries[0]?.highest_package ? String(data.courseSummaries[0]?.highest_package) : undefined}
+          roi={data.courseSummaries[0]?.roi ? String(data.courseSummaries[0]?.roi) : undefined}
+          averagePackage={data.courseSummaries[0]?.average_package ? String(data.courseSummaries[0]?.average_package) : undefined}
+        />
 
         <div className={styles.collegeApplicationFeeWrap}>
           <div className={styles.collegeApplicationFee}>

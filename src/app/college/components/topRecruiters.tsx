@@ -1,21 +1,31 @@
 import Image from "next/image";
 import styles from "../collegePage.module.scss";
-import demoImage from "../../../../public/images/books.png";
 
-export default function TopRecruiters() {
+export interface Recruiter {
+  name: string;
+  logo: string;
+}
+
+export interface TopRecruitersProps {
+  recruiters?: Recruiter[];
+}
+
+export default function TopRecruiters({ recruiters = [] }: TopRecruitersProps) {
   return (
     <>
       <div id={styles.topRecruitersWrapper}>
         <h2>Top Recruiters</h2>
         <div className={styles.topRecruitersParent}>
-          <div className={styles.topRecruitersDiv}>
-            <Image alt="" src={demoImage} width={24} height={24} />
-            Amazon
-          </div>
-          <div className={styles.topRecruitersDiv}>
-            <Image alt="" src={demoImage} width={24} height={24} />
-            Amazon
-          </div>
+          {recruiters.length > 0 ? (
+            recruiters.map((rec, idx) => (
+              <div className={styles.topRecruitersDiv} key={idx}>
+                <Image alt={rec.name} src={rec.logo} width={24} height={24} />
+                {rec.name}
+              </div>
+            ))
+          ) : (
+            <div>No recruiters data available.</div>
+          )}
         </div>
       </div>
     </>

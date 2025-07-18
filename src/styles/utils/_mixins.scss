@@ -426,3 +426,22 @@
   bottom: 0;
   z-index: 9;
 }
+
+
+@mixin collegeDetailsSummary{
+  .collegeAdvanceDetails {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 16px 20px;
+
+    span {
+        @include font(12px, 400);
+        color: #ddd;
+    }
+
+    p {
+        @include font(14px, 500);
+        color: #fff;
+    }
+}
+}

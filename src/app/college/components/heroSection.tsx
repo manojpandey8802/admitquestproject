@@ -1,52 +1,102 @@
+"use client"
 import Link from "next/link";
 import Image from "next/image";
-import demoImage from "../../../../public/images/books.png";
-import whiteStar from "../../../../public/icons/whiteStar.svg";
 import styles from "../collegePage.module.scss";
+import whiteStar from "../../../../public/icons/whiteStar.svg";
 import googleIcon from "../../../../public/icons/googleIcon.svg";
+import CollegeLogo from "@/components/LogoErrorHandle";
 
-export default function HeroSection() {
+export interface CollegeHeroProps {
+  name: string;
+  cityName: string;
+  stateName: string;
+  image: string;
+  googleRating?: number;
+  nirfRank?: [{
+    id: number;
+    out_of: number;
+    rank: number;
+    ranking_body: string;
+    year: number;
+  }];
+  lastDateToApply?: string;
+  logo:string;
+  instituteImages: {
+    total_count:number;
+    images:[{
+      file_name: string
+      id: number
+      is_featured: number
+      media_type: string
+      status: string
+      title: string
+    }]
+  }
+}
+
+export default function HeroSection({
+  name,
+  cityName,
+  stateName,
+  image,
+  googleRating,
+  nirfRank,
+  lastDateToApply,
+  logo,
+  instituteImages
+}: CollegeHeroProps) {
   return (
     <>
       <div id={styles.heroSectionWrapper}>
         <Image
           className={styles.heroImage}
-          alt=""
-          src={demoImage}
-          // width={100}
+          alt={name}
+          src={image}
           height={200}
+          width={200}
         />
 
         <div className={styles.absoluteContentDiv}>
           <div className={styles.topSection}>
-            <Link href={"/"}>Hello</Link>
+            
             <span>
               <Image alt="" src={whiteStar} width={12} height={12} />
-              15 Photos
+              {instituteImages.total_count} Photos
             </span>
           </div>
 
           <div className={styles.instituteDetailsDiv}>
             <div className={styles.imageDiv}>
-              <Image alt="" src={demoImage} width={20} height={20} />
+                <CollegeLogo
+                logo={logo}
+                name={name}
+                width={20}
+                height={20}
+              />
             </div>
 
             <div className={styles.collegeDetails}>
-              <h1>Lovely Professional University</h1>
-              <span className={styles.location}>Jalandhar, Punjab</span>
+              <h1>{name}</h1>
+              <span className={styles.location}>{`${cityName}, ${stateName}`}</span>
 
               <div className={styles.highlightSpanDiv}>
-                <span className={styles.highlightSpan}>
-                  <Image alt="" src={googleIcon} width={20} height={20} />
-                  <b>4.5</b>/5 Google Rating
-                </span>
-                <span className={styles.highlightSpan}>
-                  <b>#34</b> NIRF Ranking
-                </span>
+                {googleRating && (
+                  <span className={styles.highlightSpan}>
+                    <Image alt="" src={googleIcon} width={20} height={20} />
+                    <b>{googleRating}</b>/5 Google Rating
+                  </span>
+                )}
+                {nirfRank && (
+                  <span className={styles.highlightSpan}>
+                    <b>#{nirfRank[0].rank}</b>{nirfRank[0].ranking_body} Ranking
+                  </span>
+                )}
               </div>
-              <span className={styles.lastDate}>
-                <p>Last date to apply 23rd Feb</p>
-              </span>
+              {lastDateToApply && (
+                <span className={styles.lastDate}>
+                  <p>Last date to apply {lastDateToApply}</p>
+                </span>
+              )}
             </div>
           </div>
         </div>

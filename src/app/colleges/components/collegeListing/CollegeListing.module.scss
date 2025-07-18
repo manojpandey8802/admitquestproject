@@ -306,22 +306,6 @@
         }
     }
 
-    .collegeAdvanceDetails {
-        display: grid;
-        grid-template-columns: auto auto;
-        gap: 16px 20px;
-
-        span {
-            @include mixins.font(12px, 400);
-            color: #ddd;
-        }
-
-        p {
-            @include mixins.font(14px, 500);
-            color: #fff;
-        }
-    }
-
     .collegeApplicationFeeWrap {
         display: flex;
         align-items: center;
@@ -589,3 +573,5 @@
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
 }
+
+@include mixins.collegeDetailsSummary();

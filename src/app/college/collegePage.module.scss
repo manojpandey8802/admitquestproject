@@ -16,6 +16,10 @@
     background: #1C1C1C;
 }
 
+#wrapperAfterHeroSection{
+    margin-top: 280px;
+}
+
 #heroSectionWrapper {
     position: relative;
     padding: 16px;
@@ -126,7 +130,6 @@
 
 // student ration section
 .studentRatioWrapper {
-    margin-top: 280px;
     @include commonPadding();
 
     h2 {
@@ -276,4 +279,27 @@
             border-radius: 8px;
         }
     }
+}
+
+
+#keyHighlightsParent{
+    @include commonPadding();
+    h2 {
+        @include h2Styles();
+    }
+.collegeAdvanceDetails {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 16px 20px;
+
+    span {
+        @include mixins.font(12px, 400);
+        color: #ddd;
+    }
+
+    p {
+        @include mixins.font(14px, 500);
+        color: #fff;
+    }
+}
 }
