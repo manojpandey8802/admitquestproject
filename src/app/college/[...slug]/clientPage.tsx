@@ -1,0 +1,182 @@
+"use client";
+import { useState, useEffect } from "react";
+import HeroSection from '../components/heroSection';
+import StudentRatio from '../components/studentRatio';
+import TopRecruiters from '../components/topRecruiters';
+import Gallery from '../components/gallery';
+import styles from '../collegePage.module.scss';
+import { getCollegeDetails } from '../../../api/services/collegeDetails';
+import CollegeHighlights from "../../colleges/components/collegeHighlights/CollegeHighlights";
+import CourseSelection from '../components/courseSelection';
+import { Course } from "../../../components/selectCoursePopup/selectCourse";
+import { useCourse } from "@/context/CourseContext";
+import { use } from "react";
+
+
+type CollegeData = {
+  name?: string;
+  city_name?: { name: string };
+  state_name?: { name: string };
+  image?: string;
+  google_rating?: number;
+  institute_rank?: [{
+    id: number;
+    out_of: number;
+    rank: number;
+    ranking_body: string;
+    year: number;
+  }]
+  courseSummaries?: any[];
+  logo: string;
+  institute_images?: any;
+  course?: Course[];
+  programs?: { count?: number };
+  institute_ratings?: any[];
+  recruiters?: any[];
+  description?: string;
+  courses: Course[];
+};
+
+interface PageProps {
+  params: { slug: string[] };
+}
+
+export default function Page({ params }: { params: Promise<{ slug: string[] }> }) {
+  const { slug } = use(params);
+  const [collegeData, setCollegeData] = useState<CollegeData | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [selectedCourses, setSelectedCourse] = useState<Course | null>(null);
+  const { selectedCourse: globalSelectedCourse, setSelectedCourse: setGlobalSelectedCourse } = useCourse();
+
+  const [collegeSlug, courseSlug] = slug;
+
+  // Helper to get course from localStorage
+  const getLocalStorageCourse = () => {
+    try {
+      const stored = localStorage.getItem("selectedCourse");
+      if (stored) return JSON.parse(stored);
+    } catch {}
+    return null;
+  };
+
+  // Main effect: fetch all courses, decide which to use, then fetch details for that course
+  useEffect(() => {
+    const init = async () => {
+      setLoading(true);
+      try {
+        // 1. Fetch college details without course to get all courses
+        const baseDataResp = await getCollegeDetails(collegeSlug, null);
+        const baseData = baseDataResp?.data || {};
+        const courses: Course[] = baseData.courses || [];
+        let courseToUse: Course | null = null;
+
+        // 2. Decide which course to use
+        if (courseSlug) {
+          // If course in URL
+          const found = courses.find((c) => c.slug === courseSlug);
+          if (found) {
+            courseToUse = found;
+            localStorage.setItem("selectedCourse", JSON.stringify(found));
+            setGlobalSelectedCourse(found);
+          } else if (courses.length > 0) {
+            courseToUse = courses[0];
+            localStorage.setItem("selectedCourse", JSON.stringify(courses[0]));
+            setGlobalSelectedCourse(courses[0]);
+          }
+        } else {
+          // No course in URL
+          const localCourse = getLocalStorageCourse();
+          const found = localCourse && courses.find((c) => c.slug === localCourse.slug);
+          if (found) {
+            courseToUse = found;
+            setGlobalSelectedCourse(found);
+          } else if (courses.length > 0) {
+            courseToUse = courses[0];
+            localStorage.setItem("selectedCourse", JSON.stringify(courses[0]));
+            setGlobalSelectedCourse(courses[0]);
+          }
+        }
+
+        setSelectedCourse(courseToUse);
+
+        // 3. Fetch college details with the selected course
+        const detailsResp = await getCollegeDetails(collegeSlug, courseToUse?.slug || null);
+        setCollegeData(detailsResp?.data || {});
+      } catch (e) {
+        console.log(e);
+      }
+      setLoading(false);
+    };
+    init();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [collegeSlug, courseSlug]);
+
+  // Handle course change from CourseSelection
+  const handleCourseChange = (course: Course) => {
+    setSelectedCourse(course);
+    setGlobalSelectedCourse(course);
+    localStorage.setItem("selectedCourse", JSON.stringify(course));
+    setLoading(true);
+    getCollegeDetails(collegeSlug, course.slug)
+      .then((data) => setCollegeData(data?.data || {}))
+      .finally(() => setLoading(false));
+  };
+
+  if (loading || !collegeData) return <div>Loading...</div>;
+  const data = collegeData;
+  const courses = data.courses || [];
+
+  return (
+    <>
+      <HeroSection
+        name={data.name || ''}
+        cityName={data.city_name?.name || ''}
+        stateName={data.state_name?.name || ''}
+        image={data.image || '/images/books.png'}
+        googleRating={data.google_rating}
+        nirfRank={data.institute_rank}
+        lastDateToApply={data.courseSummaries?.[0]?.last_date_to_apply}
+        logo={data.logo}
+        instituteImages={data.institute_images}
+      />
+      <div id={styles.wrapperAfterHeroSection}>
+        <CourseSelection
+          courses={courses}
+          initialCourseSlug={selectedCourses?.slug}
+          onCourseChange={handleCourseChange}
+        />
+        <hr className={styles.breackLine} />
+
+        <div id={styles.keyHighlightsParent}>
+          <h2>Key Highlights</h2>
+          {data.courseSummaries && data.courseSummaries[0] && (
+            <CollegeHighlights
+              courseDisplayName={data.courseSummaries[0].course.short_name}
+              programsCount={String(data.programs && data.programs.count ? data.programs.count : 0)}
+              facultyToStudentRatio={data.courseSummaries[0]?.faculty_to_student_ratio}
+              feesMin={data.courseSummaries[0]?.fees_min}
+              feesMax={data.courseSummaries[0]?.fees_max}
+              feesAvg={data.courseSummaries[0]?.fees_avg}
+              highestPackage={data.courseSummaries[0]?.highest_package ? String(data.courseSummaries[0]?.highest_package) : undefined}
+              roi={data.courseSummaries[0]?.roi ? String(data.courseSummaries[0]?.roi) : undefined}
+              averagePackage={data.courseSummaries[0]?.average_package ? String(data.courseSummaries[0]?.average_package) : undefined}
+            />
+          )}
+        </div>
+        <hr className={styles.breackLine} />
+        {data.institute_ratings && data.institute_ratings.length > 0 && (
+        <StudentRatio
+          ratingsData={Array.isArray(data.institute_ratings) ? data.institute_ratings[0] : undefined}
+          reviewCount={Array.isArray(data.institute_ratings) && data.institute_ratings[0]?.total_rating_count ? data.institute_ratings[0].total_rating_count : 0}
+          googleRating={data.google_rating || 0}
+          studentRating={Array.isArray(data.institute_ratings) && data.institute_ratings[0]?.overall_rating ? data.institute_ratings[0].overall_rating : 0}
+        />
+      )}
+        <hr className={styles.breackLine} />
+        <Gallery institute_images={data.institute_images} />
+        <hr className={styles.breackLine} />
+        <TopRecruiters recruiters={data.recruiters || []} />
+      </div>
+    </>
+  );
+} 

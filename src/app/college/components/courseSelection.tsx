@@ -4,6 +4,8 @@ import { useState, useEffect, Suspense, useCallback } from "react";
 import SelectCoursePopup from "../../../components/selectCoursePopup/SelectCoursePopup";
 import { useCourse } from "@/context/CourseContext";
 import { Course } from "../../../components/selectCoursePopup/selectCourse"; // Import the Course type
+import Image from "next/image";
+import arrowIcon from "../../../../public/icons/arrow.svg";
 
 
 export default function CourseSelection({
@@ -54,6 +56,12 @@ export default function CourseSelection({
         <p>Course you're applying for</p>
         <span className={styles.choosedCourse} onClick={handleOpenModal}>
           {selectedCourse?.name || "Select a Course"}
+          <Image
+          src={arrowIcon}
+          alt="arrow"
+          width={20}
+          height={20}
+          />
         </span>
       </div>
       <SelectCoursePopup
