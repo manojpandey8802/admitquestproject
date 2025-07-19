@@ -328,3 +328,17 @@ border: 1px solid #3B3B3B;
 background: #262626;
     }
 }
+
+
+#collegeFeatureParent{
+    @include commonPadding();
+    .collegeFeatureWrapper {
+        display: flex;
+        gap: 24px;
+        flex-direction: column;
+    }
+
+    h2 {
+        @include h2Styles();
+    }
+}

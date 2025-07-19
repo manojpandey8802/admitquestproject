@@ -1,17 +1,17 @@
 "use client";
 import { useState, useEffect } from "react";
-import HeroSection from '../components/heroSection';
-import StudentRatio from '../components/studentRatio';
-import TopRecruiters from '../components/topRecruiters';
-import Gallery from '../components/gallery';
-import styles from '../collegePage.module.scss';
-import { getCollegeDetails } from '../../../api/services/collegeDetails';
+import HeroSection from "../components/heroSection";
+import StudentRatio from "../components/studentRatio";
+import TopRecruiters from "../components/topRecruiters";
+import Gallery from "../components/gallery";
+import styles from "../collegePage.module.scss";
+import { getCollegeDetails } from "../../../api/services/collegeDetails";
 import CollegeHighlights from "../../colleges/components/collegeHighlights/CollegeHighlights";
-import CourseSelection from '../components/courseSelection';
+import CourseSelection from "../components/courseSelection";
 import { Course } from "../../../components/selectCoursePopup/selectCourse";
 import { useCourse } from "@/context/CourseContext";
+import { CollegeFeatures } from "../../colleges/components/collegeFeatures/CollegeFeatures";
 import { use } from "react";
-
 
 type CollegeData = {
   name?: string;
@@ -19,13 +19,15 @@ type CollegeData = {
   state_name?: { name: string };
   image?: string;
   google_rating?: number;
-  institute_rank?: [{
-    id: number;
-    out_of: number;
-    rank: number;
-    ranking_body: string;
-    year: number;
-  }]
+  institute_rank?: [
+    {
+      id: number;
+      out_of: number;
+      rank: number;
+      ranking_body: string;
+      year: number;
+    }
+  ];
   courseSummaries?: any[];
   logo: string;
   institute_images?: any;
@@ -35,18 +37,39 @@ type CollegeData = {
   recruiters?: any[];
   description?: string;
   courses: Course[];
+  features: {
+    admitquest: string[];
+    college: string[];
+    portals: string[];
+  };
+  instituteFeatures: [
+    {
+      id: number;
+      feature_id: number;
+      certified_by: string;
+      value: string;
+      feature: {
+        id: number;
+        name: string;
+        type: string;
+      };
+    }
+  ];
 };
 
-interface PageProps {
-  params: { slug: string[] };
-}
-
-export default function Page({ params }: { params: Promise<{ slug: string[] }> }) {
+export default function Page({
+  params,
+}: {
+  params: Promise<{ slug: string[] }>;
+}) {
   const { slug } = use(params);
   const [collegeData, setCollegeData] = useState<CollegeData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedCourses, setSelectedCourse] = useState<Course | null>(null);
-  const { selectedCourse: globalSelectedCourse, setSelectedCourse: setGlobalSelectedCourse } = useCourse();
+  const {
+    selectedCourse: globalSelectedCourse,
+    setSelectedCourse: setGlobalSelectedCourse,
+  } = useCourse();
 
   const [collegeSlug, courseSlug] = slug;
 
@@ -66,6 +89,7 @@ export default function Page({ params }: { params: Promise<{ slug: string[] }> }
       try {
         // 1. Fetch college details without course to get all courses
         const baseDataResp = await getCollegeDetails(collegeSlug, null);
+        console.log("collegedata", baseDataResp);
         const baseData = baseDataResp?.data || {};
         const courses: Course[] = baseData.courses || [];
         let courseToUse: Course | null = null;
@@ -86,7 +110,8 @@ export default function Page({ params }: { params: Promise<{ slug: string[] }> }
         } else {
           // No course in URL
           const localCourse = getLocalStorageCourse();
-          const found = localCourse && courses.find((c) => c.slug === localCourse.slug);
+          const found =
+            localCourse && courses.find((c) => c.slug === localCourse.slug);
           if (found) {
             courseToUse = found;
             setGlobalSelectedCourse(found);
@@ -100,7 +125,10 @@ export default function Page({ params }: { params: Promise<{ slug: string[] }> }
         setSelectedCourse(courseToUse);
 
         // 3. Fetch college details with the selected course
-        const detailsResp = await getCollegeDetails(collegeSlug, courseToUse?.slug || null);
+        const detailsResp = await getCollegeDetails(
+          collegeSlug,
+          courseToUse?.slug || null
+        );
         setCollegeData(detailsResp?.data || {});
       } catch (e) {
         console.log(e);
@@ -129,10 +157,10 @@ export default function Page({ params }: { params: Promise<{ slug: string[] }> }
   return (
     <>
       <HeroSection
-        name={data.name || ''}
-        cityName={data.city_name?.name || ''}
-        stateName={data.state_name?.name || ''}
-        image={data.image || '/images/books.png'}
+        name={data.name || ""}
+        cityName={data.city_name?.name || ""}
+        stateName={data.state_name?.name || ""}
+        image={data.image || "/images/books.png"}
         googleRating={data.google_rating}
         nirfRank={data.institute_rank}
         lastDateToApply={data.courseSummaries?.[0]?.last_date_to_apply}
@@ -152,26 +180,92 @@ export default function Page({ params }: { params: Promise<{ slug: string[] }> }
           {data.courseSummaries && data.courseSummaries[0] && (
             <CollegeHighlights
               courseDisplayName={data.courseSummaries[0].course.short_name}
-              programsCount={String(data.programs && data.programs.count ? data.programs.count : 0)}
-              facultyToStudentRatio={data.courseSummaries[0]?.faculty_to_student_ratio}
+              programsCount={String(
+                data.programs && data.programs.count ? data.programs.count : 0
+              )}
+              facultyToStudentRatio={
+                data.courseSummaries[0]?.faculty_to_student_ratio
+              }
               feesMin={data.courseSummaries[0]?.fees_min}
               feesMax={data.courseSummaries[0]?.fees_max}
               feesAvg={data.courseSummaries[0]?.fees_avg}
-              highestPackage={data.courseSummaries[0]?.highest_package ? String(data.courseSummaries[0]?.highest_package) : undefined}
-              roi={data.courseSummaries[0]?.roi ? String(data.courseSummaries[0]?.roi) : undefined}
-              averagePackage={data.courseSummaries[0]?.average_package ? String(data.courseSummaries[0]?.average_package) : undefined}
+              highestPackage={
+                data.courseSummaries[0]?.highest_package
+                  ? String(data.courseSummaries[0]?.highest_package)
+                  : undefined
+              }
+              roi={
+                data.courseSummaries[0]?.roi
+                  ? String(data.courseSummaries[0]?.roi)
+                  : undefined
+              }
+              averagePackage={
+                data.courseSummaries[0]?.average_package
+                  ? String(data.courseSummaries[0]?.average_package)
+                  : undefined
+              }
             />
           )}
         </div>
         <hr className={styles.breackLine} />
+
+        {data.features.admitquest.length > 0 && (
+          <>
+            <div id={styles.collegeFeatureParent}>
+              <h2>College Features</h2>
+              <div className={styles.collegeFeatureWrapper}>
+                <CollegeFeatures
+                  title="Verified by Admitquest"
+                  features={data.features.admitquest}
+                  icons={data.instituteFeatures
+                    .filter((feature) => feature.certified_by === "admitquest")
+                    .map((feature) => feature.feature.type)}
+                  featureType="admitquest"
+                />
+                <CollegeFeatures
+                  title="Verified by Portals"
+                  features={data.features.portals}
+                  icons={data.instituteFeatures
+                    .filter((feature) => feature.certified_by === "portals")
+                    .map((feature) => feature.feature.type)}
+                  featureType="portals"
+                />
+                <CollegeFeatures
+                  title="Verified by College"
+                  features={data.features.college}
+                  icons={data.instituteFeatures
+                    .filter((feature) => feature.certified_by === "college")
+                    .map((feature) => feature.feature.type)}
+                  featureType="college"
+                />
+              </div>
+            </div>
+            <hr className={styles.breackLine} />
+          </>
+        )}
+
         {data.institute_ratings && data.institute_ratings.length > 0 && (
-        <StudentRatio
-          ratingsData={Array.isArray(data.institute_ratings) ? data.institute_ratings[0] : undefined}
-          reviewCount={Array.isArray(data.institute_ratings) && data.institute_ratings[0]?.total_rating_count ? data.institute_ratings[0].total_rating_count : 0}
-          googleRating={data.google_rating || 0}
-          studentRating={Array.isArray(data.institute_ratings) && data.institute_ratings[0]?.overall_rating ? data.institute_ratings[0].overall_rating : 0}
-        />
-      )}
+          <StudentRatio
+            ratingsData={
+              Array.isArray(data.institute_ratings)
+                ? data.institute_ratings[0]
+                : undefined
+            }
+            reviewCount={
+              Array.isArray(data.institute_ratings) &&
+              data.institute_ratings[0]?.total_rating_count
+                ? data.institute_ratings[0].total_rating_count
+                : 0
+            }
+            googleRating={data.google_rating || 0}
+            studentRating={
+              Array.isArray(data.institute_ratings) &&
+              data.institute_ratings[0]?.overall_rating
+                ? data.institute_ratings[0].overall_rating
+                : 0
+            }
+          />
+        )}
         <hr className={styles.breackLine} />
         <Gallery institute_images={data.institute_images} />
         <hr className={styles.breackLine} />
@@ -179,4 +273,4 @@ export default function Page({ params }: { params: Promise<{ slug: string[] }> }
       </div>
     </>
   );
-} 
+}

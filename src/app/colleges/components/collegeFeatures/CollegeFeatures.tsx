@@ -1,6 +1,6 @@
 import Image from "next/image";
 import varifiedIcon from "../../../../../public/icons/varified.svg";
-import styles from "../collegeListing/CollegeListing.module.scss";
+import styles from "./collegeFeature.module.scss";
 
 interface CollegeFeaturesTypes {
   title: string;
