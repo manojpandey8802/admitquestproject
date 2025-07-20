@@ -175,7 +175,9 @@ const Cart = ({ onRemove, applicationsData, onProgramUpdate }: { onRemove: (appl
       {groupedApplications.map((group, idx) => (
         console.log(group, "grouped apps"),
         <div key={idx} id={styles.packageGroup}>
-          <p className={styles.packageGroupTitle}>Colleges Package</p>
+          <p className={styles.packageGroupTitle}>
+            {group.apps[0]?.packages?.[0]?.name || "Colleges Package"}
+          </p>
           <div className={styles.packageGroupeParent}>
             {group.apps.map((application: Application) => (
               <div className={`${styles.cartDiv} ${application.status === "2" ? styles.removed : ""}`} key={application.id}>
