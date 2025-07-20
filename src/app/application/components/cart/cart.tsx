@@ -193,7 +193,7 @@ const Cart = ({ onRemove, applicationsData, onProgramUpdate }: { onRemove: (appl
                     {application.institute.city_name.name}
                   </p>
                   <span>
-                    ₹<del>{application.institute_course_summary.total_amount}</del> <br /> ₹{application.final_amount}
+                    ₹<del>{application.institute_course_summary.total_amount}</del>
                   </span>
                 </div>
                 <span className={styles.choosedProgram}>
