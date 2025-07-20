@@ -173,7 +173,6 @@ const Cart = ({ onRemove, applicationsData, onProgramUpdate }: { onRemove: (appl
 
       {/* Render grouped applications with package_ids */}
       {groupedApplications.map((group, idx) => (
-        console.log(group, "grouped apps"),
         <div key={idx} id={styles.packageGroup}>
           <p className={styles.packageGroupTitle}>
             {group.apps[0]?.packages?.[0]?.name || "Colleges Package"}
