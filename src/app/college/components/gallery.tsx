@@ -1,4 +1,4 @@
-import Image from "next/image";
+// import Image from "next/image";
 import styles from "../collegePage.module.scss";
 
 export interface GalleryProps {

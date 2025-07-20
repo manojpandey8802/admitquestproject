@@ -2,13 +2,10 @@ import type { Metadata } from 'next';
 import { getCollegeDetails } from '../../../api/services/collegeDetails';
 import Page from './clientPage';
 
-interface PageProps {
-  params: { slug: string[] };
-}
-
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string[] }> }): Promise<Metadata> {
+  const awaitedParams = await params;
+  const [collegeSlug, course] = awaitedParams.slug;
   try {
-    const [collegeSlug, course] = params.slug;
     const collegeData = await getCollegeDetails(collegeSlug, course || null);
     if (!collegeData?.data) {
       return {
@@ -28,10 +25,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 }
 
-export default async function CollegeProfilePage({ params }: PageProps) {
+export default async function CollegeProfilePage() {
   return (
     <>
-      <Page params={params}/>
+      <Page />
     </>
   );
 } 

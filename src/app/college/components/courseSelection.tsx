@@ -1,6 +1,6 @@
 "use client";
 import styles from "../collegePage.module.scss";
-import { useState, useEffect, Suspense, useCallback } from "react";
+import { useState, useEffect } from "react";
 import SelectCoursePopup from "../../../components/selectCoursePopup/SelectCoursePopup";
 import { useCourse } from "@/context/CourseContext";
 import { Course } from "../../../components/selectCoursePopup/selectCourse"; // Import the Course type
@@ -53,7 +53,7 @@ export default function CourseSelection({
   return (
     <>
       <div id={styles.courseSelectionWrapper}>
-        <p>Course you're applying for</p>
+        <p>Course you&apos;re applying for</p>
         <span className={styles.choosedCourse} onClick={handleOpenModal}>
           {selectedCourse?.name || "Select a Course"}
           <Image

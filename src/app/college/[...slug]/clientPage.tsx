@@ -11,65 +11,16 @@ import CourseSelection from "../components/courseSelection";
 import { Course } from "../../../components/selectCoursePopup/selectCourse";
 import { useCourse } from "@/context/CourseContext";
 import { CollegeFeatures } from "../../colleges/components/collegeFeatures/CollegeFeatures";
-import { use } from "react";
+import {collegeCardTypes} from "../../colleges/colleges";
+import { useParams } from 'next/navigation';
 
-type CollegeData = {
-  name?: string;
-  city_name?: { name: string };
-  state_name?: { name: string };
-  image?: string;
-  google_rating?: number;
-  institute_rank?: [
-    {
-      id: number;
-      out_of: number;
-      rank: number;
-      ranking_body: string;
-      year: number;
-    }
-  ];
-  courseSummaries?: any[];
-  logo: string;
-  institute_images?: any;
-  course?: Course[];
-  programs?: { count?: number };
-  institute_ratings?: any[];
-  recruiters?: any[];
-  description?: string;
-  courses: Course[];
-  features: {
-    admitquest: string[];
-    college: string[];
-    portals: string[];
-  };
-  instituteFeatures: [
-    {
-      id: number;
-      feature_id: number;
-      certified_by: string;
-      value: string;
-      feature: {
-        id: number;
-        name: string;
-        type: string;
-      };
-    }
-  ];
-};
-
-export default function Page({
-  params,
-}: {
-  params: Promise<{ slug: string[] }>;
-}) {
-  const { slug } = use(params);
-  const [collegeData, setCollegeData] = useState<CollegeData | null>(null);
+export default function Page() {
+  const params = useParams();
+  const slug = params && params.slug ? (Array.isArray(params.slug) ? params.slug : [params.slug]) : [];
+  const [collegeData, setCollegeData] = useState<collegeCardTypes | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedCourses, setSelectedCourse] = useState<Course | null>(null);
-  const {
-    selectedCourse: globalSelectedCourse,
-    setSelectedCourse: setGlobalSelectedCourse,
-  } = useCourse();
+  const {setSelectedCourse: setGlobalSelectedCourse,} = useCourse();
 
   const [collegeSlug, courseSlug] = slug;
 
@@ -160,7 +111,8 @@ export default function Page({
         name={data.name || ""}
         cityName={data.city_name?.name || ""}
         stateName={data.state_name?.name || ""}
-        image={data.image || "/images/books.png"}
+        // image={data.institute_images.images[0].file_name || "/images/books.png"}
+        image={ "/images/books.png"}
         googleRating={data.google_rating}
         nirfRank={data.institute_rank}
         lastDateToApply={data.courseSummaries?.[0]?.last_date_to_apply}
@@ -244,32 +196,18 @@ export default function Page({
           </>
         )}
 
-        {data.institute_ratings && data.institute_ratings.length > 0 && (
+        {Array.isArray(data.institute_ratings) && data.institute_ratings[0] && (
           <StudentRatio
-            ratingsData={
-              Array.isArray(data.institute_ratings)
-                ? data.institute_ratings[0]
-                : undefined
-            }
-            reviewCount={
-              Array.isArray(data.institute_ratings) &&
-              data.institute_ratings[0]?.total_rating_count
-                ? data.institute_ratings[0].total_rating_count
-                : 0
-            }
+            ratingsData={data.institute_ratings[0] as Record<string, string | number>}
+            reviewCount={data.institute_ratings[0].total_rating_count || 0}
             googleRating={data.google_rating || 0}
-            studentRating={
-              Array.isArray(data.institute_ratings) &&
-              data.institute_ratings[0]?.overall_rating
-                ? data.institute_ratings[0].overall_rating
-                : 0
-            }
+            studentRating={data.institute_ratings[0].overall_rating || 0}
           />
         )}
         <hr className={styles.breackLine} />
         <Gallery institute_images={data.institute_images} />
         <hr className={styles.breackLine} />
-        <TopRecruiters recruiters={data.recruiters || []} />
+        {/* <TopRecruiters recruiters={data.recruiters || []} /> */}
       </div>
     </>
   );
