@@ -16,7 +16,7 @@
     background: #1C1C1C;
 }
 
-#wrapperAfterHeroSection{
+#wrapperAfterHeroSection {
     margin-top: 280px;
 }
 
@@ -207,7 +207,7 @@
             // background-color: #fff;
         }
 
-        .progress::-moz-progress-bar{
+        .progress::-moz-progress-bar {
             background: lightblue;
         }
 
@@ -262,76 +262,79 @@
 
 // Gallery Scss
 
-#galleryWrapper{
+#galleryWrapper {
     @include commonPadding();
 
     h2 {
         @include h2Styles();
     }
 
-    .galleryParent{
+    .galleryParent {
         display: flex;
         align-items: center;
         overflow: scroll;
         gap: 12px;
 
-        img{
+        img {
             border-radius: 8px;
         }
     }
 }
 
 
-#keyHighlightsParent{
+#keyHighlightsParent {
     @include commonPadding();
+
     h2 {
         @include h2Styles();
     }
-.collegeAdvanceDetails {
-    display: grid;
-    grid-template-columns: auto auto;
-    gap: 16px 20px;
 
-    span {
-        @include mixins.font(12px, 400);
-        color: #ddd;
-    }
+    .collegeAdvanceDetails {
+        display: grid;
+        grid-template-columns: auto auto;
+        gap: 16px 20px;
 
-    p {
-        @include mixins.font(14px, 500);
-        color: #fff;
+        span {
+            @include mixins.font(12px, 400);
+            color: #ddd;
+        }
+
+        p {
+            @include mixins.font(14px, 500);
+            color: #fff;
+        }
     }
 }
-}
 
 
-#courseSelectionWrapper{
+#courseSelectionWrapper {
     @include commonPadding();
     display: flex;
     align-items: center;
     justify-content: space-between;
 
-    p{
-        @include mixins.font(14px,500);
+    p {
+        @include mixins.font(14px, 500);
         color: #fff;
     }
 
-    span{
-        @include mixins.font(16px,500);
+    span {
+        @include mixins.font(16px, 500);
         display: flex;
         align-items: center;
         gap: 8px;
         color: #B6B6B6;
         padding: 8px 12px;
         border-radius: 8px;
-border: 1px solid #3B3B3B;
-background: #262626;
+        border: 1px solid #3B3B3B;
+        background: #262626;
     }
 }
 
 
-#collegeFeatureParent{
+#collegeFeatureParent {
     @include commonPadding();
+
     .collegeFeatureWrapper {
         display: flex;
         gap: 24px;
@@ -341,4 +344,15 @@ background: #262626;
     h2 {
         @include h2Styles();
     }
+}
+
+
+#applicationAddSection {
+    position: sticky;
+    bottom: 0;
+    padding: 16px 16px 24px 16px;
+    background: #222227;
+    border-radius: 16px 16px 0px 0px;
+    box-shadow: 0px -4px 24px 0px rgba(51, 51, 51, 0.08);
+
 }

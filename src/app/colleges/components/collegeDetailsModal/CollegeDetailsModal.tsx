@@ -1,6 +1,5 @@
 import Image from "next/image";
 import styles from "../collegeListing/CollegeListing.module.scss";
-import addApplicationIcon from "../../../../../public/icons/addApplication.svg";
 import closeButtonIcon from "../../../../../public/icons/closeButton.svg";
 import { useEffect, useState, useMemo } from "react";
 import { getCollegeCardDetails } from "@/api/services/collegeCardDetails";
@@ -8,7 +7,6 @@ import { useCourse } from "@/context/CourseContext";
 import { CollegeDetailsModalProps, collegeCardTypes } from "../../colleges";
 import ProgramSelector from "../programsSelector/ProgramSelector";
 import { useSession } from "next-auth/react";
-import rightCheckIcon from "../../../../../public/icons/rightCheck.svg";
 import ClientRouteTracker from "../../../../app/ClientRouteTracker";
 import { orderDataFetched } from "../../../../api/services/auth";
 import { Order } from "@/ types/type";
@@ -18,6 +16,7 @@ import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import CollegeHighlights from "../collegeHighlights/CollegeHighlights";
 import { CollegeFeatures } from "../collegeFeatures/CollegeFeatures";
+import ApplicationFeeSection from "./ApplicationFeeSection";
 
 interface Application {
   instituteId: number;
@@ -278,55 +277,9 @@ const CollegeDetailsModal = ({
     }
   };
 
-  // Optimize the application button rendering
-  const renderApplicationButton = () => {
-    // If already applied and added to form
-    if (isAlreadyApplied && isApplicationAdded) {
-      return (
-        <ApplicationButton
-          icon={rightCheckIcon}
-          text="Added to Form"
-          className={styles.addedSuccessfully}
-          isApplied={true}
-          onOpenAppliedModal={() => setAppliedModalOpen(true)}
-        />
-      );
-    }
-
-    // If already applied but not added to form
-    if (isAlreadyApplied) {
-      return (
-        <ApplicationButton
-          icon={addApplicationIcon}
-          isApplied={true}
-          text="Application Form"
-          onClick={() => setIsProgramModalOpen(true)}
-          onOpenAppliedModal={() => setAppliedModalOpen(true)}
-        />
-      );
-    }
-
-    // If just added to form
-    if (isApplicationAdded) {
-      return (
-        <ApplicationButton
-          icon={rightCheckIcon}
-          text="Added to Form"
-          className={styles.addedSuccessfully}
-        />
-      );
-    }
-
-    // Default case - not applied and not added
-    return (
-      <ApplicationButton
-        icon={addApplicationIcon}
-        text="Application Form"
-        onClick={() => setIsProgramModalOpen(true)}
-      />
-    );
+  const handleAddApplication = () => {
+    setIsProgramModalOpen(true);
   };
-
 
   const getAppliedDate = () => {
     if (!orders.length || !instituteId || !courseID) return "23rd Sept";
@@ -450,35 +403,14 @@ const CollegeDetailsModal = ({
           averagePackage={data.courseSummaries[0]?.average_package ? String(data.courseSummaries[0]?.average_package) : undefined}
         />
 
-        <div className={styles.collegeApplicationFeeWrap}>
-          <div className={styles.collegeApplicationFee}>
-            <span className={styles.spanText}>Application Fees</span>
-            <p>
-              &#8377;
-              {data.courseSummaries[0]?.discount_amount == 0 ||
-              data.courseSummaries[0]?.discount_amount == null ? (
-                <>{Math.trunc(data.courseSummaries[0]?.total_amount || 0)}</>
-              ) : (
-                <>
-                  <del>
-                    {Math.trunc(data.courseSummaries[0]?.total_amount || 0)}
-                  </del>{" "}
-                  <span>
-                    {data.courseSummaries[0]?.final_amount == 0 ? (
-                      "FREE"
-                    ) : (
-                      <>
-                        &#8377;
-                        {Math.trunc(data.courseSummaries[0]?.final_amount || 0)}
-                      </>
-                    )}
-                  </span>
-                </>
-              )}
-            </p>
-          </div>
-          {renderApplicationButton()}
-        </div>
+        <ApplicationFeeSection
+          courseSummary={data.courseSummaries[0]}
+          isApplicationAdded={isApplicationAdded}
+          isAlreadyApplied={isAlreadyApplied}
+          onAddApplication={handleAddApplication}
+          onOpenAppliedModal={() => setAppliedModalOpen(true)}
+          // renderProgramSelector={isProgramModalOpen ? renderProgramSelector : undefined}
+        />
       </>
     );
   };

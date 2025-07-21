@@ -13,6 +13,7 @@ import { useCourse } from "@/context/CourseContext";
 import { CollegeFeatures } from "../../colleges/components/collegeFeatures/CollegeFeatures";
 import {collegeCardTypes} from "../../colleges/colleges";
 import { useParams } from 'next/navigation';
+import ApplicationFeeSection from "../../colleges/components/collegeDetailsModal/ApplicationFeeSection";
 
 export default function Page() {
   const params = useParams();
@@ -31,6 +32,21 @@ export default function Page() {
       if (stored) return JSON.parse(stored);
     } catch {}
     return null;
+  };
+
+  // Add placeholder state for application status
+  const [isApplicationAdded, setIsApplicationAdded] = useState(false);
+  const [isAlreadyApplied, setIsAlreadyApplied] = useState(false);
+
+  // Handler for add application (show a modal or update state)
+  const handleAddApplication = () => {
+    // For demo, just toggle state
+    setIsApplicationAdded(true);
+  };
+
+  // Handler for showing applied modal (for demo, alert)
+  const handleOpenAppliedModal = () => {
+    alert("Already applied!");
   };
 
   // Main effect: fetch all courses, decide which to use, then fetch details for that course
@@ -130,33 +146,35 @@ export default function Page() {
         <div id={styles.keyHighlightsParent}>
           <h2>Key Highlights</h2>
           {data.courseSummaries && data.courseSummaries[0] && (
-            <CollegeHighlights
-              courseDisplayName={data.courseSummaries[0].course.short_name}
-              programsCount={String(
-                data.programs && data.programs.count ? data.programs.count : 0
-              )}
-              facultyToStudentRatio={
-                data.courseSummaries[0]?.faculty_to_student_ratio
-              }
-              feesMin={data.courseSummaries[0]?.fees_min}
-              feesMax={data.courseSummaries[0]?.fees_max}
-              feesAvg={data.courseSummaries[0]?.fees_avg}
-              highestPackage={
-                data.courseSummaries[0]?.highest_package
-                  ? String(data.courseSummaries[0]?.highest_package)
-                  : undefined
-              }
-              roi={
-                data.courseSummaries[0]?.roi
-                  ? String(data.courseSummaries[0]?.roi)
-                  : undefined
-              }
-              averagePackage={
-                data.courseSummaries[0]?.average_package
-                  ? String(data.courseSummaries[0]?.average_package)
-                  : undefined
-              }
-            />
+            <>
+              <CollegeHighlights
+                courseDisplayName={data.courseSummaries[0].course.short_name}
+                programsCount={String(
+                  data.programs && data.programs.count ? data.programs.count : 0
+                )}
+                facultyToStudentRatio={
+                  data.courseSummaries[0]?.faculty_to_student_ratio
+                }
+                feesMin={data.courseSummaries[0]?.fees_min}
+                feesMax={data.courseSummaries[0]?.fees_max}
+                feesAvg={data.courseSummaries[0]?.fees_avg}
+                highestPackage={
+                  data.courseSummaries[0]?.highest_package
+                    ? String(data.courseSummaries[0]?.highest_package)
+                    : undefined
+                }
+                roi={
+                  data.courseSummaries[0]?.roi
+                    ? String(data.courseSummaries[0]?.roi)
+                    : undefined
+                }
+                averagePackage={
+                  data.courseSummaries[0]?.average_package
+                    ? String(data.courseSummaries[0]?.average_package)
+                    : undefined
+                }
+              />
+            </>
           )}
         </div>
         <hr className={styles.breackLine} />
@@ -209,6 +227,16 @@ export default function Page() {
         <hr className={styles.breackLine} />
         {/* <TopRecruiters recruiters={data.recruiters || []} /> */}
       </div>
+
+    <div id={styles.applicationAddSection}>
+    <ApplicationFeeSection
+                courseSummary={data.courseSummaries[0]}
+                isApplicationAdded={isApplicationAdded}
+                isAlreadyApplied={isAlreadyApplied}
+                onAddApplication={handleAddApplication}
+                onOpenAppliedModal={handleOpenAppliedModal}
+              />
+    </div>
     </>
   );
 }
