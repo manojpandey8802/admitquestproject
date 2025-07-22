@@ -1,7 +1,6 @@
 import styles from "./programSelector.module.scss";
 import Image from "next/image";
 import closeButtonIcon from "../../../../../public/icons/closeButton.svg";
-import plusIcon from "../../../../../public/icons/plusIcon.svg";
 import { useState } from "react";
 import dynamic from "next/dynamic";
 const DynamicLottie = dynamic(() => import("lottie-react"), { ssr: false });
@@ -276,13 +275,6 @@ const ProgramSelector = ({
                 handleConfirm(); 
               }}
             >
-              <Image
-                src={plusIcon}
-                alt="arrowRight"
-                width={24}
-                height={24}
-                priority
-              />
               <p>{customButtonText ? customButtonText : "Choose and Confirm"}</p>
             </button>
           ) : (

@@ -620,6 +620,7 @@ border: 1px dashed #7D1D38;
 
 .packageGroupTitle{
     @include mixins.font(10px, 500);
+    color: #fff;
     border-radius: 8px 8px 0px 0px;
     background:  #7D1D38;
     display: flex;
