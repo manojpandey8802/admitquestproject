@@ -129,6 +129,7 @@ const ProgramSelector = ({
     if (selectedPrograms.length > 0 && session?.accessToken) {
       try {
         const response = await createCart(instituteCourseSummaryId, selectedPrograms, session.accessToken);
+        console.log("response", response);
         if (packageId !== undefined) {
           await addPackage(packageId, session.accessToken);
         }
@@ -143,7 +144,6 @@ const ProgramSelector = ({
         }
       } catch (error) {
         console.error('Error creating cart:', error);
-        onClose(false);
       }
     }
   };

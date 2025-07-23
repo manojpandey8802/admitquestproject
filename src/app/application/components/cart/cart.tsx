@@ -5,7 +5,7 @@ import arrowRightIcon from "../../../../../public/icons/collegeCardArrow.svg";
 import infoIcon from "../../../../../public/icons/infoIcon.svg";
 import lastDateArrow from "../../../../../public/icons/lastDateArrow.svg";
 import lastDateArrow2 from "../../../../../public/icons/lastDateArrow2.svg";
-import { Data, Application } from "@/types/application";
+import { Data, Application, ActivePackage } from "@/types/application";
 import removeApplicationArrow from "../../../../../public/icons/removeApplicationArrow.svg";
 import { getInstituteProgram } from "@/api/services/getInstituteProgram";
 import ProgramSelector from "@/app/colleges/components/programsSelector/ProgramSelector";
@@ -62,6 +62,8 @@ const Cart = ({ onRemove, applicationsData, onProgramUpdate }: { onRemove: (appl
     }
   };
 
+
+  console.log(applicationsData.active_packages)
   // Helper function to compare two arrays for equality (order-insensitive)
   const areArraysEqual = (arr1: string[], arr2: string[]) => {
     if (arr1.length !== arr2.length) return false;
@@ -171,11 +173,20 @@ const Cart = ({ onRemove, applicationsData, onProgramUpdate }: { onRemove: (appl
         ))
       }
 
+
       {/* Render grouped applications with package_ids */}
       {groupedApplications.map((group, idx) => (
         <div key={idx} id={styles.packageGroup}>
           <p className={styles.packageGroupTitle}>
-            {group.apps[0]?.packages?.[0]?.name || "Colleges Package"}
+            {
+              // Find the first active_package whose id matches any id in group.package_ids
+              (() => {
+                const matchedPackage = applicationsData.active_packages.find(
+                  (pkg: ActivePackage) => group.package_ids.includes(pkg.id.toString())
+                );
+                return matchedPackage ? matchedPackage.name : "Package";
+              })()
+            }
           </p>
           <div className={styles.packageGroupeParent}>
             {group.apps.map((application: Application) => (
@@ -242,10 +253,17 @@ const Cart = ({ onRemove, applicationsData, onProgramUpdate }: { onRemove: (appl
 
             <div className={styles.packageValue}>
               <p>Package Value</p>
-              <span>
-                ₹<del>{group.apps.reduce((total, app) => total + parseFloat(app.institute_course_summary.total_amount), 0)}</del> <br />
-               <b> ₹{group.apps.reduce((total, app) => total + parseFloat(app.final_amount), 0)}</b>
-              </span>
+              {(() => {
+                const matchedPackage = applicationsData.active_packages.find(
+                  (pkg: ActivePackage) => group.package_ids.includes(pkg.id.toString())
+                );
+                return (
+                  <span>
+                    ₹<del>{matchedPackage ? matchedPackage.price : 0}</del> <br />
+                    <b> ₹{matchedPackage ? matchedPackage.total_amount : 0}</b>
+                  </span>
+                );
+              })()}
             </div>
             <button
               className={styles.removePackageButton}

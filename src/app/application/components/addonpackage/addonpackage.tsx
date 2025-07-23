@@ -14,6 +14,9 @@ import { createCart } from "@/api/services/createCart";
 import { addPackage } from "@/api/services/package";
 import { useSession } from "next-auth/react";
 const DynamicLottie = dynamic(() => import("lottie-react"), { ssr: false });
+import Toaster from "@/components/toaster/Toaster";
+import errorIcon from "../../../../../public/icons/warningIcon.svg";
+
 
 
 // Define the type for courses data
@@ -41,9 +44,12 @@ export default function AddonPackage({ application, onPackageAdded }: { applicat
   const [savedMoney, setSavedMoney] = useState<number | null>(null);
   const [allSelectedPrograms, setAllSelectedPrograms] = useState<{institute_course_summary_id: number, selectedPrograms: number[]}[]>([]);
   const { data: session } = useSession();
-  // const { status } = useSession();
+    // Toaster state
+  const [showToaster, setShowToaster] = useState(false);
+  const [toasterMsg, setToasterMsg] = useState("");
+ 
 
-  
+  console.log("application", application);
 
 
   // Helper to fetch programs for a college
@@ -75,6 +81,7 @@ export default function AddonPackage({ application, onPackageAdded }: { applicat
 
   // When user selects programs for a college and clicks Next/Done
   const handleProgramSelectorClose = async (success?: boolean, selectedProgramsForCollege?: number[]) => {
+
     if (!success) {
       setIsProgramSelectorOpen(false);
       setSelectedPackageIdx(null);
@@ -85,7 +92,41 @@ export default function AddonPackage({ application, onPackageAdded }: { applicat
     // Save selected programs for this college
     if (selectedPackageIdx !== null && selectedProgramsForCollege) {
       const pkg = application.packages[selectedPackageIdx];
+      // Use currentCollegeIdx to get the current college
       const currentCollege = pkg.other_institutes[currentCollegeIdx];
+      // Build array of { institute_id, course_id } for the current college only
+      const instituteCourseArr = [{
+        institute_id: currentCollege.id,
+        course_id: currentCollege.institute_course_summary[0].course_id
+      }];
+
+      // Get addedColleges from localStorage and parse it
+      let addedColleges: Array<{ instituteId: number; courseId: number }> = [];
+      try {
+        const stored = localStorage.getItem("addedColleges");
+        if (stored) {
+          addedColleges = JSON.parse(stored);
+        }
+      } catch (e) {
+        console.error("Error parsing addedColleges from localStorage:", e);
+      }
+
+      // Check for any match
+      const hasDuplicate = instituteCourseArr.some(ic =>
+        addedColleges.some(
+          ac => ac.instituteId === ic.institute_id && ac.courseId === ic.course_id
+        )
+      );
+      if (hasDuplicate) {
+        setShowToaster(true);
+        setToasterMsg("One of the colleges in this package is already included in your application. Please remove it from your list to proceed.");
+        return;
+      }
+
+      // const currentCollege = pkg.other_institutes[currentCollegeIdx];
+      console.log("currentCollege", currentCollege);
+      console.log("instituteCourseArr", instituteCourseArr);
+
       setAllSelectedPrograms(prev => [
         ...prev,
         {
@@ -281,6 +322,17 @@ export default function AddonPackage({ application, onPackageAdded }: { applicat
         </div>
       </div>
     )}
+
+    {showToaster && (
+        <Toaster
+          showToaster={showToaster}
+          image={errorIcon}
+          text="Error"
+          spanText={toasterMsg}
+          duration={3000}
+          onClose={() => setShowToaster(false)}
+        />
+      )}
     </>
   );
 }

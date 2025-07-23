@@ -29,6 +29,30 @@ export interface Cart {
 }
 
 
+export interface ActivePackage {
+    applications_count: number;
+    course_id: number;
+    created_at: string;
+    id: number;
+    institute_ids: string;
+    name: string;
+    price: string;
+    status: string;
+    total_amount: string;
+    institutes:[{
+        id: number;
+            city_name: string;
+            display_name: string;
+            google_rating: number;
+            logo: string;
+            name: string;
+            state_name: string;
+    }]
+}
+
+export type ActivePackages = ActivePackage[];
+
+
 export interface Application {
     added_by: string;
     cart_id: number;
@@ -127,7 +151,7 @@ export interface Application {
 
 
 export interface Data {
-  
+        active_packages : ActivePackages;
         applications: Application[];
         cart: Cart;
     
