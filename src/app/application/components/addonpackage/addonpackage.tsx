@@ -47,10 +47,6 @@ export default function AddonPackage({ application, onPackageAdded }: { applicat
     // Toaster state
   const [showToaster, setShowToaster] = useState(false);
   const [toasterMsg, setToasterMsg] = useState("");
- 
-
-  console.log("application", application);
-
 
   // Helper to fetch programs for a college
   const fetchProgramsForCollege = async (collegeId: number, courseId: number) => {
@@ -122,10 +118,6 @@ export default function AddonPackage({ application, onPackageAdded }: { applicat
         setToasterMsg("One of the colleges in this package is already included in your application. Please remove it from your list to proceed.");
         return;
       }
-
-      // const currentCollege = pkg.other_institutes[currentCollegeIdx];
-      console.log("currentCollege", currentCollege);
-      console.log("instituteCourseArr", instituteCourseArr);
 
       setAllSelectedPrograms(prev => [
         ...prev,

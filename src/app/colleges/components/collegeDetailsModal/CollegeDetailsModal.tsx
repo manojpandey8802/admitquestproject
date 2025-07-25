@@ -220,11 +220,8 @@ const CollegeDetailsModal = ({
   // Memoize the college data fetching logic
   const fetchCollegeData = useMemo(
     () => async () => {
-      console.log("Fetching college data for ID:", instituteId, "Course ID:", courseID);
       if (!instituteId || !courseID) return;
-
       try {
-        
         setIsLoading(true);
         setError(null);
         const response = await getCollegeCardDetails(courseID, instituteId);

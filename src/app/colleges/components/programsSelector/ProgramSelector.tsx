@@ -106,8 +106,6 @@ const ProgramSelector = ({
   const handleUpdateInstituteProgram = async () => {
   
     if (selectedPrograms.length > 0 && session?.accessToken && applicationId !== null) {
-      console.log("selectedPrograms", selectedPrograms)
-
       try {
         const response = await updateInstituteProgram(applicationId, selectedPrograms, session.accessToken);
         if (response) {
@@ -129,7 +127,6 @@ const ProgramSelector = ({
     if (selectedPrograms.length > 0 && session?.accessToken) {
       try {
         const response = await createCart(instituteCourseSummaryId, selectedPrograms, session.accessToken);
-        console.log("response", response);
         if (packageId !== undefined) {
           await addPackage(packageId, session.accessToken);
         }

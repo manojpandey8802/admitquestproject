@@ -62,8 +62,6 @@ const Cart = ({ onRemove, applicationsData, onProgramUpdate }: { onRemove: (appl
     }
   };
 
-
-  console.log(applicationsData.active_packages)
   // Helper function to compare two arrays for equality (order-insensitive)
   const areArraysEqual = (arr1: string[], arr2: string[]) => {
     if (arr1.length !== arr2.length) return false;
