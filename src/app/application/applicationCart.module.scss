@@ -316,6 +316,10 @@
     border: 1px solid rgba(12, 12, 12, 0.10);
     background: #2B2B2B;
 
+    p{
+        color: #fff;
+    }
+
     .couponNameAndMoney {
         display: flex;
         flex-direction: column;
@@ -328,7 +332,7 @@
         button {
             @include mixins.font(12px, 600);
             display: flex;
-            align-items: center;
+            align-items:center;
             gap: 4px;
             color: #fff;
             cursor: pointer;
@@ -497,3 +501,172 @@
     }
 }
 
+
+
+// styles for addon package
+
+#addonPackageWrapper{
+    position: relative;
+    padding: 12px;
+    border-radius: 8px;
+    background: #2B2B2B;
+    margin-top: 10px;
+
+    .arrowImage{
+        position: absolute;
+        top: -10px;
+        left: 10px;
+    }
+
+    .addonPackageHeader{
+        display: flex;
+        gap: 8px;
+
+        .addOnInfo{
+            h3{
+                @include mixins.font(14px, 500);
+                color: #fff;
+            }
+
+            p{
+                @include mixins.font(10px, 400);
+                color: #fff;
+            }
+        }
+    }
+
+    .addonPackageBody{
+        margin-top: 12px;
+        display: grid;
+        grid-auto-flow: column;
+        gap:20px;
+        overflow: scroll;
+
+        .addonPackageItem{
+            width: 300px;
+        }
+
+        .addonPackageItemTitle{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: -webkit-fill-available;
+                span{
+                    &:first-child{
+                        @include mixins.font(14px, 500);
+                        color: #fff;
+                    }
+
+                    &:last-child{
+                        @include mixins.font(10px, 400);
+                        color: #fff;
+                    }
+            }
+        }
+
+        button{
+            @include mixins.font(12px, 500);
+            margin-top: 12px;
+            display: flex;
+            padding: 8px 16px;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            border-radius: 8px;
+            border: 1px solid #7D1D38;
+            background: rgba(125, 29, 56, 0.30);
+            color: #fff;
+            cursor: pointer;
+            width: -webkit-fill-available;
+        }
+
+        .collegeListingParent{
+            margin-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        @include mixins.collgeListingStyles();
+    }
+}
+
+
+#programSucessModal{
+    @include mixins.modalDesign();
+    &{
+    z-index: 11;
+    }
+
+    .rogramSucessModal{
+        transition: none;
+    }
+
+    .modalDiv{
+        text-align: center;
+        p{
+            @include mixins.font(24px, 600);
+            color: #fff;
+            margin-bottom: 12px;
+        }
+
+        span{
+            @include mixins.font(16px, 400);
+            color: #fff;
+        }
+    }
+}
+
+
+#packageGroup{
+margin: 16px;
+border-radius: 8px;
+border: 1px dashed #7D1D38;
+
+.packageGroupTitle{
+    @include mixins.font(10px, 500);
+    color: #fff;
+    border-radius: 8px 8px 0px 0px;
+    background:  #7D1D38;
+    display: flex;
+padding: 4px 16px;
+justify-content: center;
+align-items: center;
+}
+
+.packageGroupeParent{
+    padding-bottom: 16px;
+}
+}
+
+.removePackageButton{
+    @include mixins.font(12px, 500);
+    width: -webkit-fill-available;
+    color: #fff;
+    display: flex;
+padding: 8px 16px;
+margin:  0 16px;
+justify-content: center;
+align-items: center;
+gap: 8px;
+border-radius: 8px;
+border: 1px solid #7D1D38;
+background: rgba(125, 29, 56, 0.30);
+}
+
+.packageValue{
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin: 8px 0;
+    padding: 0 16px ;
+
+    p{
+        @include mixins.font(14px, 400);
+        color: #fff;
+    }
+    
+    span{
+        @include mixins.font(14px, 500);
+        color: #fff;
+    }
+}
