@@ -48,8 +48,6 @@ export default function CourseSelection({
     setIsModalOpen(false);
   };
 
-  console.log("nayancourse",courses)
-
   return (
     <>
       <div id={styles.courseSelectionWrapper}>

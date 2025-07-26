@@ -1,4 +1,4 @@
-// import Image from "next/image";
+import Image from "next/image";
 import styles from "../collegePage.module.scss";
 
 export interface GalleryProps {
@@ -24,8 +24,7 @@ export default function Gallery({ institute_images }: GalleryProps) {
         <div className={styles.galleryParent}>
           {institute_images.images.length > 0 ? (
             institute_images.images.map((img) => (
-                // <Image alt={img.title || `Gallery image}`} src={img.file_name} width={249} height={186} key={img.id} />
-                <p key={img.id}>{img.title }</p>
+                <Image alt={img.title || `Gallery image}`} src={img.file_name} width={249} height={186} key={img.id} />
               )
             )
           ) : (

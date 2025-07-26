@@ -44,6 +44,16 @@
             align-items: center;
             justify-content: space-between;
 
+            a{
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 12px;
+                border-radius: 8px;
+                border: 2px solid #323232;
+                background: #292929;
+            }
+
             span {
                 @include mixins.font(12px, 600);
                 display: flex;
@@ -251,9 +261,13 @@
             padding: 12px;
             border-radius: 8px;
             border: 1px solid #333;
+            width: max-content;
 
             img {
                 border-radius: 50%;
+            }
+            p{
+                // width: 
             }
         }
     }
@@ -344,6 +358,63 @@
     h2 {
         @include h2Styles();
     }
+}
+
+
+#programToApplyWrapper{
+    @include commonPadding();
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    h2 {
+        @include h2Styles();
+    }
+
+    .topWrapSection{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        span{
+            @include mixins.font(14px,500);
+            display: flex;
+            gap: 8px;
+            color: #B6B6B6;
+        }
+    }
+
+    .programsWrapper{
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+
+        .programsDiv{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            p{
+            @include mixins.font(14px,500);
+                color: #D0D0D0;
+                width: 300px;
+            }
+            span{
+            @include mixins.font(12px,500);
+                color: #FB283D;
+                cursor: pointer;
+            }
+        }
+    }
+
+    button{
+        @include mixins.font(12px,500);
+        text-align: center;
+        cursor: pointer;
+        padding: 12px;
+        border-radius: 8px;
+background: #2D2D2D;
+color: #FDFAFA;
+    }
+
 }
 
 

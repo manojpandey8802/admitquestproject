@@ -17,7 +17,25 @@ export interface collegeCardTypes {
   state_name: {
     id: number;
     name: string;
+    shortname: string;
   };
+  institutePrograms: [{
+    id: number;
+    program: {
+    id: number;
+    name: string;
+    }
+    program_id:number;
+
+  }];
+  institute_recruiters:[{
+    recruiter_id: number;
+    recruiter:{
+      icon: string;
+      id:number;
+      name:string;
+    }
+  }];
   courseSummaries: [
     {
       id: number;
@@ -37,6 +55,7 @@ export interface collegeCardTypes {
       course: {
         duration: string;
         short_name: string;
+        slug: string;
       };
       roi: string;
     }

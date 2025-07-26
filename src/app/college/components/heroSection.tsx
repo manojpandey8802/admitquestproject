@@ -1,10 +1,11 @@
 "use client"
-// import Link from "next/link";
+import Link from "next/link";
 import Image from "next/image";
 import styles from "../collegePage.module.scss";
 import whiteStar from "../../../../public/icons/whiteStar.svg";
 import googleIcon from "../../../../public/icons/googleIcon.svg";
 import CollegeLogo from "@/components/LogoErrorHandle";
+import BackIcon from "../../../../public/icons/backButton.svg";
 
 export interface CollegeHeroProps {
   name: string;
@@ -32,6 +33,8 @@ export interface CollegeHeroProps {
       title: string
     }]
   }
+  courseSlug?: string;
+  stateSlug?: string;
 }
 
 export default function HeroSection({
@@ -43,7 +46,9 @@ export default function HeroSection({
   nirfRank,
   lastDateToApply,
   logo,
-  instituteImages
+  instituteImages,
+  courseSlug,
+  stateSlug,
 }: CollegeHeroProps) {
   return (
     <>
@@ -58,7 +63,7 @@ export default function HeroSection({
 
         <div className={styles.absoluteContentDiv}>
           <div className={styles.topSection}>
-            
+            <Link href={`/colleges/${courseSlug}-${stateSlug}`} className={styles.backLink}><Image alt="" src={BackIcon} width={24} height={24} /></Link>
             <span>
               <Image alt="" src={whiteStar} width={12} height={12} />
               {instituteImages.total_count} Photos

@@ -11,17 +11,24 @@ import CourseSelection from "../components/courseSelection";
 import { Course } from "../../../components/selectCoursePopup/selectCourse";
 import { useCourse } from "@/context/CourseContext";
 import { CollegeFeatures } from "../../colleges/components/collegeFeatures/CollegeFeatures";
-import {collegeCardTypes} from "../../colleges/colleges";
-import { useParams } from 'next/navigation';
+import { collegeCardTypes } from "../../colleges/colleges";
+import { useParams } from "next/navigation";
 import ApplicationFeeSection from "../../colleges/components/collegeDetailsModal/ApplicationFeeSection";
+import Image from "next/image";
+import arrowDown from "../../../../public/icons/arrow.svg";
 
 export default function Page() {
   const params = useParams();
-  const slug = params && params.slug ? (Array.isArray(params.slug) ? params.slug : [params.slug]) : [];
+  const slug =
+    params && params.slug
+      ? Array.isArray(params.slug)
+        ? params.slug
+        : [params.slug]
+      : [];
   const [collegeData, setCollegeData] = useState<collegeCardTypes | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedCourses, setSelectedCourse] = useState<Course | null>(null);
-  const {setSelectedCourse: setGlobalSelectedCourse,} = useCourse();
+  const { setSelectedCourse: setGlobalSelectedCourse } = useCourse();
 
   const [collegeSlug, courseSlug] = slug;
 
@@ -128,12 +135,19 @@ export default function Page() {
         cityName={data.city_name?.name || ""}
         stateName={data.state_name?.name || ""}
         // image={data.institute_images.images[0].file_name || "/images/books.png"}
-        image={ "/images/books.png"}
+        image={
+        // Use the latest image with is_featured === 1, else fallback
+        (data.institute_images.images.find((img) => img.is_featured === 1)?.file_name) ||
+        data.institute_images.images[0]?.file_name ||
+        "/images/books.png"
+      }
         googleRating={data.google_rating}
         nirfRank={data.institute_rank}
         lastDateToApply={data.courseSummaries?.[0]?.last_date_to_apply}
         logo={data.logo}
         instituteImages={data.institute_images}
+        courseSlug={data.courseSummaries?.[0]?.course.slug}
+        stateSlug={data.state_name.shortname}
       />
       <div id={styles.wrapperAfterHeroSection}>
         <CourseSelection
@@ -214,9 +228,34 @@ export default function Page() {
           </>
         )}
 
+        {/* Program Apply Section Start */}
+        <div id={styles.programToApplyWrapper}>
+          <div className={styles.topWrapSection}>
+            <h2>Programs to Apply for</h2>
+            <span>
+              {data.courseSummaries[0].course.short_name}
+              <Image alt="Courses" src={arrowDown} width={24} height={24} />
+            </span>
+          </div>
+          <div className={styles.programsWrapper}>
+          {data.institutePrograms.slice(0,5).map((program) => (
+            <div className={styles.programsDiv} key={program.id}>
+              <p>{program.program.name}</p>
+              <span>Apply Now</span>
+            </div>
+             ))}
+          </div>
+          <button>Show All Programs to Apply</button>
+        </div>
+        <hr className={styles.breackLine} />
+
+        {/* Program Apply Section End */}
+
         {Array.isArray(data.institute_ratings) && data.institute_ratings[0] && (
           <StudentRatio
-            ratingsData={data.institute_ratings[0] as Record<string, string | number>}
+            ratingsData={
+              data.institute_ratings[0] as Record<string, string | number>
+            }
             reviewCount={data.institute_ratings[0].total_rating_count || 0}
             googleRating={data.google_rating || 0}
             studentRating={data.institute_ratings[0].overall_rating || 0}
@@ -224,19 +263,23 @@ export default function Page() {
         )}
         <hr className={styles.breackLine} />
         <Gallery institute_images={data.institute_images} />
+        {data.institute_recruiters && data.institute_recruiters.length > 0 && (
+          <>
         <hr className={styles.breackLine} />
-        {/* <TopRecruiters recruiters={data.recruiters || []} /> */}
+        <TopRecruiters institute_recruiters={data.institute_recruiters} />
+        </>
+        )}
       </div>
 
-    <div id={styles.applicationAddSection}>
-    <ApplicationFeeSection
-                courseSummary={data.courseSummaries[0]}
-                isApplicationAdded={isApplicationAdded}
-                isAlreadyApplied={isAlreadyApplied}
-                onAddApplication={handleAddApplication}
-                onOpenAppliedModal={handleOpenAppliedModal}
-              />
-    </div>
+      <div id={styles.applicationAddSection}>
+        <ApplicationFeeSection
+          courseSummary={data.courseSummaries[0]}
+          isApplicationAdded={isApplicationAdded}
+          isAlreadyApplied={isAlreadyApplied}
+          onAddApplication={handleAddApplication}
+          onOpenAppliedModal={handleOpenAppliedModal}
+        />
+      </div>
     </>
   );
 }
