@@ -30,6 +30,10 @@
     z-index: 11;
 }
 
+&.programWrapperClass{
+    position: sticky;
+}
+
     .modalDiv{
         padding: 0;
     }

@@ -46,6 +46,7 @@ interface ProgramSelectorProps {
   isPackageFlow?: boolean;
   selectedPrograms?: number[];
   setSelectedPrograms?: React.Dispatch<React.SetStateAction<number[]>>;
+  isFromProfile?: boolean;
 }
 
 const ProgramSelector = ({
@@ -70,6 +71,7 @@ const ProgramSelector = ({
   isPackageFlow = false,
   selectedPrograms: controlledSelectedPrograms,
   setSelectedPrograms: setControlledSelectedPrograms,
+  isFromProfile,
 }: ProgramSelectorProps) => {
   const [internalSelectedPrograms, internalSetSelectedPrograms] = useState<number[]>(instituteProgramIds || []);
   const selectedPrograms = controlledSelectedPrograms !== undefined ? controlledSelectedPrograms : internalSelectedPrograms;
@@ -162,7 +164,7 @@ const ProgramSelector = ({
 
   return (
     <>
-      <div id={styles.courseProgramWrapper}>
+      <div id={styles.courseProgramWrapper} className={`${isFromProfile ? styles.programWrapperClass : ''}`}>
         <div className={styles.modalDiv}>
           <button className={styles.closeModalButton} onClick={handleClose}>
             <Image src={closeButtonIcon} alt="close" width={20} height={20} />
@@ -262,6 +264,7 @@ const ProgramSelector = ({
               disabled={selectedPrograms.length === 0}
               onClick={() => {
                 if (isPackageFlow) {
+                  alert("sjjsdf")
                   handleConfirmPackage();
                   return;
                 }

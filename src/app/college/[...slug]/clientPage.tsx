@@ -16,6 +16,14 @@ import { useParams } from "next/navigation";
 import ApplicationFeeSection from "../../colleges/components/collegeDetailsModal/ApplicationFeeSection";
 import Image from "next/image";
 import arrowDown from "../../../../public/icons/arrow.svg";
+import ProgramSelector from "@/app/colleges/components/programsSelector/ProgramSelector";
+import CollegeLogo from "@/components/LogoErrorHandle";
+import Link from "next/link";
+
+interface Application {
+  instituteId: number;
+  courseId: number;
+}
 
 export default function Page() {
   const params = useParams();
@@ -29,6 +37,7 @@ export default function Page() {
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedCourses, setSelectedCourse] = useState<Course | null>(null);
   const { setSelectedCourse: setGlobalSelectedCourse } = useCourse();
+  const [isProgramModalOpen, setIsProgramModalOpen] = useState(false);
 
   const [collegeSlug, courseSlug] = slug;
 
@@ -45,10 +54,85 @@ export default function Page() {
   const [isApplicationAdded, setIsApplicationAdded] = useState(false);
   const [isAlreadyApplied, setIsAlreadyApplied] = useState(false);
 
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      try {
+        const addedApplications = JSON.parse(
+          localStorage.getItem("addedColleges") || "[]"
+        );
+        const orderedApplications = JSON.parse(
+          localStorage.getItem("orderedApplications") || "[]"
+        );
+        const isAdded = addedApplications.some((app: Application) => {
+          console.log(app.instituteId, collegeData?.id);
+          console.log(app.courseId, collegeData?.courseSummaries?.[0]?.id);
+          return (
+            app.instituteId === collegeData?.id &&
+            app.courseId === selectedCourses?.id
+          );
+        });
+
+        const isOrdered = orderedApplications.some(
+          (app: Application) =>
+            app.instituteId === collegeData?.id &&
+            app.courseId === collegeData?.courseSummaries?.[0]?.id
+        );
+
+        console.log("Is Application Added:", isAdded);
+        setIsApplicationAdded(isAdded);
+        setIsAlreadyApplied(isOrdered);
+      } catch (error) {
+        console.error("Error parsing applications from localStorage:", error);
+        setIsApplicationAdded(false);
+        setIsAlreadyApplied(false);
+      }
+    }, 500);
+
+    return () => clearTimeout(timeout);
+  }, [collegeData, selectedCourses?.id]);
+
+  // Handler to open ProgramSelector modal
+  const handleOpenProgramSelector = () => {
+    setIsProgramModalOpen(true);
+  };
+
+  // Handler for closing ProgramSelector modal
+  const handleProgramModalClose = (wasSuccessful: boolean = false) => {
+    setIsProgramModalOpen(false);
+    if (wasSuccessful && data.id && data.courseSummaries?.[0]?.id) {
+      try {
+        const addedApplications = JSON.parse(
+          localStorage.getItem("addedColleges") || "[]"
+        );
+        const isAlreadyAdded = addedApplications.some(
+          (app: { instituteId: number; courseId: number }) =>
+            app.instituteId === data.id &&
+            app.courseId === data.courseSummaries?.[0]?.id
+        );
+
+        if (!isAlreadyAdded) {
+          addedApplications.push({
+            instituteId: data.id,
+            courseId: data.courseSummaries?.[0]?.id,
+          });
+          localStorage.setItem(
+            "addedColleges",
+            JSON.stringify(addedApplications)
+          );
+        }
+        setIsApplicationAdded(true);
+        // Close the CollegeDetailsModal when program selection is successful
+        // onClose();
+      } catch (error) {
+        console.error("Error updating addedColleges in localStorage:", error);
+      }
+    }
+  };
+
   // Handler for add application (show a modal or update state)
   const handleAddApplication = () => {
-    // For demo, just toggle state
-    setIsApplicationAdded(true);
+    // Open ProgramSelector modal instead of just toggling state
+    handleOpenProgramSelector();
   };
 
   // Handler for showing applied modal (for demo, alert)
@@ -136,11 +220,12 @@ export default function Page() {
         stateName={data.state_name?.name || ""}
         // image={data.institute_images.images[0].file_name || "/images/books.png"}
         image={
-        // Use the latest image with is_featured === 1, else fallback
-        (data.institute_images.images.find((img) => img.is_featured === 1)?.file_name) ||
-        data.institute_images.images[0]?.file_name ||
-        "/images/books.png"
-      }
+          // Use the latest image with is_featured === 1, else fallback
+          data.institute_images.images.find((img) => img.is_featured === 1)
+            ?.file_name ||
+          data.institute_images.images[0]?.file_name ||
+          "/images/books.png"
+        }
         googleRating={data.google_rating}
         nirfRank={data.institute_rank}
         lastDateToApply={data.courseSummaries?.[0]?.last_date_to_apply}
@@ -238,14 +323,16 @@ export default function Page() {
             </span>
           </div>
           <div className={styles.programsWrapper}>
-          {data.institutePrograms.slice(0,5).map((program) => (
-            <div className={styles.programsDiv} key={program.id}>
-              <p>{program.program.name}</p>
-              <span>Apply Now</span>
-            </div>
-             ))}
+            {data.institutePrograms.slice(0, 5).map((program) => (
+              <div className={styles.programsDiv} key={program.id}>
+                <p>{program.program.name}</p>
+                <span onClick={handleOpenProgramSelector}>Apply Now</span>
+              </div>
+            ))}
           </div>
-          <button>Show All Programs to Apply</button>
+          <button onClick={handleOpenProgramSelector}>
+            Show All Programs to Apply
+          </button>
         </div>
         <hr className={styles.breackLine} />
 
@@ -265,10 +352,55 @@ export default function Page() {
         <Gallery institute_images={data.institute_images} />
         {data.institute_recruiters && data.institute_recruiters.length > 0 && (
           <>
-        <hr className={styles.breackLine} />
-        <TopRecruiters institute_recruiters={data.institute_recruiters} />
-        </>
+            <hr className={styles.breackLine} />
+            <TopRecruiters institute_recruiters={data.institute_recruiters} />
+          </>
         )}
+
+        <hr className={styles.breackLine} />
+
+        <div id={styles.similarCollegesWrapper}>
+          <h2>Similar Colleges</h2>
+
+          <div className={styles.similarCollegesWrapper}>
+            {data.similar_colleges.map((inst, i) => (
+              <Link href={`${inst.slug}`} key={i}>
+                <div className={styles.collegeListingDiv}>
+                  <div className={styles.collegeDetails}>
+                    <CollegeLogo logo={inst.logo} name={inst.name} />
+                    <div>
+                      <h3 className={styles.collegeName}>{inst.name}</h3>
+                      <p className={styles.collegeLocation}>
+                        {inst.city_name.name}
+                      </p>
+                      <div className={styles.collegeRatingandNirf}>
+                        {inst.google_rating !== null && (
+                          <span>
+                            <b>{inst.google_rating}</b>/5
+                            <Image
+                              src="/icons/googleIcon.svg"
+                              alt=""
+                              width={14}
+                              height={14}
+                            />
+                          </span>
+                        )}
+
+                        {inst.institute_rank !== null &&
+                          inst.institute_rank.length > 0 && (
+                            <span>
+                              <b>#{inst.institute_rank[0].rank}</b>&nbsp;
+                              {inst.institute_rank[0].ranking_body}
+                            </span>
+                          )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
       </div>
 
       <div id={styles.applicationAddSection}>
@@ -280,6 +412,34 @@ export default function Page() {
           onOpenAppliedModal={handleOpenAppliedModal}
         />
       </div>
+      <ProgramSelector
+        isOpen={isProgramModalOpen}
+        onClose={(success) => handleProgramModalClose(success)}
+        selectedCourse={data.courseSummaries[0].course.short_name}
+        courses={{
+          count: data.programs.count,
+          list: data.programs.list.map((program) => ({
+            ...program,
+            institute_course_name: program.name,
+            id: program.institute_program_id,
+          })),
+        }}
+        instituteName={data.name}
+        courseName={data.courseSummaries[0].course.short_name}
+        instituteLogo={data.logo}
+        instituteCity={data.city_name.name}
+        instituteState={data.state_name.name}
+        instituteCourseSummaryId={data.courseSummaries[0].id}
+        savedMoney={
+          data.courseSummaries[0].total_amount -
+          data.courseSummaries[0].final_amount
+        }
+        buttonType="addApplication"
+        applicationId={null}
+        instituteProgramIds={null}
+        onProgramUpdate={() => {}}
+        isFromProfile={true}
+      />
     </>
   );
 }

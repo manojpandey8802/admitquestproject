@@ -143,6 +143,32 @@ export interface collegeCardTypes {
       total_rating_count: number;
     }
   ];
+  similar_colleges: [{
+    city_name:{
+      id: number;
+      name: string;
+    }
+    display_name: string;
+    id: number;
+    logo: string; 
+    name: string;
+    slug: string;
+    institute_rank: [
+      {
+        id: number;
+        rank: number;
+        out_of: number;
+        year: number;
+        ranking_body: string;
+      }
+    ];
+    google_rating: number;
+    state_name: {
+      id: number;
+      name: string;
+    }
+    slug: string;
+  }];
 }
 export interface instituteTypes {
   id: number;

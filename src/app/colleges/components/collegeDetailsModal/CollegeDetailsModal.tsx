@@ -11,7 +11,6 @@ import ClientRouteTracker from "../../../../app/ClientRouteTracker";
 import { orderDataFetched } from "../../../../api/services/auth";
 import { Order } from "@/ types/type";
 import CollegeLogo from "@/components/LogoErrorHandle";
-import infoIcon from "../../../../../public/icons/couponInfo.svg";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import CollegeHighlights from "../collegeHighlights/CollegeHighlights";
@@ -28,49 +27,6 @@ interface OrderWithDate extends Order {
   updated_at: string;
 }
 
-// Extracted components
-const ApplicationButton = ({
-  icon,
-  text,
-  className,
-  onClick,
-  isApplied,
-  onOpenAppliedModal,
-}: {
-  icon: string;
-  text: string;
-  className?: string;
-  onClick?: () => void;
-  isApplied?: boolean;
-  onOpenAppliedModal?: () => void;
-}) => {
-  return (
-    <div className={styles.applicationButtonWrapper}>
-      <button className={className} onClick={onClick}>
-        <Image
-          alt="Application Button"
-          src={icon}
-          width={16}
-          height={16}
-          priority
-        />
-        {text}
-      </button>
-      {isApplied && (
-        <span className={styles.appliedStatus}>
-          Already applied earlier
-          <Image
-            onClick={onOpenAppliedModal}
-            src={infoIcon}
-            alt="Applied Successfully"
-            width={14}
-            height={14}
-          />
-        </span>
-      )}
-    </div>
-  );
-};
 
 const ApplicationStatusModalContent = ({
   onClose,
