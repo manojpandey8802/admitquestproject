@@ -16,6 +16,7 @@ import { useParams } from "next/navigation";
 import ApplicationFeeSection from "../../colleges/components/collegeDetailsModal/ApplicationFeeSection";
 import Image from "next/image";
 import arrowDown from "../../../../public/icons/arrow.svg";
+import CollegeCardArrow from "../../../../public/icons/collegeCardArrow.svg";
 import ProgramSelector from "@/app/colleges/components/programsSelector/ProgramSelector";
 import CollegeLogo from "@/components/LogoErrorHandle";
 import Link from "next/link";
@@ -264,8 +265,8 @@ export default function Page() {
                 }
                 roi={
                   data.courseSummaries[0]?.roi
-                    ? String(data.courseSummaries[0]?.roi)
-                    : undefined
+                    ? `${String(data.courseSummaries[0]?.roi)}%`
+                    : 'N/A'
                 }
                 averagePackage={
                   data.courseSummaries[0]?.average_package
@@ -334,9 +335,17 @@ export default function Page() {
             Show All Programs to Apply
           </button>
         </div>
-        <hr className={styles.breackLine} />
-
         {/* Program Apply Section End */}
+
+        <hr className={styles.breackLine} />
+        <Gallery institute_images={data.institute_images} />
+        {data.institute_recruiters && data.institute_recruiters.length > 0 && (
+          <>
+            <hr className={styles.breackLine} />
+            <TopRecruiters institute_recruiters={data.institute_recruiters} />
+        <hr className={styles.breackLine} />
+          </>
+        )}
 
         {Array.isArray(data.institute_ratings) && data.institute_ratings[0] && (
           <StudentRatio
@@ -347,14 +356,6 @@ export default function Page() {
             googleRating={data.google_rating || 0}
             studentRating={data.institute_ratings[0].overall_rating || 0}
           />
-        )}
-        <hr className={styles.breackLine} />
-        <Gallery institute_images={data.institute_images} />
-        {data.institute_recruiters && data.institute_recruiters.length > 0 && (
-          <>
-            <hr className={styles.breackLine} />
-            <TopRecruiters institute_recruiters={data.institute_recruiters} />
-          </>
         )}
 
         <hr className={styles.breackLine} />
@@ -396,6 +397,12 @@ export default function Page() {
                       </div>
                     </div>
                   </div>
+                  <Image
+                  alt="college link"
+                  src={CollegeCardArrow}
+                  width={16}
+                  height={24}
+                  />
                 </div>
               </Link>
             ))}

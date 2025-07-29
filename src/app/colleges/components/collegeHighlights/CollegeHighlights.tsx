@@ -50,7 +50,7 @@ export default function CollegeHighlights({
         </div>
         <div>
           <span>ROI</span>
-          <p>{roi}%</p>
+          <p>{roi}</p>
         </div>
         <div>
           <span>Average Package</span>

@@ -99,7 +99,7 @@ export default function HeroSection({
               </div>
               {lastDateToApply && (
                 <span className={styles.lastDate}>
-                  <p>Last date to apply {lastDateToApply}</p>
+                  <p>Last date to apply {new Date(lastDateToApply).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}</p>
                 </span>
               )}
             </div>
