@@ -368,7 +368,7 @@ export default function Page() {
 
           <div className={styles.similarCollegesWrapper}>
             {data.similar_colleges.map((inst, i) => (
-              <Link href={`${inst.slug}`} key={i}>
+              <Link href={`/college/${inst.slug}`} key={i}>
                 <div className={styles.collegeListingDiv}>
                   <div className={styles.collegeDetails}>
                     <CollegeLogo logo={inst.logo} name={inst.name} />
