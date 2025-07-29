@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getCollegeDetails } from '../../../api/services/collegeDetails';
 import Page from './clientPage';
+import { notFound } from 'next/navigation';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string[] }> }): Promise<Metadata> {
   const awaitedParams = await params;
@@ -18,10 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description: collegeData.data.description || 'College details and information.',
     };
   } catch {
-    return {
-      title: 'College Not Found',
-      description: 'The requested college could not be found.',
-    };
+    notFound();
   }
 }
 
