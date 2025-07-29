@@ -39,6 +39,7 @@ export default function Page() {
   const [selectedCourses, setSelectedCourse] = useState<Course | null>(null);
   const { setSelectedCourse: setGlobalSelectedCourse } = useCourse();
   const [isProgramModalOpen, setIsProgramModalOpen] = useState(false);
+  const [preSelectedProgram, setPreSelectedProgram] = useState<number | null>(null);
 
   const [collegeSlug, courseSlug] = slug;
 
@@ -93,13 +94,15 @@ export default function Page() {
   }, [collegeData, selectedCourses?.id]);
 
   // Handler to open ProgramSelector modal
-  const handleOpenProgramSelector = () => {
+  const handleOpenProgramSelector = (programId?: number) => {
+    setPreSelectedProgram(programId || null);
     setIsProgramModalOpen(true);
   };
 
   // Handler for closing ProgramSelector modal
   const handleProgramModalClose = (wasSuccessful: boolean = false) => {
     setIsProgramModalOpen(false);
+    setPreSelectedProgram(null); // Reset pre-selected program
     if (wasSuccessful && data.id && data.courseSummaries?.[0]?.id) {
       try {
         const addedApplications = JSON.parse(
@@ -327,11 +330,11 @@ export default function Page() {
             {data.institutePrograms.slice(0, 5).map((program) => (
               <div className={styles.programsDiv} key={program.id}>
                 <p>{program.program.name}</p>
-                <span onClick={handleOpenProgramSelector}>Apply Now</span>
+                <span onClick={() => handleOpenProgramSelector(program.id)}>Apply Now</span>
               </div>
             ))}
           </div>
-          <button onClick={handleOpenProgramSelector}>
+          <button onClick={() => handleOpenProgramSelector()}>
             Show All Programs to Apply
           </button>
         </div>
@@ -446,6 +449,12 @@ export default function Page() {
         instituteProgramIds={null}
         onProgramUpdate={() => {}}
         isFromProfile={true}
+        selectedPrograms={preSelectedProgram ? [preSelectedProgram] : []}
+        setSelectedPrograms={(programs) => {
+          if (Array.isArray(programs)) {
+            setPreSelectedProgram(programs.length > 0 ? programs[0] : null);
+          }
+        }}
       />
     </>
   );
