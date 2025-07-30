@@ -36,6 +36,12 @@ export default function CourseSelection({
   }, [initialCourseSlug, courses]);
 
   const handleOpenModal = () => {
+    if (typeof window !== "undefined") {
+      const border = document.getElementById("desktopModeBorder");
+      if (border) {
+        border.scrollTo({ top: 0});
+      }
+    }
     setIsModalOpen(true);
   };
   const handleCloseModal = () => {

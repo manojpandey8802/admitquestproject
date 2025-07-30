@@ -322,11 +322,12 @@ export default function Page() {
         <div id={styles.programToApplyWrapper}>
           <div className={styles.topWrapSection}>
             <h2>Programs to Apply for</h2>
-            
-            {/* <span >
-              {data.courseSummaries[0].course.short_name}
-              <Image alt="Courses" src={arrowDown} width={24} height={24} />
-            </span> */}
+            <CourseSelection
+              courses={courses}
+              initialCourseSlug={selectedCourses?.slug}
+              onCourseChange={handleCourseChange}
+              isSecondSection = {true}
+            />
           </div>
           <div className={styles.programsWrapper}>
             {data.institutePrograms.slice(0, 5).map((program) => (

@@ -45,7 +45,7 @@ export default function DesktopLayout({ children }: DesktopLayoutProps) {
         </div>
       </div>
 
-      <div className={styles.desktopModeBorder}>
+      <div className={styles.desktopModeBorder} id="desktopModeBorder">
         <Providers>
           <StateProvider>
             <AddedCollegesProvider>
