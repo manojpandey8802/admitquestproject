@@ -59,6 +59,7 @@ export default function HeroSection({
           src={image}
           height={200}
           width={200}
+          unoptimized
         />
 
         <div className={styles.absoluteContentDiv}>

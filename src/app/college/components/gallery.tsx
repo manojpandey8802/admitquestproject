@@ -24,7 +24,7 @@ export default function Gallery({ institute_images }: GalleryProps) {
         <div className={styles.galleryParent}>
           {institute_images.images.length > 0 ? (
             institute_images.images.map((img) => (
-                <Image alt={img.title || `Gallery image}`} src={img.file_name} width={249} height={186} key={img.id} />
+                <Image alt={img.title || `Gallery image}`} src={img.file_name} width={249} height={186} key={img.id} unoptimized/>
               )
             )
           ) : (
