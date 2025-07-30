@@ -113,80 +113,7 @@
         gap: 8px;
         margin-top: 8px;
 
-        .collegeListingDiv {
-            width: -webkit-fill-available;
-            position: relative;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            justify-content: space-between;
-            padding: 8px;
-            border-radius: 16px;
-            border: 2px solid #3B3B3B;
-            background: #2A2A2A;
-            box-shadow: 0px 4px 16px 0px rgba(17, 17, 17, 0.04);
-            cursor: pointer;
-
-            .collegeDetails {
-                display: flex;
-                align-items: center;
-                gap: 8px;
-
-                img{
-                    border-radius: 50%;
-                }
-            }
-
-            .collegeLogo {
-                border-radius: 50%;
-            }
-
-            .collegeName {
-                @include mixins.font(12px, 600);
-                color: #fff;
-            }
-
-            .collegeLocation {
-                @include mixins.font(11px, 400);
-                color: #C7C7C7;
-                margin-bottom: 5px;
-            }
-
-            .collegeRatingandNirf {
-                display: flex;
-                align-items: center;
-                gap: 8px;
-
-                span {
-                    @include mixins.font(10px, 400);
-                    padding: 0px 4px;
-                    display: flex;
-                    align-items: center;
-                    border-radius: 12px;
-                    background: #F7FEF7;
-                    color: #161616;
-                }
-            }
-
-            &.lastDateHighlight {
-                border-radius: 16px;
-                border: 2px solid #7D1D38;
-                background: linear-gradient(0deg, rgba(125, 29, 56, 0.14) 0%, rgba(125, 29, 56, 0.14) 100%), #2A2A2A;
-                margin-bottom: 18px
-            }
-
-            .lastDate {
-                @include mixins.font(10px, 400);
-                position: absolute;
-                bottom: -21px;
-                right: 15px;
-                color: #fff;
-                border-radius: 0px 0px 4px 4px;
-                background: #7D1D38;
-                padding: 2px 4px 4px 4px;
-            }
-
-        }
+        @include mixins.collgeListingStyles();
     }
 }
 
@@ -306,76 +233,19 @@
         }
     }
 
-    .collegeAdvanceDetails {
-        display: grid;
-        grid-template-columns: auto auto;
-        gap: 16px 20px;
-
-        span {
-            @include mixins.font(12px, 400);
-            color: #ddd;
-        }
-
-        p {
-            @include mixins.font(14px, 500);
-            color: #fff;
-        }
-    }
-
-    .collegeApplicationFeeWrap {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-
-        .collegeApplicationFee {
-            .spanText {
-                @include mixins.font(12px, 400);
-                color: #ddd;
-            }
-
-            p {
-                @include mixins.font(18px, 600);
-                color: #fff;
-
-                span {
-                    color: #50CA43;
-                }
-            }
-        }
-
-        button , a{
-            @include mixins.button(#fff, 8px 16px, variables.$gradientRed);
-        }
-
-        .addedSuccessfully{
-            background: #2A6C23;
-        }
-
-        .applicationButtonWrapper{
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            }
-
-        .appliedStatus{
-            @include mixins.font(12px,500);
-            display: flex;
-            gap: 4px;
-            align-items: center;
-            color: #fff;
-            margin-top: 6px;
-
-            img{
-                cursor: pointer;
-            }
-        }
-    }
+    
 }
 
 
 #collegeFeaturesDetails {
     @include mixins.modalDesign();
     @include mixins.border();
+
+    .collegeFeatureWrapper {
+        display: flex;
+        gap: 24px;
+        flex-direction: column;
+    }
 
     & {
         z-index: 11;
@@ -387,65 +257,7 @@
         margin-bottom: 16px;
         color: #fff;
     }
-
-    .collegeFeatureWrapper {
-        display: flex;
-        gap: 24px;
-        flex-direction: column;
-
-        .collegeFeatureDiv {
-            p {
-                @include mixins.font(11px, 600);
-                display: flex;
-                align-items: center;
-                gap: 4px;
-                margin-bottom: 16px;
-                color: #fff;
-            }
-
-            .featureTypesDiv {
-                display: flex;
-                flex-wrap: wrap;
-                gap: 8px;
-
-                &.admitquest {
-                    color: #FB283D;
-                }
-
-                &.portals {
-                    color: #075983;
-                }
-
-                &.college {
-                    color: #7D1D38;
-                }
-
-                span {
-                    @include mixins.font(12px, 600);
-                    display: flex;
-                    align-items: center;
-                    gap: 4px;
-                    padding: 4px 8px;
-                    border-radius: 8px;
-                    background: #FFEAEC;
-
-                    // &.varifiedAdmitquest {
-                    //     color: #FB283D;
-                    // }
-
-                    // &.varifiedPortals {
-                    //     color: #075983;
-                    // }
-
-                    // &.college {
-                    //     color: #7D1D38;
-                    // }
-                }
-            }
-        }
-    }
 }
-
 
 
 #applicationFormDiv {
@@ -589,3 +401,5 @@
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
 }
+
+@include mixins.collegeDetailsSummary();

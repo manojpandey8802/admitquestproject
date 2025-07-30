@@ -1,22 +1,21 @@
 import Image from "next/image";
 import styles from "../collegeListing/CollegeListing.module.scss";
-import addApplicationIcon from "../../../../../public/icons/addApplication.svg";
 import closeButtonIcon from "../../../../../public/icons/closeButton.svg";
 import { useEffect, useState, useMemo } from "react";
 import { getCollegeCardDetails } from "@/api/services/collegeCardDetails";
 import { useCourse } from "@/context/CourseContext";
 import { CollegeDetailsModalProps, collegeCardTypes } from "../../colleges";
-import varifiedIcon from "../../../../../public/icons/varified.svg";
 import ProgramSelector from "../programsSelector/ProgramSelector";
 import { useSession } from "next-auth/react";
-import rightCheckIcon from "../../../../../public/icons/rightCheck.svg";
 import ClientRouteTracker from "../../../../app/ClientRouteTracker";
 import { orderDataFetched } from "../../../../api/services/auth";
 import { Order } from "@/ types/type";
 import CollegeLogo from "@/components/LogoErrorHandle";
-import infoIcon from "../../../../../public/icons/couponInfo.svg";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
+import CollegeHighlights from "../collegeHighlights/CollegeHighlights";
+import { CollegeFeatures } from "../collegeFeatures/CollegeFeatures";
+import ApplicationFeeSection from "./ApplicationFeeSection";
 
 interface Application {
   instituteId: number;
@@ -28,49 +27,6 @@ interface OrderWithDate extends Order {
   updated_at: string;
 }
 
-// Extracted components
-const ApplicationButton = ({
-  icon,
-  text,
-  className,
-  onClick,
-  isApplied,
-  onOpenAppliedModal,
-}: {
-  icon: string;
-  text: string;
-  className?: string;
-  onClick?: () => void;
-  isApplied?: boolean;
-  onOpenAppliedModal?: () => void;
-}) => {
-  return (
-    <div className={styles.applicationButtonWrapper}>
-      <button className={className} onClick={onClick}>
-        <Image
-          alt="Application Button"
-          src={icon}
-          width={16}
-          height={16}
-          priority
-        />
-        {text}
-      </button>
-      {isApplied && (
-        <span className={styles.appliedStatus}>
-          Already applied earlier
-          <Image
-            onClick={onOpenAppliedModal}
-            src={infoIcon}
-            alt="Applied Successfully"
-            width={14}
-            height={14}
-          />
-        </span>
-      )}
-    </div>
-  );
-};
 
 const ApplicationStatusModalContent = ({
   onClose,
@@ -97,60 +53,6 @@ const ApplicationStatusModalContent = ({
           application before proceeding.
         </p>
         <Link href="/profile/applications">View application details</Link>
-      </div>
-    </div>
-  );
-};
-
-const FeatureSection = ({
-  title,
-  features,
-  icons,
-  featureType,
-}: {
-  title: string;
-  features: string[];
-  icons: string[];
-  featureType: "admitquest" | "portals" | "college";
-}) => {
-  if (features.length === 0) return null;
-
-  return (
-    <div className={styles.collegeFeatureDiv}>
-      <p>
-        <Image
-          alt="Verified"
-          src={varifiedIcon}
-          width={12}
-          height={12}
-          priority
-        />
-        {title}
-      </p>
-
-      <div className={`${styles.featureTypesDiv} ${styles[featureType]}`}>
-        {features.map((feature, index) => (
-          <span key={index}>
-            <Image
-              alt="logo"
-              src={`/icons/features/${featureType}/${
-                [
-                  "ac_hostels",
-                  "best_labs",
-                  "faculties",
-                  "scholarships",
-                  "world_class_library",
-                ].includes(icons[index])
-                  ? icons[index]
-                  : "default"
-              }.svg`}
-              width={12}
-              height={12}
-              priority
-            />
-            {feature}
-          </span>
-        ))}
       </div>
     </div>
   );
@@ -220,11 +122,8 @@ const CollegeDetailsModal = ({
   // Memoize the college data fetching logic
   const fetchCollegeData = useMemo(
     () => async () => {
-      console.log("Fetching college data for ID:", instituteId, "Course ID:", courseID);
       if (!instituteId || !courseID) return;
-
       try {
-        
         setIsLoading(true);
         setError(null);
         const response = await getCollegeCardDetails(courseID, instituteId);
@@ -331,55 +230,9 @@ const CollegeDetailsModal = ({
     }
   };
 
-  // Optimize the application button rendering
-  const renderApplicationButton = () => {
-    // If already applied and added to form
-    if (isAlreadyApplied && isApplicationAdded) {
-      return (
-        <ApplicationButton
-          icon={rightCheckIcon}
-          text="Added to Form"
-          className={styles.addedSuccessfully}
-          isApplied={true}
-          onOpenAppliedModal={() => setAppliedModalOpen(true)}
-        />
-      );
-    }
-
-    // If already applied but not added to form
-    if (isAlreadyApplied) {
-      return (
-        <ApplicationButton
-          icon={addApplicationIcon}
-          isApplied={true}
-          text="Application Form"
-          onClick={() => setIsProgramModalOpen(true)}
-          onOpenAppliedModal={() => setAppliedModalOpen(true)}
-        />
-      );
-    }
-
-    // If just added to form
-    if (isApplicationAdded) {
-      return (
-        <ApplicationButton
-          icon={rightCheckIcon}
-          text="Added to Form"
-          className={styles.addedSuccessfully}
-        />
-      );
-    }
-
-    // Default case - not applied and not added
-    return (
-      <ApplicationButton
-        icon={addApplicationIcon}
-        text="Application Form"
-        onClick={() => setIsProgramModalOpen(true)}
-      />
-    );
+  const handleAddApplication = () => {
+    setIsProgramModalOpen(true);
   };
-
 
   const getAppliedDate = () => {
     if (!orders.length || !instituteId || !courseID) return "23rd Sept";
@@ -491,69 +344,26 @@ const CollegeDetailsModal = ({
           </div>
         )}
 
-        <div className={styles.collegeAdvanceDetails}>
-          <div>
-            <span>{data.course.display_name} Programs</span>
-            <p>{data.programs.count} Programs</p>
-          </div>
-          <div>
-            <span>Faculty Student Ratio</span>
-            <p>{data.courseSummaries[0]?.faculty_to_student_ratio || "N/A"}</p>
-          </div>
-          <div>
-            <span>Fees Range</span>
-            {data.courseSummaries[0]?.fees_min === "-" ? (
-              <p>{data.courseSummaries[0]?.fees_avg}</p>
-            ) : (
-              <p>
-                {data.courseSummaries[0]?.fees_min} -
-                {data.courseSummaries[0]?.fees_max}
-              </p>
-            )}
-          </div>
-          <div>
-            <span>Highest Package</span>
-            <p>₹{data.courseSummaries[0]?.highest_package} LPA</p>
-          </div>
-          <div>
-            <span>ROI</span>
-            <p>{data.courseSummaries[0]?.roi}%</p>
-          </div>
-          <div>
-            <span>Average Package</span>
-            <p>₹{data.courseSummaries[0]?.average_package} LPA</p>
-          </div>
-        </div>
+        <CollegeHighlights
+          courseDisplayName={data.course.display_name}
+          programsCount={String(data.programs.count)}
+          facultyToStudentRatio={data.courseSummaries[0]?.faculty_to_student_ratio}
+          feesMin={data.courseSummaries[0]?.fees_min}
+          feesMax={data.courseSummaries[0]?.fees_max}
+          feesAvg={data.courseSummaries[0]?.fees_avg}
+          highestPackage={data.courseSummaries[0]?.highest_package ? String(data.courseSummaries[0]?.highest_package) : undefined}
+          roi={data.courseSummaries[0]?.roi ? String(data.courseSummaries[0]?.roi) : undefined}
+          averagePackage={data.courseSummaries[0]?.average_package ? String(data.courseSummaries[0]?.average_package) : undefined}
+        />
 
-        <div className={styles.collegeApplicationFeeWrap}>
-          <div className={styles.collegeApplicationFee}>
-            <span className={styles.spanText}>Application Fees</span>
-            <p>
-              &#8377;
-              {data.courseSummaries[0]?.discount_amount == 0 ||
-              data.courseSummaries[0]?.discount_amount == null ? (
-                <>{Math.trunc(data.courseSummaries[0]?.total_amount || 0)}</>
-              ) : (
-                <>
-                  <del>
-                    {Math.trunc(data.courseSummaries[0]?.total_amount || 0)}
-                  </del>{" "}
-                  <span>
-                    {data.courseSummaries[0]?.final_amount == 0 ? (
-                      "FREE"
-                    ) : (
-                      <>
-                        &#8377;
-                        {Math.trunc(data.courseSummaries[0]?.final_amount || 0)}
-                      </>
-                    )}
-                  </span>
-                </>
-              )}
-            </p>
-          </div>
-          {renderApplicationButton()}
-        </div>
+        <ApplicationFeeSection
+          courseSummary={data.courseSummaries[0]}
+          isApplicationAdded={isApplicationAdded}
+          isAlreadyApplied={isAlreadyApplied}
+          onAddApplication={handleAddApplication}
+          onOpenAppliedModal={() => setAppliedModalOpen(true)}
+          // renderProgramSelector={isProgramModalOpen ? renderProgramSelector : undefined}
+        />
       </>
     );
   };
@@ -650,7 +460,7 @@ const CollegeDetailsModal = ({
               <h3>College Features</h3>
 
               <div className={styles.collegeFeatureWrapper}>
-                <FeatureSection
+                <CollegeFeatures
                   title="Verified by Admitquest"
                   features={collegeCardData.features.admitquest}
                   icons={collegeCardData.instituteFeatures
@@ -658,7 +468,7 @@ const CollegeDetailsModal = ({
                     .map((feature) => feature.feature.type)}
                   featureType="admitquest"
                 />
-                <FeatureSection
+                <CollegeFeatures
                   title="Verified by Portals"
                   features={collegeCardData.features.portals}
                   icons={collegeCardData.instituteFeatures
@@ -666,7 +476,7 @@ const CollegeDetailsModal = ({
                     .map((feature) => feature.feature.type)}
                   featureType="portals"
                 />
-                <FeatureSection
+                <CollegeFeatures
                   title="Verified by College"
                   features={collegeCardData.features.college}
                   icons={collegeCardData.instituteFeatures

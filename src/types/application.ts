@@ -29,6 +29,30 @@ export interface Cart {
 }
 
 
+export interface ActivePackage {
+    applications_count: number;
+    course_id: number;
+    created_at: string;
+    id: number;
+    institute_ids: string;
+    name: string;
+    price: string;
+    status: string;
+    total_amount: string;
+    institutes:[{
+        id: number;
+            city_name: string;
+            display_name: string;
+            google_rating: number;
+            logo: string;
+            name: string;
+            state_name: string;
+    }]
+}
+
+export type ActivePackages = ActivePackage[];
+
+
 export interface Application {
     added_by: string;
     cart_id: number;
@@ -73,6 +97,7 @@ export interface Application {
         last_date_to_apply: Date;
     };
     institute_course_summary_id: number;
+    package_ids: string[];
     institute_id: number;
     institutePrograms: [{
         id: number;
@@ -89,11 +114,44 @@ export interface Application {
     status: string;
     student_id: number;
     updated_at: string;
+    packages : [{
+        id: number;
+        course_id: number;
+        extraValue: number;
+        name: string;
+        other_institutes:[{
+            id: number;
+            city_name: string;
+            display_name: string;
+            google_rating: number;
+            logo: string;
+            name: string;
+            state_name: string;
+            institute_ranking:[{
+                out_of:number;
+                rank:number;
+                ranking_body:string;
+            }];
+            institute_course_summary: Array<{
+                id: number;
+                course_id: number;
+                average_package: string;
+                exam_ids: string;
+                fees_avg: string;
+                fees_max: string | null;
+                fees_min: string | null;
+            }>;
+            program_ids: [{
+                id: number;
+                program_id: number;
+            }]
+        }]
+    }]
 }
 
 
 export interface Data {
-  
+        active_packages : ActivePackages;
         applications: Application[];
         cart: Cart;
     
