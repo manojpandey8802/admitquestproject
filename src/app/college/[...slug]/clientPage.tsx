@@ -15,7 +15,6 @@ import { collegeCardTypes } from "../../colleges/colleges";
 import { useParams } from "next/navigation";
 import ApplicationFeeSection from "../../colleges/components/collegeDetailsModal/ApplicationFeeSection";
 import Image from "next/image";
-import arrowDown from "../../../../public/icons/arrow.svg";
 import CollegeCardArrow from "../../../../public/icons/collegeCardArrow.svg";
 import ProgramSelector from "@/app/colleges/components/programsSelector/ProgramSelector";
 import CollegeLogo from "@/components/LogoErrorHandle";
@@ -243,6 +242,7 @@ export default function Page() {
           courses={courses}
           initialCourseSlug={selectedCourses?.slug}
           onCourseChange={handleCourseChange}
+          isSecondSection={false}
         />
         <hr className={styles.breackLine} />
 
@@ -321,10 +321,16 @@ export default function Page() {
         <div id={styles.programToApplyWrapper}>
           <div className={styles.topWrapSection}>
             <h2>Programs to Apply for</h2>
-            <span>
+            <CourseSelection
+              courses={courses}
+              initialCourseSlug={selectedCourses?.slug}
+              onCourseChange={handleCourseChange}
+              isSecondSection = {true}
+            />
+            {/* <span >
               {data.courseSummaries[0].course.short_name}
               <Image alt="Courses" src={arrowDown} width={24} height={24} />
-            </span>
+            </span> */}
           </div>
           <div className={styles.programsWrapper}>
             {data.institutePrograms.slice(0, 5).map((program) => (

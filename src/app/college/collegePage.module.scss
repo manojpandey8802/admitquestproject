@@ -44,7 +44,7 @@
             align-items: center;
             justify-content: space-between;
 
-            a{
+            .backLink{
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -54,7 +54,7 @@
                 background: #292929;
             }
 
-            span {
+            .galleryLink {
                 @include mixins.font(12px, 600);
                 display: flex;
                 align-items: center;
@@ -274,7 +274,7 @@
 
 // Gallery Scss
 
-#galleryWrapper {
+.galleryWrapper {
     @include commonPadding();
 
     h2 {
@@ -325,6 +325,14 @@
     align-items: center;
     justify-content: space-between;
 
+    &.courseSelectionWrapClass{
+        padding: 0;
+    }
+
+    .displayNone{
+        display: none;
+    }
+
     p {
         @include mixins.font(14px, 500);
         color: #fff;
@@ -340,6 +348,12 @@
         border-radius: 8px;
         border: 1px solid #3B3B3B;
         background: #262626;
+
+        &.choosedCourseSecond{
+            border: none;
+            background: none;
+            padding-right: 0;
+        }
     }
 }
 

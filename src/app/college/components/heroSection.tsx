@@ -64,10 +64,10 @@ export default function HeroSection({
         <div className={styles.absoluteContentDiv}>
           <div className={styles.topSection}>
             <Link href={`/colleges/${courseSlug}-${stateSlug}`} className={styles.backLink}><Image alt="" src={BackIcon} width={24} height={24} /></Link>
-            <span>
+            <Link href="#galleryWrapper" className={styles.galleryLink}>
               <Image alt="" src={whiteStar} width={12} height={12} />
               {instituteImages.total_count} Photos
-            </span>
+            </Link>
           </div>
 
           <div className={styles.instituteDetailsDiv}>

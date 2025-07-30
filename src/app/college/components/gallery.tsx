@@ -19,7 +19,7 @@ export interface GalleryProps {
 export default function Gallery({ institute_images }: GalleryProps) {
   return (
     <>
-      <div id={styles.galleryWrapper}>
+      <div className={styles.galleryWrapper} id="galleryWrapper">
         <h2>Gallery</h2>
         <div className={styles.galleryParent}>
           {institute_images.images.length > 0 ? (

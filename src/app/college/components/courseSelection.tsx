@@ -12,10 +12,12 @@ export default function CourseSelection({
   courses = [],
   initialCourseSlug,
   onCourseChange,
+  isSecondSection,
 }: {
   courses: Course[];
   initialCourseSlug?: string;
   onCourseChange?: (course: Course) => void;
+  isSecondSection: boolean
 }) {
   const { selectedCourse, setSelectedCourse } = useCourse();
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -50,9 +52,9 @@ export default function CourseSelection({
 
   return (
     <>
-      <div id={styles.courseSelectionWrapper}>
-        <p>Course you&apos;re applying for</p>
-        <span className={styles.choosedCourse} onClick={handleOpenModal}>
+      <div id={styles.courseSelectionWrapper} className={`${isSecondSection ? styles.courseSelectionWrapClass : ""}`}>
+        <p className={`${isSecondSection ? styles.displayNone : ""}`}>Course you&apos;re applying for</p>
+        <span className={`${styles.choosedCourse} ${isSecondSection ? styles.choosedCourseSecond : ""}`} onClick={handleOpenModal}>
           {selectedCourse?.name || "Select a Course"}
           <Image
           src={arrowIcon}
