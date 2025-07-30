@@ -32,7 +32,6 @@ export default function CourseSelection({
         localStorage.setItem("selectedCourse", JSON.stringify(found));
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialCourseSlug, courses]);
 
   const handleOpenModal = () => {
