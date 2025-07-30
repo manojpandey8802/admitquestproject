@@ -65,8 +65,6 @@ export default function Page() {
           localStorage.getItem("orderedApplications") || "[]"
         );
         const isAdded = addedApplications.some((app: Application) => {
-          console.log(app.instituteId, collegeData?.id);
-          console.log(app.courseId, collegeData?.courseSummaries?.[0]?.id);
           return (
             app.instituteId === collegeData?.id &&
             app.courseId === selectedCourses?.id
@@ -78,8 +76,6 @@ export default function Page() {
             app.instituteId === collegeData?.id &&
             app.courseId === collegeData?.courseSummaries?.[0]?.id
         );
-
-        console.log("Is Application Added:", isAdded);
         setIsApplicationAdded(isAdded);
         setIsAlreadyApplied(isOrdered);
       } catch (error) {
@@ -151,7 +147,6 @@ export default function Page() {
       try {
         // 1. Fetch college details without course to get all courses
         const baseDataResp = await getCollegeDetails(collegeSlug, null);
-        console.log("collegedata", baseDataResp);
         const baseData = baseDataResp?.data || {};
         const courses: Course[] = baseData.courses || [];
         let courseToUse: Course | null = null;
