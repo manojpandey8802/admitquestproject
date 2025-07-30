@@ -264,7 +264,6 @@ const ProgramSelector = ({
               disabled={selectedPrograms.length === 0}
               onClick={() => {
                 if (isPackageFlow) {
-                  alert("sjjsdf")
                   handleConfirmPackage();
                   return;
                 }
