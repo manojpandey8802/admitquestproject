@@ -38,7 +38,7 @@ export default function Page() {
   const [selectedCourses, setSelectedCourse] = useState<Course | null>(null);
   const { setSelectedCourse: setGlobalSelectedCourse } = useCourse();
   const [isProgramModalOpen, setIsProgramModalOpen] = useState(false);
-  const [preSelectedProgram, setPreSelectedProgram] = useState<number | null>(null);
+  const [selectedPrograms, setSelectedPrograms] = useState<number[]>([]);
 
   const [collegeSlug, courseSlug] = slug;
 
@@ -94,14 +94,15 @@ export default function Page() {
 
   // Handler to open ProgramSelector modal
   const handleOpenProgramSelector = (programId?: number) => {
-    setPreSelectedProgram(programId || null);
+    // Initialize selected programs with the pre-selected program if provided
+    setSelectedPrograms(programId ? [programId] : []);
     setIsProgramModalOpen(true);
   };
 
   // Handler for closing ProgramSelector modal
   const handleProgramModalClose = (wasSuccessful: boolean = false) => {
     setIsProgramModalOpen(false);
-    setPreSelectedProgram(null); // Reset pre-selected program
+    setSelectedPrograms([]); // Reset selected programs
     if (wasSuccessful && data.id && data.courseSummaries?.[0]?.id) {
       try {
         const addedApplications = JSON.parse(
@@ -321,12 +322,7 @@ export default function Page() {
         <div id={styles.programToApplyWrapper}>
           <div className={styles.topWrapSection}>
             <h2>Programs to Apply for</h2>
-            <CourseSelection
-              courses={courses}
-              initialCourseSlug={selectedCourses?.slug}
-              onCourseChange={handleCourseChange}
-              isSecondSection = {true}
-            />
+            
             {/* <span >
               {data.courseSummaries[0].course.short_name}
               <Image alt="Courses" src={arrowDown} width={24} height={24} />
@@ -455,12 +451,8 @@ export default function Page() {
         instituteProgramIds={null}
         onProgramUpdate={() => {}}
         isFromProfile={true}
-        selectedPrograms={preSelectedProgram ? [preSelectedProgram] : []}
-        setSelectedPrograms={(programs) => {
-          if (Array.isArray(programs)) {
-            setPreSelectedProgram(programs.length > 0 ? programs[0] : null);
-          }
-        }}
+        selectedPrograms={selectedPrograms}
+        setSelectedPrograms={setSelectedPrograms}
       />
     </>
   );
