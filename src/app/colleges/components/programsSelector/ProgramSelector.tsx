@@ -84,25 +84,25 @@ const ProgramSelector = ({
   const handleCloseModal = () => setIsModalOpen(false);
   const { refetch } = useApplications(session?.accessToken || "");
 
-  // Prevent body scroll when modal is open
+  // Prevent body scroll when modal is open (desktop only)
   useEffect(() => {
+    // Check if we're on desktop (screen width > 768px)
+    const isDesktop = typeof window !== 'undefined' && window.innerWidth > 768;
     const border = document.getElementById("desktopModeBorder");
-    if (isOpen) {
-      if (border) {
+    
+    if (isDesktop && border) {
+      if (isOpen) {
         border.scrollTo({ top: 0});
         border.style.overflow = 'hidden';
-      }
-    } else {
-      if (border) {
+      } else {
         border.scrollTo({ top: 0});
         border.style.overflow = 'auto';
       }
     }
 
-    // Cleanup function to restore scroll when component unmounts
+    // Cleanup function to restore scroll when component unmounts (desktop only)
     return () => {
-      const border = document.getElementById("desktopModeBorder");
-      if (border) {
+      if (isDesktop && border) {
         border.style.overflow = 'auto';
       }
     };
