@@ -32,7 +32,7 @@ export default function CourseSelection({
         localStorage.setItem("selectedCourse", JSON.stringify(found));
       }
     }
-  }, [initialCourseSlug, courses]);
+  }, [initialCourseSlug, courses, setSelectedCourse]);
 
   const handleOpenModal = () => {
     if (typeof window !== "undefined") {

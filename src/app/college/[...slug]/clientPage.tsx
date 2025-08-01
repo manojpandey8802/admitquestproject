@@ -207,7 +207,12 @@ export default function Page() {
       .finally(() => setLoading(false));
   };
 
-  if (loading || !collegeData) return <div>Loading...</div>;
+  if (loading || !collegeData) return (
+    <div className={styles.loadingContainer}>
+      <div className={styles.simpleLoader}>
+      </div>
+    </div>
+  );
   const data = collegeData;
   const courses = data.courses || [];
 
@@ -217,9 +222,7 @@ export default function Page() {
         name={data.name || ""}
         cityName={data.city_name?.name || ""}
         stateName={data.state_name?.name || ""}
-        // image={data.institute_images.images[0].file_name || "/images/books.png"}
         image={
-          // Use the latest image with is_featured === 1, else fallback
           data.institute_images.images.find((img) => img.is_featured === 1)
             ?.file_name ||
           data.institute_images.images[0]?.file_name ||
@@ -332,9 +335,11 @@ export default function Page() {
               </div>
             ))}
           </div>
-          <button onClick={() => handleOpenProgramSelector()}>
-            Show All Programs to Apply
-          </button>
+          {data.institutePrograms.length > 5 && (
+            <button onClick={() => handleOpenProgramSelector()}>
+              Show All Programs to Apply
+            </button>
+          )}
         </div>
         {/* Program Apply Section End */}
 
