@@ -1,7 +1,7 @@
 import styles from "./programSelector.module.scss";
 import Image from "next/image";
 import closeButtonIcon from "../../../../../public/icons/closeButton.svg";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 const DynamicLottie = dynamic(() => import("lottie-react"), { ssr: false });
 import applicationSubmitted from "../../../../../public/images/applicationSubmitted.json";
@@ -83,6 +83,30 @@ const ProgramSelector = ({
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
   const { refetch } = useApplications(session?.accessToken || "");
+
+  // Prevent body scroll when modal is open (desktop only)
+  useEffect(() => {
+    // Check if we're on desktop (screen width > 768px)
+    const isDesktop = typeof window !== 'undefined' && window.innerWidth > 768;
+    const border = document.getElementById("desktopModeBorder");
+    
+    if (isDesktop && border) {
+      if (isOpen) {
+        border.scrollTo({ top: 0});
+        border.style.overflow = 'hidden';
+      } else {
+        border.scrollTo({ top: 0});
+        border.style.overflow = 'auto';
+      }
+    }
+
+    // Cleanup function to restore scroll when component unmounts (desktop only)
+    return () => {
+      if (isDesktop && border) {
+        border.style.overflow = 'auto';
+      }
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -264,7 +288,7 @@ const ProgramSelector = ({
               disabled={selectedPrograms.length === 0}
               onClick={() => {
                 if (isPackageFlow) {
-                  handleConfirmPackage();
+                  handleConfirmPackage();   
                   return;
                 }
                 if (status !== "authenticated") {
