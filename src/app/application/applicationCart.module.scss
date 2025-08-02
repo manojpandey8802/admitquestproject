@@ -670,3 +670,46 @@ background: rgba(125, 29, 56, 0.30);
         color: #fff;
     }
 }
+
+#noApplicationState, #LastRemovedApplicationState{
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    padding: 16px;
+    .lottieContainer{
+        
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 16px;
+       div{
+        width: 300px;
+        height: 300px;
+       }
+    }
+
+    h3{
+        @include mixins.font(20px, 600);
+        color: #fff;
+    }
+
+    p{
+        @include mixins.font(14px, 400);
+        color: #fff;
+        margin: 16px 0;
+        text-align: center
+    }
+
+    a,button{
+        @include mixins.font(14px, 600);
+        color: #fff;
+        border-radius: 8px;
+        background: linear-gradient(91deg, #FE2A3F 1.09%, #DD1529 99.77%);
+        padding: 8px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: -webkit-fill-available;
+    }
+}
