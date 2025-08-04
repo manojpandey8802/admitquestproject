@@ -144,18 +144,12 @@ const ApplicationCart = () => {
     }
   };
 
-  const handlePackageRemove = (applications: Application[]) => {
-    // Store the applications being removed for potential restoration
-    setLastRemovedApplications(applications);
-  };
-
   const handleRestoreApplication = async () => {
     try {
       const applicationInstituteData = JSON.parse(localStorage.getItem('applicationInstituteData') || "[]");
-      console.log("Application institute data from localStorage:", applicationInstituteData);
       
       if (applicationInstituteData.length > 0 && session?.accessToken) {
-        const response = await createCart(
+         await createCart(
           applicationInstituteData[0].institute_course_summary_id, 
           applicationInstituteData[0].institute_program_ids, 
           session.accessToken
@@ -163,9 +157,9 @@ const ApplicationCart = () => {
         
         // Refetch to get updated data
         await refetch();
-        setShowLastRemovedState(false);
-        setLastRemovedApplication(null);
-        setLastRemovedApplications([]);
+        // setShowLastRemovedState(false);
+        // setLastRemovedApplication(null);
+        // setLastRemovedApplications([]);
         
         // Show success toaster
         setShowToaster(true);

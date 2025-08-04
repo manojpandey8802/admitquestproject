@@ -28,7 +28,7 @@ export default function NoApplicationState({ showLastRemovedState, onRestore }: 
       <div className={styles.lottieContainer}>
         <DynamicLottie animationData={emptyStateLottie} loop={false} />
       </div>
-      <h3>Nothing's here</h3>
+      <h3>Nothing&apos;s here</h3>
       <p>Your application form is empty as no college has been added yet.</p>
       <Link href="/start-application">
         Start afresh
