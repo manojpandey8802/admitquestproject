@@ -20,6 +20,7 @@ import { Application } from "@/types/application";
 import HowthisWork from "@/components/howThisWork/HowthisWork";
 import howitworkIcon from "../../../public/icons/howitworkIcon.svg";
 import NoApplicationState from "./components/noApplicationState/noApplicationState";
+import { createCart } from "@/api/services/createCart";
 
 interface CartApplication {
   id: number;
@@ -29,6 +30,11 @@ interface CartApplication {
 
 interface Cart {
   applications: CartApplication[];
+}
+
+interface ApplicationInstituteData {
+  institute_course_summary_id: number;
+  institute_program_ids: number[];
 }
 
 const ApplicationCart = () => {
@@ -42,8 +48,33 @@ const ApplicationCart = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showLastRemovedState, setShowLastRemovedState] = useState(false);
   const [lastRemovedApplication, setLastRemovedApplication] = useState<Application | null>(null);
+  const [lastRemovedApplications, setLastRemovedApplications] = useState<Application[]>([]);
   const previousApplicationsCount = useRef<number>(0);
   const isInitialLoad = useRef<boolean>(true);
+
+  console.log(applicationsData);
+
+  // Store application institute data in localStorage
+  useEffect(() => {
+    if (applicationsData?.applications) {
+      const applicationInstituteData: ApplicationInstituteData[] = applicationsData.applications.map((application: Application) => ({
+        institute_course_summary_id: application.institute_course_summary.id,
+        institute_program_ids: application.institutePrograms.map(program => program.id)
+      }));
+
+      try {
+        // If we have applications, update the data
+        if (applicationInstituteData.length > 0) {
+          localStorage.setItem('applicationInstituteData', JSON.stringify(applicationInstituteData));
+          console.log('Stored application institute data:', applicationInstituteData);
+        } else {
+          console.log('No applications, keeping last removed data for restoration');
+        }
+      } catch (error) {
+        console.error('Error storing application institute data:', error);
+      }
+    }
+  }, [applicationsData?.applications]);
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
@@ -71,6 +102,7 @@ const ApplicationCart = () => {
       } else if (currentCount > 0) {
         setShowLastRemovedState(false);
         setLastRemovedApplication(null);
+        setLastRemovedApplications([]);
       }
 
       previousApplicationsCount.current = currentCount;
@@ -112,26 +144,34 @@ const ApplicationCart = () => {
     }
   };
 
+  const handlePackageRemove = (applications: Application[]) => {
+    // Store the applications being removed for potential restoration
+    setLastRemovedApplications(applications);
+  };
+
   const handleRestoreApplication = async () => {
-    if (lastRemovedApplication && session?.accessToken) {
-      try {
-        // Here you would need to implement the API call to restore the application
-        // For now, I'll show a placeholder implementation
-        console.log("Restoring application:", lastRemovedApplication);
+    try {
+      const applicationInstituteData = JSON.parse(localStorage.getItem('applicationInstituteData') || "[]");
+      console.log("Application institute data from localStorage:", applicationInstituteData);
+      
+      if (applicationInstituteData.length > 0 && session?.accessToken) {
+        const response = await createCart(
+          applicationInstituteData[0].institute_course_summary_id, 
+          applicationInstituteData[0].institute_program_ids, 
+          session.accessToken
+        );
         
-        // You'll need to create an API service to restore the application
-        // await restoreApplication(lastRemovedApplication.id, session.accessToken);
-        
-        // For now, just refetch to get the latest data
+        // Refetch to get updated data
         await refetch();
         setShowLastRemovedState(false);
         setLastRemovedApplication(null);
+        setLastRemovedApplications([]);
         
         // Show success toaster
         setShowToaster(true);
-      } catch (error) {
-        console.error("Error restoring application:", error);
       }
+    } catch (error) {
+      console.error("Error restoring application:", error);
     }
   };
 
@@ -228,8 +268,8 @@ const ApplicationCart = () => {
         showToaster={showToaster}
         onClose={() => setShowToaster(false)}
         image={greenCheck}
-        text={lastRemovedApplication ? "College Restored" : "College Removed"}
-        spanText={lastRemovedApplication 
+        text={lastRemovedApplication || lastRemovedApplications.length > 0 ? "College Restored" : "College Removed"}
+        spanText={lastRemovedApplication || lastRemovedApplications.length > 0
           ? "You've successfully restored the college to your application form." 
           : "You've just removed a college from your application form."
         }
