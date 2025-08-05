@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import {OnboardingProps} from "./onboarding";
 import BackIcon from '../../../../public/icons/backButton.svg';
+import AIChatButton from "@/components/AIChatButton/aichat";
 const OnboardingComponent = ({
   normalText,
   highlightText,
@@ -36,6 +37,7 @@ const OnboardingComponent = ({
             height={21}
             priority
           />
+          <AIChatButton />
         </div>
         
         <div className={styles.onboardingDiv}>

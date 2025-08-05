@@ -11,6 +11,7 @@ import nextArrowIcon from "../../../public/icons/arrow.svg";
 import BackIcon from '../../../public/icons/backButton.svg';
 import HowthisWork from "@/components/howThisWork/HowthisWork";
 import howitworkIcon from "../../../public/icons/howitworkIcon.svg";
+import AIChatButton from "@/components/AIChatButton/aichat";
 
 const StartApplication = () => {
   const { selectedCourse, setSelectedCourse, courses } = useCourse(); // Use courses from context
@@ -84,6 +85,7 @@ const StartApplication = () => {
           height={21}
           priority
         />
+        <AIChatButton />
       </div>
 
       <div className={styles.chooseCourseWrapper}>
