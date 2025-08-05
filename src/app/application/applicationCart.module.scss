@@ -688,6 +688,13 @@ background: rgba(125, 29, 56, 0.30);
        }
     }
 
+    .restoreStateLottie{
+        div{
+            width: 98px;
+            height: 98px;
+        }
+       }
+
     h3{
         @include mixins.font(20px, 600);
         color: #fff;
@@ -711,5 +718,6 @@ background: rgba(125, 29, 56, 0.30);
         justify-content: center;
         gap: 8px;
         width: -webkit-fill-available;
+        cursor: pointer;
     }
 }

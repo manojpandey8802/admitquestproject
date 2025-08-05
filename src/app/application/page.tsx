@@ -47,12 +47,8 @@ const ApplicationCart = () => {
   const [isContactUsOpen, setIsContactUsOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showLastRemovedState, setShowLastRemovedState] = useState(false);
-  const [lastRemovedApplication, setLastRemovedApplication] = useState<Application | null>(null);
-  const [lastRemovedApplications, setLastRemovedApplications] = useState<Application[]>([]);
   const previousApplicationsCount = useRef<number>(0);
   const isInitialLoad = useRef<boolean>(true);
-
-  console.log(applicationsData);
 
   // Store application institute data in localStorage
   useEffect(() => {
@@ -66,7 +62,6 @@ const ApplicationCart = () => {
         // If we have applications, update the data
         if (applicationInstituteData.length > 0) {
           localStorage.setItem('applicationInstituteData', JSON.stringify(applicationInstituteData));
-          console.log('Stored application institute data:', applicationInstituteData);
         } else {
           console.log('No applications, keeping last removed data for restoration');
         }
@@ -99,10 +94,6 @@ const ApplicationCart = () => {
       // Check if the last application was removed
       if (previousApplicationsCount.current > 0 && currentCount === 0) {
         setShowLastRemovedState(true);
-      } else if (currentCount > 0) {
-        setShowLastRemovedState(false);
-        setLastRemovedApplication(null);
-        setLastRemovedApplications([]);
       }
 
       previousApplicationsCount.current = currentCount;
@@ -112,11 +103,6 @@ const ApplicationCart = () => {
   const handleRemoveApplication = async (applicationId: number) => {
     if (session?.accessToken) {
       try {
-        // Store the application being removed for potential restoration
-        const applicationToRemove = applicationsData?.applications.find(
-          (app: Application) => app.id === applicationId
-        );
-        
         await removeApplication(applicationId, session.accessToken);
         refetch();
         setShowToaster(true);
@@ -132,11 +118,6 @@ const ApplicationCart = () => {
             )
         );
         setAddedColleges(updatedColleges);
-
-        // If this was the last application, store it for restoration
-        if (applicationsData?.applications.length === 1) {
-          setLastRemovedApplication(applicationToRemove || null);
-        }
       } catch (error) {
         refetch();
         console.error("Error removing application:", error);
@@ -154,15 +135,7 @@ const ApplicationCart = () => {
           applicationInstituteData[0].institute_program_ids, 
           session.accessToken
         );
-        
-        // Refetch to get updated data
         await refetch();
-        // setShowLastRemovedState(false);
-        // setLastRemovedApplication(null);
-        // setLastRemovedApplications([]);
-        
-        // Show success toaster
-        setShowToaster(true);
       }
     } catch (error) {
       console.error("Error restoring application:", error);
@@ -262,11 +235,8 @@ const ApplicationCart = () => {
         showToaster={showToaster}
         onClose={() => setShowToaster(false)}
         image={greenCheck}
-        text={lastRemovedApplication || lastRemovedApplications.length > 0 ? "College Restored" : "College Removed"}
-        spanText={lastRemovedApplication || lastRemovedApplications.length > 0
-          ? "You've successfully restored the college to your application form." 
-          : "You've just removed a college from your application form."
-        }
+        text="College Removed"
+        spanText={`You've just removed a college from your application form.`}
       />
 
       <ContactUs
