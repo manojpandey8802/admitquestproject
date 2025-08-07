@@ -18,6 +18,8 @@ import ClientRouteTracker from "../../../app/ClientRouteTracker";
 import howadmitQuest from "../../../../public/icons/howadmitQuest.svg";
 import  HowthisWork  from "@/components/howThisWork/HowthisWork";
 import hamburgerIcon from "../../../../public/icons/hamburger.svg";
+import AIChatButton from "@/components/AIChatButton/aichat";
+
 
 
 
@@ -169,6 +171,7 @@ export default function ProfilePage() {
             height={21}
             priority
           />
+          <AIChatButton />
         </div>
       </div>
 

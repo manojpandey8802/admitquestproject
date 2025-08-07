@@ -15,6 +15,7 @@ import removeSatteIcon from "../../../public/icons/removeState.svg";
 import { useStates } from '@/context/StateContext';
 import nextArrowIcon from "../../../public/icons/collegeCardArrow.svg";
 import { useSession } from "next-auth/react";
+import AIChatButton from "@/components/AIChatButton/aichat";
 
 interface State {
   state_id: number;
@@ -227,11 +228,12 @@ const MapPageContent: React.FC = () => {
             <Image
               src="./icons/userIcon.svg"
               alt="user Icon"
-              width={32}
-              height={32}
+              width={40}
+              height={40}
               priority
             />
           </Link>
+          <AIChatButton />
         </div>
       </div>
       <p className={styles.choosedState}>Select preferred State/UT</p>

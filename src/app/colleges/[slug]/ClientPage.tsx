@@ -18,6 +18,7 @@ import { useAddedColleges } from "@/context/AddedCollegesContext";
 import { useApplications } from "@/hooks/useApplications";
 import { useCourse } from "@/context/CourseContext";
 import BackIcon from '../../../../public/icons/backButton.svg';
+import AIChatButton from "@/components/AIChatButton/aichat";
 interface State {
   state_id: number;
   state_name: string;
@@ -220,11 +221,12 @@ const CollegesPage = () => {
             <Image
               src={userIcon}
               alt="user Icon"
-              width={32}
-              height={32}
+              width={40}
+              height={40}
               priority
             />
           </Link>
+          <AIChatButton />
         </div>
         </div>
 

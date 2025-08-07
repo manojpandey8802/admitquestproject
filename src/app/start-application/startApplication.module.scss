@@ -20,8 +20,8 @@
 
     .chooseCourseDiv {
         position: fixed;
-        bottom: 50px;
         padding: 24px;
+        bottom: -10px;
         @include mixins.desktop{
             position: absolute;
         }
@@ -32,7 +32,7 @@
     }
 
     h3 {
-        @include mixins.font(24px, 500);
+        @include mixins.font(20px, 500);
         margin: 16px 0;
         color: #fff;
     }
@@ -52,12 +52,12 @@
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 16px;
+            gap: 8px;
 
             span {
-                @include mixins.font(16px, 500);
+                @include mixins.font(14px, 500);
                 color: #B6B6B6;
-                padding: 8px 16px;
+                padding: 4px 12px;
                 border-radius: 8px;
                 border: 1px solid #3B3B3B;
                 background: #2A2A2A;
