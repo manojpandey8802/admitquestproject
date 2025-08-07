@@ -221,8 +221,8 @@ const CollegesPage = () => {
             <Image
               src={userIcon}
               alt="user Icon"
-              width={32}
-              height={32}
+              width={40}
+              height={40}
               priority
             />
           </Link>
