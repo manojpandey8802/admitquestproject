@@ -13,12 +13,14 @@ import BackButton from "../../components/BackButton/BackButton";
 import { useAddedColleges } from "@/context/AddedCollegesContext";
 import Toaster from "@/components/toaster/Toaster";
 import greenCheck from "../../../public/icons/greenCheck.svg";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import ContactUs from "@/components/Contact/ContactUs";
 import Summary from "./components/summary/Summary";
 import { Application } from "@/types/application";
 import HowthisWork from "@/components/howThisWork/HowthisWork";
 import howitworkIcon from "../../../public/icons/howitworkIcon.svg";
+import NoApplicationState from "./components/noApplicationState/noApplicationState";
+import { createCart } from "@/api/services/createCart";
 
 interface CartApplication {
   id: number;
@@ -30,15 +32,44 @@ interface Cart {
   applications: CartApplication[];
 }
 
+interface ApplicationInstituteData {
+  institute_course_summary_id: number;
+  institute_program_ids: number[];
+}
+
 const ApplicationCart = () => {
   const { addedColleges, setAddedColleges } = useAddedColleges();
   const { data: session } = useSession();
-  const { applicationsData, refetch } = useApplications(
+  const { applicationsData, isLoading, refetch } = useApplications(
     session?.accessToken || ""
   );
   const [showToaster, setShowToaster] = useState(false);
   const [isContactUsOpen, setIsContactUsOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [showLastRemovedState, setShowLastRemovedState] = useState(false);
+  const previousApplicationsCount = useRef<number>(0);
+  const isInitialLoad = useRef<boolean>(true);
+
+  // Store application institute data in localStorage
+  useEffect(() => {
+    if (applicationsData?.applications) {
+      const applicationInstituteData: ApplicationInstituteData[] = applicationsData.applications.map((application: Application) => ({
+        institute_course_summary_id: application.institute_course_summary.id,
+        institute_program_ids: application.institutePrograms.map(program => program.id)
+      }));
+
+      try {
+        // If we have applications, update the data
+        if (applicationInstituteData.length > 0) {
+          localStorage.setItem('applicationInstituteData', JSON.stringify(applicationInstituteData));
+        } else {
+          console.log('No applications, keeping last removed data for restoration');
+        }
+      } catch (error) {
+        console.error('Error storing application institute data:', error);
+      }
+    }
+  }, [applicationsData?.applications]);
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
@@ -47,6 +78,27 @@ const ApplicationCart = () => {
   const handleOpenModal = () => {
     setIsModalOpen(true);
   };
+
+  // Track applications count changes
+  useEffect(() => {
+    if (applicationsData?.applications) {
+      const currentCount = applicationsData.applications.length;
+      
+      // Skip the initial load
+      if (isInitialLoad.current) {
+        previousApplicationsCount.current = currentCount;
+        isInitialLoad.current = false;
+        return;
+      }
+
+      // Check if the last application was removed
+      if (previousApplicationsCount.current > 0 && currentCount === 0) {
+        setShowLastRemovedState(true);
+      }
+
+      previousApplicationsCount.current = currentCount;
+    }
+  }, [applicationsData?.applications]);
 
   const handleRemoveApplication = async (applicationId: number) => {
     if (session?.accessToken) {
@@ -67,8 +119,26 @@ const ApplicationCart = () => {
         );
         setAddedColleges(updatedColleges);
       } catch (error) {
+        refetch();
         console.error("Error removing application:", error);
       }
+    }
+  };
+
+  const handleRestoreApplication = async () => {
+    try {
+      const applicationInstituteData = JSON.parse(localStorage.getItem('applicationInstituteData') || "[]");
+      
+      if (applicationInstituteData.length > 0 && session?.accessToken) {
+         await createCart(
+          applicationInstituteData[0].institute_course_summary_id, 
+          applicationInstituteData[0].institute_program_ids, 
+          session.accessToken
+        );
+        await refetch();
+      }
+    } catch (error) {
+      console.error("Error restoring application:", error);
     }
   };
 
@@ -79,6 +149,18 @@ const ApplicationCart = () => {
   const handleProgramUpdate = async () => {
     await refetch();
   };
+
+  // Determine which state to show
+  const hasApplications = applicationsData?.applications && applicationsData.applications.length > 0;
+
+  // Show loader while data is loading
+  if (isLoading) {
+    return <>
+    <div className={styles.loadingWrapper}>
+      <p></p>
+    </div>
+    </>
+  }
 
   return (
     <>
@@ -96,7 +178,8 @@ const ApplicationCart = () => {
           onClick={() => setIsContactUsOpen(true)}
         />
       </div>
-      {addedColleges && addedColleges.length > 0 ? (
+      
+      {hasApplications ? (
         <>
           <div className={styles.scrollableContainer}>
             <div className={styles.howItWorkContainer}>
@@ -144,9 +227,18 @@ const ApplicationCart = () => {
             </div>
           </div>
         </>
+      ) : showLastRemovedState ? (
+        <NoApplicationState 
+          showLastRemovedState={true}
+          onRestore={handleRestoreApplication}
+        />
       ) : (
-        <div className={styles.noApplications}>No applications found</div>
+        <NoApplicationState 
+          showLastRemovedState={false}
+          onRestore={handleRestoreApplication}
+        />
       )}
+      
       <Toaster
         showToaster={showToaster}
         onClose={() => setShowToaster(false)}

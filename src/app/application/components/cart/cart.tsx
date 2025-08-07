@@ -272,6 +272,7 @@ const Cart = ({ onRemove, applicationsData, onProgramUpdate }: { onRemove: (appl
                   }
                   onProgramUpdate();
                 } catch (e) {
+                  onRemove(group.apps[0].id);
                   console.log(e);
                 }
               }}

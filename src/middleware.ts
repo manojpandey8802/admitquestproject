@@ -24,9 +24,7 @@ export async function middleware(req: NextRequest) {
     "/paymentfailed",
     "/profile/applications",
     "/post-submission-form",
-    
- 
-   
+    "/application",
   ];
 
   const isProtectedRoute = protectedPaths.some(path => pathname.startsWith(path));
