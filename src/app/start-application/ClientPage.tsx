@@ -61,7 +61,7 @@ const StartApplication = () => {
   return (
     <>
       <div className={styles.topHeader}>
-        <Link href="/start-application" className="backButton">
+        <Link href="/" className="backButton">
           <Image
             src={BackIcon}
             alt="Back to Course page"
