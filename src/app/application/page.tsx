@@ -40,7 +40,7 @@ interface ApplicationInstituteData {
 const ApplicationCart = () => {
   const { addedColleges, setAddedColleges } = useAddedColleges();
   const { data: session } = useSession();
-  const { applicationsData, refetch } = useApplications(
+  const { applicationsData, isLoading, refetch } = useApplications(
     session?.accessToken || ""
   );
   const [showToaster, setShowToaster] = useState(false);
@@ -151,8 +151,16 @@ const ApplicationCart = () => {
   };
 
   // Determine which state to show
-  const shouldShowLastRemovedState = showLastRemovedState;
   const hasApplications = applicationsData?.applications && applicationsData.applications.length > 0;
+
+  // Show loader while data is loading
+  if (isLoading) {
+    return <>
+    <div className={styles.loadingWrapper}>
+      <p></p>
+    </div>
+    </>
+  }
 
   return (
     <>
@@ -219,7 +227,7 @@ const ApplicationCart = () => {
             </div>
           </div>
         </>
-      ) : shouldShowLastRemovedState ? (
+      ) : showLastRemovedState ? (
         <NoApplicationState 
           showLastRemovedState={true}
           onRestore={handleRestoreApplication}

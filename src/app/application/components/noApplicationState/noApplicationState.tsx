@@ -19,7 +19,7 @@ export default function NoApplicationState({ showLastRemovedState, onRestore }: 
         </div>
         <h3>Restore previously added colleges</h3>
         <p>Bring back your saved colleges to the cart and continue your application journey.</p>
-        <button onClick={onRestore}>Restore my colleges</button>
+        <button onClick={onRestore}>Restore</button>
       </div>
     );
   }
