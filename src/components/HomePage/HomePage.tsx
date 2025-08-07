@@ -46,7 +46,7 @@ const HomePage = () => {
           priority
         />
        <p>One Platform. Every College. Zero Stress.</p>
-        <Link href="/onboarding" className={styles.findButton}>
+        <Link href="/start-application" className={styles.findButton}>
           Find Colleges
           <Image src={nextArrowIcon} alt="Next Arrow" width={24} height={24} />
         </Link>
