@@ -1,5 +1,5 @@
 import Style from '../privacy/privacy.module.scss';
-import { createMetadata } from "@/components/SEO";
+import { creat eMetadata } from "@/components/SEO";
 
 export const metadata = createMetadata({
   title: "About Us",

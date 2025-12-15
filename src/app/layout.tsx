@@ -14,7 +14,6 @@ import { usePathname } from "next/navigation";
 interface RootLayoutProps {
   children: React.ReactNode;
 }
-
 export default function RootLayout({ children }: RootLayoutProps) {
   const pathname = usePathname();
   const alternateViewPaths = ['/articles', '/aboutus', '/terms' , '/privacy', '/frequentlyaskedquestions'];

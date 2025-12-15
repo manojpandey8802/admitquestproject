@@ -5,7 +5,7 @@ interface MetadataProps {
   description?: string;
 }
 
-export const createMetadata = ({
+export const  createMetadata = ({
   title = "Default Title",
   description = "Default description",
 }: MetadataProps): Metadata => ({
